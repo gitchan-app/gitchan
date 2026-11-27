@@ -10,13 +10,17 @@ import type { Filter } from './types';
 const USER_TYPE_DETAILS: Record<UserType, TypeDetails> = {
   User: {
     title: 'User',
+    titleKey: 'filters.userType.user',
   },
   Bot: {
     title: 'Bot',
     description: 'Bot accounts such as @dependabot, @renovate, @netlify, etc',
+    titleKey: 'filters.userType.bot',
+    descriptionKey: 'filters.userType.botDescription',
   },
   Organization: {
     title: 'Organization',
+    titleKey: 'filters.userType.organization',
   },
 } as Partial<Record<UserType, TypeDetails>> as Record<UserType, TypeDetails>;
 

@@ -11,6 +11,8 @@ import { EVENTS } from '../shared/events';
 import { logError, logInfo } from '../shared/logger';
 
 import { sendRendererEvent } from './events';
+import { resetMascotState } from './mascot';
+import { resetWebhookSettings } from './webhook';
 
 export function takeScreenshot(mb: Menubar) {
   const date = new Date();
@@ -27,7 +29,7 @@ export function takeScreenshot(mb: Menubar) {
   });
 }
 
-export function resetApp(mb: Menubar) {
+export async function resetApp(mb: Menubar) {
   const cancelButtonId = 0;
   const resetButtonId = 1;
 
@@ -42,7 +44,10 @@ export function resetApp(mb: Menubar) {
 
   if (response === resetButtonId) {
     sendRendererEvent(mb, EVENTS.RESET_APP);
-    mb.app.quit();
+    // The mascot lives in the main process, so clearing renderer state alone
+    // would leave the old character, size and position behind.
+    resetMascotState();
+    await resetWebhookSettings().finally(() => mb.app.quit());
   }
 }
 

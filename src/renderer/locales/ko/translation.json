@@ -11,13 +11,21 @@
     "confirm": "확인",
     "loading": "로딩 중...",
     "error": "오류",
-    "success": "성공"
+    "success": "성공",
+    "myIssues": "내 이슈 ↗",
+    "myPullRequests": "내 풀 리퀘스트 ↗",
+    "goBack": "뒤로 가기"
   },
   "settings": {
     "title": "설정",
     "appearance": {
       "title": "외관",
       "theme": "테마:",
+      "themeGroups": {
+        "system": "시스템",
+        "light": "라이트",
+        "dark": "다크"
+      },
       "themes": {
         "system": "시스템",
         "lightDefault": "라이트 기본",
@@ -29,16 +37,16 @@
         "softDark": "소프트 다크"
       },
       "increaseContrast": "대비 높이기",
-      "increaseContrastDescription": "가독성 향상을 위해 고대비 색상을 사용합니다. 추가적인 접근성 개선이 곧 제공됩니다.",
+      "increaseContrastDescription": "가독성 향상을 위해 고대비 색상을 사용합니다. UI 전반의 색상 대비가 높아지며, 색상에 특화된 일부 테마에는 영향이 있을 수 있습니다.",
       "zoom": "확대/축소:",
       "zoomOut": "축소",
       "zoomPercentage": "확대/축소 비율",
       "zoomIn": "확대",
       "resetZoom": "확대/축소 초기화",
       "showAccountHeader": "계정 헤더 표시",
-      "showAccountHeaderDescription": "활성화하면 알림 목록 그룹 위에 계정 프로필 페이지로 연결되는 계정 헤더를 표시합니다.",
+      "showAccountHeaderDescription": "활성화하면 알림 목록 위에 계정 헤더(아바타, 사용자 이름, 바로가기 링크)를 표시합니다.",
       "showFullTitle": "전체 알림 제목 표시",
-      "showFullTitleDescription": "긴 알림 제목을 잘라내지 않고 여러 줄로 표시합니다."
+      "showFullTitleDescription": "긴 알림 제목을 줄임표로 자르지 않고 여러 줄로 표시합니다. 제목 전체를 볼 수 있지만 알림 목록의 높이가 늘어날 수 있습니다."
     },
     "notifications": {
       "title": "알림",
@@ -54,13 +62,13 @@
       "increaseInterval": "주기 늘리기",
       "resetInterval": "주기 초기화",
       "fetchAll": "모든 알림 가져오기",
-      "fetchAllDescription": "활성화하면 GitHub에서 읽지 않은 모든 알림을 가져옵니다.",
+      "fetchAllDescription": "체크하면 {{appName}}이 받은 편지함의 모든 알림을 가져옵니다.",
       "fetchDetailed": "상세 알림 가져오기",
       "fetchDetailedDescription": "활성화하면 라벨, 마일스톤, 리뷰 등 추가 알림 세부 정보를 가져옵니다.",
       "showMetricPills": "알림 지표 표시",
-      "showMetricPillsDescription": "댓글, 리뷰, 라벨 등의 알림 지표를 표시합니다.",
+      "showMetricPillsDescription": "다음 항목의 알림 지표를 표시합니다:",
       "showGitHubNumber": "GitHub 번호 표시",
-      "showGitHubNumberDescription": "GitHub 이슈 또는 풀 리퀘스트 번호를 표시합니다.",
+      "showGitHubNumberDescription": "다음 항목의 GitHub 번호를 표시합니다:",
       "fetchParticipating": "참여 중인 알림만 가져오기",
       "fetchParticipatingDescription": "직접 참여하거나 멘션된 알림만 가져옵니다.",
       "markDoneOnOpen": "열람 시 완료 표시",
@@ -68,16 +76,59 @@
       "markDoneOnUnsubscribe": "구독 취소 시 완료 표시",
       "markDoneOnUnsubscribeDescription": "구독 취소 시 알림을 완료로 표시합니다.",
       "delayState": "알림 상태 지연",
-      "delayStateDescription": "다음 가져오기 주기까지 알림 상태 업데이트를 지연합니다."
+      "delayStateDescription": "알림을 열거나 읽음/완료로 표시해도 다음 새로고침(예약 또는 직접 실행)까지 {{appName}}에 알림을 그대로 둡니다.",
+      "groupByDescription": "알림을 목록에 표시하는 방식을 선택합니다.",
+      "fetchTypeDescription": "새 알림을 가져오는 방식을 설정합니다.",
+      "fetchDetailedWarning": "⚠️ 읽지 않은 알림이 많은 사용자는 특정 상황에서 요청 제한이 발생할 수 있습니다. 이런 경우 이 설정을 끄세요.",
+      "markDoneSupport": "완료 표시 기능은 GitHub Cloud와 GitHub Enterprise Server 3.13 이상에서 지원됩니다.",
+      "officialDocs": "자세한 내용은 공식 문서를 참고하세요.",
+      "groupByRepositoryDescription": "저장소 전체 이름을 기준으로 알림을 묶어서 보여줍니다.",
+      "groupByDateDescription": "알림을 시간순으로 보여줍니다.",
+      "fetchTypeIntervalDescription": "일정한 주기마다 새 알림을 확인합니다.",
+      "fetchTypeInactivityDescription": "{{appName}}에서 일정 시간 동안 사용자 활동이 없을 때만 새 알림을 확인합니다.",
+      "fetchAllFirstPageDescription": "체크하지 않으면 {{appName}}이 알림의 첫 페이지만 가져옵니다 (GitHub 계정당 최대 50건).",
+      "officialDocsTitle": "참여 및 관찰 중인 알림에 대한 GitHub 문서 열기",
+      "fetchDetailedUncheckedDescription": "체크하지 않으면 {{appName}}이 기본 알림 정보만 가져옵니다.",
+      "fetchParticipatingUncheckedDescription": "체크하지 않으면 {{appName}}이 참여 중인 알림과 지켜보는 알림을 모두 가져옵니다.",
+      "showMetricPillsItems": {
+        "linkedIssues": "연결된 이슈",
+        "reviews": "풀 리퀘스트 리뷰",
+        "comments": "댓글",
+        "labels": "라벨",
+        "milestones": "마일스톤"
+      },
+      "showGitHubNumberItems": {
+        "discussion": "토론",
+        "issue": "이슈",
+        "pullRequest": "풀 리퀘스트"
+      }
     },
     "tray": {
       "title": "트레이",
       "showCount": "알림 개수 표시",
-      "showCountDescription": "트레이 아이콘에 읽지 않은 알림 수를 표시합니다.",
+      "showCountDescription": "트레이 아이콘 옆에 읽지 않은 알림 수를 표시합니다. 읽지 않은 활동을 한눈에 확인할 때 유용합니다.",
       "highlightUnread": "읽지 않은 알림 강조",
-      "highlightUnreadDescription": "읽지 않은 알림이 있으면 트레이 아이콘을 강조 표시합니다.",
+      "highlightUnreadDescription": "읽지 않은 알림이 있을 때 초록색 {{appName}} 로고를 사용합니다.",
       "alternateIcon": "대체 유휴 아이콘 사용",
-      "alternateIconDescription": "트레이에 대체 유휴 아이콘을 사용합니다."
+      "alternateIconDescription": "모든 알림을 읽었을 때 기본 검정 로고 대신 흰색 {{appName}} 로고를 사용합니다.",
+      "alternateIconDarkThemeDescription": "메뉴바나 작업 표시줄이 어두운 테마인 기기에서 특히 유용합니다."
+    },
+    "mascot": {
+      "title": "마스코트",
+      "showMascot": "마스코트 표시",
+      "showMascotDescription": "바탕화면에 GitChan 마스코트를 표시합니다. 새 알림이 오면 마스코트가 반응해요.",
+      "character": "캐릭터:",
+      "size": "마스코트 크기:",
+      "sizeValue": "마스코트 크기 비율",
+      "resetSize": "마스코트 크기 초기화",
+      "badgePosition": "배지 위치:",
+      "badgePositionValue": "배지 세로 위치",
+      "resetBadgePosition": "배지 위치 초기화",
+      "windowSize": "창 크기:",
+      "windowSizeValue": "마스코트 창 크기 비율",
+      "resetWindowSize": "창 크기 초기화",
+      "resetPosition": "위치 초기화",
+      "resetPositionDescription": "마스코트를 주 디스플레이의 오른쪽 아래로 되돌립니다."
     },
     "system": {
       "title": "시스템",
@@ -91,6 +142,9 @@
       "openLinks": "링크 열기:",
       "openForeground": "전면에서",
       "openBackground": "백그라운드",
+      "openLinksDescription": "외부 링크를 여는 방식을 설정합니다.",
+      "openForegroundDescription": "링크를 열고 해당 창이나 브라우저를 앞으로 가져옵니다.",
+      "openBackgroundDescription": "현재 창의 포커스를 유지한 채 링크를 엽니다.",
       "keyboardShortcut": "키보드 단축키 활성화",
       "keyboardShortcutDescription": "GitChan을 열기 위한 전역 키보드 단축키를 활성화합니다.",
       "showSystemNotifications": "시스템 알림 표시",
@@ -103,11 +157,40 @@
       "volumeUp": "볼륨 높이기",
       "resetVolume": "볼륨 초기화",
       "openAtStartup": "시작 시 실행",
-      "openAtStartupDescription": "컴퓨터 시작 시 GitChan을 실행합니다.",
-      "mascotCharacter": "마스코트 캐릭터:",
-      "mascotSize": "마스코트 크기:",
-      "badgePosition": "배지 위치:",
-      "windowSize": "창 크기:"
+      "openAtStartupDescription": "컴퓨터 시작 시 GitChan을 실행합니다."
+    },
+    "webhook": {
+      "title": "GitHub 웹훅",
+      "description": "검증된 이벤트를 받으면 로그인한 GitHub 계정의 알림을 바로 갱신합니다. 수신기는 GitChan이 열려 있는 동안 동작합니다.",
+      "enabled": "웹훅 수신기 사용",
+      "publicOrigin": "공개 HTTPS 주소",
+      "route": "수신 경로",
+      "repository": "GitHub 저장소",
+      "secret": "웹훅 비밀 키",
+      "keepSecret": "저장된 비밀 키를 유지하려면 비워 두세요",
+      "save": "웹훅 설정 저장",
+      "listening": "수신기 동작 중",
+      "stopped": "수신기 중지됨",
+      "localAddress": "로컬 전달 주소",
+      "payloadUrl": "GitHub Payload URL",
+      "githubSetup": "공개 HTTPS 주소의 요청을 같은 경로의 로컬 전달 주소로 전달하세요. 저장소의 Settings → Webhooks에서 Payload URL을 바꾸고 application/json을 선택한 뒤 같은 비밀 키를 입력하세요. 전송할 이벤트를 선택하세요.",
+      "localOnly": "GitHub의 이벤트를 받으려면 공개 HTTPS 주소를 추가하고 같은 경로로 로컬 주소에 전달하세요.",
+      "lastDelivery": "마지막으로 검증한 이벤트: {{at}}",
+      "saved": "웹훅 설정을 저장했습니다.",
+      "copied": "주소를 복사했습니다.",
+      "copyFailed": "주소를 복사하지 못했습니다.",
+      "unavailable": "웹훅 설정을 불러오거나 저장하지 못했습니다.",
+      "invalidAddress": "https://hooks.example.com처럼 HTTPS 주소를 입력하세요. 포트도 지정할 수 있습니다.",
+      "invalidRoute": "/hooks/my-team처럼 영문, 숫자, 하이픈, 밑줄로 구성된 경로를 입력하세요.",
+      "invalidRepository": "저장소를 owner/repository 형식으로 입력하세요.",
+      "invalidSecret": "공백 없이 16~512자인 비밀 키를 입력하세요.",
+      "storage": "웹훅 설정을 위한 보안 저장소에 접근하지 못했습니다.",
+      "listener": "38147 포트에서 로컬 수신기를 시작하지 못했습니다. 다른 앱이 포트를 사용 중인지 확인하세요.",
+      "copy": {
+        "label": "복사",
+        "local": "로컬 전달 주소 복사",
+        "public": "GitHub Payload URL 복사"
+      }
     },
     "reset": {
       "button": "설정 초기화",
@@ -126,15 +209,29 @@
     "title": "필터",
     "clearFilters": "필터 초기화",
     "search": {
-      "include": "포함할 검색어",
-      "exclude": "제외할 검색어"
+      "include": "포함",
+      "exclude": "제외",
+      "title": "검색",
+      "tooltipIntro": "다음 기준으로 알림을 필터링합니다:",
+      "author": "작성자 (author:handle)",
+      "organization": "조직 (org:name)",
+      "repository": "저장소 (repo:fullname)",
+      "includeSearches": "포함 검색",
+      "excludeSearches": "제외 검색",
+      "unsupported": "지원되는 필터 중 하나를 사용하세요 [{{filters}}]",
+      "qualifiers": {
+        "author": "알림 작성자로 필터링",
+        "org": "조직 소유자로 필터링",
+        "repo": "저장소 전체 이름으로 필터링"
+      }
     },
     "userType": {
       "title": "사용자 유형",
       "user": "사용자",
       "bot": "봇",
       "botDescription": "@dependabot, @renovate, @netlify 등의 봇 계정",
-      "organization": "조직"
+      "organization": "조직",
+      "tooltip": "사용자 유형으로 알림을 필터링합니다:"
     },
     "subjectType": {
       "title": "유형",
@@ -147,7 +244,8 @@
       "dependabotAlert": "Dependabot 알림",
       "invitation": "초대",
       "vulnerabilityAlert": "취약점 알림",
-      "workflowRun": "워크플로우 실행"
+      "workflowRun": "워크플로우 실행",
+      "tooltip": "유형으로 알림을 필터링합니다."
     },
     "state": {
       "title": "상태",
@@ -158,7 +256,8 @@
       "closed": "닫힘",
       "closedDescription": "닫힘, 완료됨, 중복, 해결됨 또는 계획 없음",
       "other": "기타",
-      "otherDescription": "다른 모든 알림 상태를 포함"
+      "otherDescription": "다른 모든 알림 상태를 포함",
+      "tooltip": "상태로 알림을 필터링합니다."
     },
     "reason": {
       "title": "사유",
@@ -182,17 +281,22 @@
       "mentionedDescription": "콘텐츠에서 @멘션되었습니다.",
       "reviewRequested": "리뷰 요청됨",
       "reviewRequestedDescription": "본인 또는 소속 팀이 풀 리퀘스트 리뷰를 요청받았습니다.",
-      "securityAdvisoryCredit": "보안 권고 크레딧",
+      "securityAdvisoryCredit": "보안 권고 크레딧 수신",
       "securityAdvisoryCreditDescription": "보안 권고에 기여한 것으로 크레딧을 받았습니다.",
-      "securityAlert": "보안 알림",
+      "securityAlert": "보안 알림 수신",
       "securityAlertDescription": "GitHub가 저장소에서 보안 취약점을 발견했습니다.",
       "stateChange": "상태 변경됨",
       "stateChangeDescription": "스레드 상태를 변경했습니다 (예: 이슈 닫기, 풀 리퀘스트 병합).",
-      "subscribed": "구독 중",
+      "subscribed": "업데이트됨",
       "subscribedDescription": "저장소를 지켜보고 있습니다.",
       "teamMention": "팀 멘션",
-      "teamMentionDescription": "멘션된 팀에 소속되어 있습니다."
-    }
+      "teamMentionDescription": "멘션된 팀에 소속되어 있습니다.",
+      "tooltip": "사유로 알림을 필터링합니다.",
+      "unknown": "알 수 없음",
+      "unknownDescription": "이 알림의 사유는 앱에서 지원하지 않습니다."
+    },
+    "clearAllFilters": "모든 필터 초기화",
+    "requiresDetailedNotifications": "⚠️ 이 필터는 <strong>상세 알림</strong> 설정을 활성화해야 사용할 수 있습니다."
   },
   "accounts": {
     "title": "계정",
@@ -206,7 +310,8 @@
     "addNew": "새 계정 추가",
     "loginGitHub": "GitHub로 로그인",
     "loginPAT": "Personal Access Token으로 로그인",
-    "loginOAuth": "OAuth 앱으로 로그인"
+    "loginOAuth": "OAuth 앱으로 로그인",
+    "missingScopes": "이 계정에 필요한 스코프가 하나 이상 없습니다: [{{recommended}}] 또는 [{{alternate}}]"
   },
   "mascot": {
     "hiyori": {
@@ -236,6 +341,63 @@
     "wanko": {
       "name": "완코",
       "description": "충성스러운 강아지"
+    },
+    "sprout": {
+      "name": "새싹",
+      "description": "새싹 가방을 멘 정원 개구리"
+    },
+    "ember": {
+      "name": "잉걸",
+      "description": "밤하늘 목도리를 두른 여우"
+    },
+    "mochi": {
+      "name": "모찌",
+      "description": "비 모자를 쓴 보랏빛 문어"
+    },
+    "bolt": {
+      "name": "볼트",
+      "description": "민트색 우편 로봇"
+    },
+    "orbit": {
+      "name": "오빗",
+      "description": "우주복을 입은 펭귄"
+    },
+    "cloud": {
+      "name": "구름",
+      "description": "노란 스카프를 두른 복슬복슬한 양"
+    },
+    "puddle": {
+      "name": "퍼들",
+      "description": "파란 스카프를 두른 황금빛 아홀로틀"
+    },
+    "nibble": {
+      "name": "니블",
+      "description": "실타래를 든 멧밭쥐"
+    },
+    "wink": {
+      "name": "윙크",
+      "description": "살구색 리본을 맨 연보라색 박쥐"
+    },
+    "messages": {
+      "approval_requested": "승인 요청이 왔어요~ 확인해주세요! 📋",
+      "assign": "새로운 작업이 할당됐어요! 화이팅! 📌",
+      "author": "내가 만든 스레드에 업데이트가 있어요! ✏️",
+      "ci_activity": "CI/CD 작업이 완료됐어요! 🔧",
+      "comment": "누군가 코멘트를 남겼어요! 💬",
+      "invitation": "새로운 초대가 왔어요~ 환영해요! 💌",
+      "manual": "구독 중인 스레드가 업데이트됐어요! 🔔",
+      "member_feature_requested": "새 기능 요청이 있어요! 🌟",
+      "mention": "누가 나를 멘션했어요! 확인해볼까요? 👋",
+      "review_requested": "GitChan이 알려드려요~ 새로운 리뷰 요청이에요! ✨",
+      "security_advisory_credit": "보안 기여가 인정받았어요! 대단해요~ 🛡️",
+      "security_alert": "보안 알림이에요! 확인이 필요해요~ 🚨",
+      "state_change": "상태가 변경됐어요! 🔄",
+      "subscribed": "구독 중인 저장소에 새 소식이에요! 📢",
+      "team_mention": "우리 팀이 멘션됐어요! 같이 확인해요~ 👥",
+      "default": "새로운 알림이 있어요~ 📬",
+      "multipleFew": "{{count}}개의 알림이 있어요~ 확인해주세요! 💕",
+      "multipleSome": "알림이 {{count}}개나 쌓였어요! 바쁘시네요~ 😊",
+      "multipleMany": "와~ {{count}}개의 알림! 인기 많으시네요~ ✨"
     }
   },
   "errors": {
@@ -276,33 +438,25 @@
     "validationErrors": "유효성 검사 오류"
   },
   "notifications": {
-    "single": {
-      "reviewRequested": "GitChan이 알려드려요~ 새로운 리뷰 요청이에요! ✨",
-      "comment": "누군가 코멘트를 남겼어요! 💬",
-      "approvalRequested": "승인 요청이 왔어요~ 확인해주세요! 📋",
-      "assign": "새로운 작업이 할당됐어요! 화이팅! 📌",
-      "author": "내가 만든 스레드에 업데이트가 있어요! ✏️",
-      "ciActivity": "CI/CD 작업이 완료됐어요! 🔧",
-      "invitation": "새로운 초대가 왔어요~ 환영해요! 💌",
-      "manual": "구독 중인 스레드가 업데이트됐어요! 🔔",
-      "memberFeatureRequested": "새 기능 요청이 있어요! 🌟",
-      "mention": "누가 나를 멘션했어요! 확인해볼까요? 👋",
-      "securityAdvisoryCredit": "보안 기여가 인정받았어요! 대단해요~ 🛡️",
-      "securityAlert": "보안 알림이에요! 확인이 필요해요~ 🚨",
-      "stateChange": "상태가 변경됐어요! 🔄",
-      "subscribed": "구독 중인 저장소에 새 소식이에요! 📢",
-      "teamMention": "우리 팀이 멘션됐어요! 같이 확인해요~ 👥",
-      "approved": "PR 승인됐어요! 축하해요~! 🎉",
-      "changesRequested": "수정 요청이 있어요~ 조금만 더 힘내요! 💪",
-      "default": "새로운 알림이 있어요~ 📬"
-    },
-    "multiple": {
-      "few": "{{count}}개의 알림이 있어요~ 확인해주세요! 💕",
-      "some": "알림이 {{count}}개나 쌓였어요! 바쁘시네요~ 😊",
-      "many": "와~ {{count}}개의 알림! 인기 많으시네요~ ✨"
-    },
     "system": {
       "multipleNotifications": "{{count}}개의 알림이 있습니다"
+    },
+    "allRead": "새 알림이 없습니다",
+    "allReadFiltered": "필터에 해당하는 새 알림이 없습니다",
+    "markAsDone": "완료로 표시",
+    "markAsRead": "읽음으로 표시",
+    "unsubscribe": "스레드 구독 취소",
+    "openRepository": "저장소 열기 ↗",
+    "markRepositoryAsDone": "저장소를 완료로 표시",
+    "markRepositoryAsRead": "저장소를 읽음으로 표시",
+    "chevron": {
+      "types": {
+        "account": "계정",
+        "repository": "저장소"
+      },
+      "none": "{{type}}에 알림이 없습니다",
+      "hide": "{{type}} 알림 숨기기",
+      "show": "{{type}} 알림 표시"
     }
   },
   "login": {
@@ -318,9 +472,27 @@
     "clientSecret": "Client Secret",
     "showToken": "토큰 보기",
     "hideToken": "토큰 숨기기",
-    "createToken": "토큰 생성",
-    "createOAuthApp": "OAuth 앱 생성",
+    "createToken": "PAT 생성",
+    "createOAuthApp": "새 OAuth 앱 생성",
     "pasteTokenBelow": "에서 토큰을 생성한 후 아래에 붙여넣으세요.",
-    "useCredentialsBelow": "에서 client id와 secret을 사용하세요."
+    "useCredentialsBelow": "에서 client id와 secret을 사용하세요.",
+    "heading": "GitHub 알림",
+    "subheading": "메뉴 바에서 바로 확인",
+    "loginWith": "로그인 방법",
+    "personalAccessToken": "Personal Access Token",
+    "oauthApp": "OAuth 앱",
+    "requiredScopesHint": "<scopes>필요한 스코프</scopes>가 자동으로 선택됩니다.",
+    "clientIdPlaceholder": "생성된 client id (20자)",
+    "clientSecretPlaceholder": "생성된 client secret (40자)",
+    "githubDocs": "GitHub 문서",
+    "docs": "문서"
+  },
+  "sidebar": {
+    "home": "홈",
+    "notifications": "알림",
+    "unreadCount": "읽지 않은 알림 {{count}}개 ↗",
+    "filterNotifications": "알림 필터링",
+    "refresh": "새로고침",
+    "refreshNotifications": "알림 새로고침"
   }
 }

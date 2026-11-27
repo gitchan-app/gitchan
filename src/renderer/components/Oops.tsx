@@ -1,4 +1,5 @@
 import { type FC, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { GitifyError } from '../types';
 import { Errors } from '../utils/errors';
@@ -13,6 +14,8 @@ export const Oops: FC<OopsProps> = ({
   error,
   fullHeight = true,
 }: OopsProps) => {
+  const { t } = useTranslation();
+
   const err = error ?? Errors.UNKNOWN;
 
   const emoji = useMemo(
@@ -24,8 +27,8 @@ export const Oops: FC<OopsProps> = ({
     <EmojiSplash
       emoji={emoji}
       fullHeight={fullHeight}
-      heading={err.title}
-      subHeadings={err.descriptions}
+      heading={t(err.title)}
+      subHeadings={err.descriptions.map((description) => t(description))}
     />
   );
 };

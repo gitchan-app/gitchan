@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { Icon } from '@primer/octicons-react';
 import { Stack, Text } from '@primer/react';
@@ -6,6 +7,7 @@ import { Stack, Text } from '@primer/react';
 import { useAppContext } from '../../context/App';
 import type { FilterSettingsState, FilterSettingsValue } from '../../types';
 import type { Filter } from '../../utils/notifications/filters';
+import { translateTypeDetails } from '../../utils/typeDetails';
 import { Checkbox } from '../fields/Checkbox';
 import { Title } from '../primitives/Title';
 import { RequiresDetailedNotificationWarning } from './RequiresDetailedNotificationsWarning';
@@ -30,6 +32,9 @@ export const FilterSection = <T extends FilterSettingsValue>({
   layout = 'vertical',
 }: FilterSectionProps<T>) => {
   const { updateFilter, settings, notifications } = useAppContext();
+  // Subscribes this component to `languageChanged` so the labels below,
+  // resolved through `translateTypeDetails`, re-render on language switch.
+  useTranslation();
 
   return (
     <fieldset id={id}>
@@ -64,8 +69,10 @@ export const FilterSection = <T extends FilterSettingsValue>({
           )
           .map((type) => {
             const typeDetails = filter.getTypeDetails(type);
+            // Stable English title: DOM `id`/`name`/`data-testid` and sort key.
             const typeTitle = typeDetails.title;
-            const typeDescription = typeDetails.description;
+            const translated = translateTypeDetails(typeDetails);
+            const typeDescription = translated.description;
             const isChecked = filter.isFilterSet(settings, type);
             const count = filter.getFilterCount(notifications, type);
 
@@ -78,7 +85,7 @@ export const FilterSection = <T extends FilterSettingsValue>({
                   !settings.detailedNotifications
                 }
                 key={type as string}
-                label={typeTitle}
+                label={translated.title}
                 name={typeTitle}
                 onChange={(evt) =>
                   updateFilter(filterSetting, type, evt.target.checked)

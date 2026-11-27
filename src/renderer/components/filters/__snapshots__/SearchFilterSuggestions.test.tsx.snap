@@ -120,9 +120,7 @@ exports[`renderer/components/filters/SearchFilterSuggestions.tsx should render i
                   <span
                     class="text-xs opacity-90 prc-Text-Text-9mHv3"
                   >
-                    Please use one of the supported filters [
-                    org, repo
-                    ]
+                    Please use one of the supported filters [org, repo]
                   </span>
                 </div>
               </div>
@@ -165,9 +163,7 @@ exports[`renderer/components/filters/SearchFilterSuggestions.tsx should render i
                 <span
                   class="text-xs opacity-90 prc-Text-Text-9mHv3"
                 >
-                  Please use one of the supported filters [
-                  org, repo
-                  ]
+                  Please use one of the supported filters [org, repo]
                 </span>
               </div>
             </div>

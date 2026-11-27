@@ -167,6 +167,7 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
                 class="prc-Select-Select-dJWwD"
                 data-hasplaceholder="false"
                 data-testid="settings-theme"
+                id="theme"
               >
                 <optgroup
                   label="System"
@@ -295,11 +296,14 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
             <label
               class="mr-1 font-medium cursor-pointer"
               for="zoom"
+              id="zoom-label"
             >
               Zoom:
             </label>
             <div
+              aria-labelledby="zoom-label"
               class="ml-2 prc-ButtonGroup-ButtonGroup-vFUrY"
+              role="group"
             >
               <div>
                 <button
@@ -717,11 +721,14 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
             <label
               class="mr-1 font-medium cursor-pointer"
               for="fetchInterval"
+              id="fetchInterval-label"
             >
               Fetch interval:
             </label>
             <div
+              aria-labelledby="fetchInterval-label"
               class="ml-2 prc-ButtonGroup-ButtonGroup-vFUrY"
+              role="group"
             >
               <div>
                 <button
@@ -1456,6 +1463,877 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
               data-justify="start"
               data-padding="none"
               data-wrap="nowrap"
+              id="title-mascot"
+            >
+              <svg
+                aria-hidden="true"
+                class="octicon octicon-smiley"
+                display="inline-block"
+                fill="currentColor"
+                focusable="false"
+                height="16"
+                overflow="visible"
+                style="vertical-align: text-bottom;"
+                viewBox="0 0 16 16"
+                width="16"
+              >
+                <path
+                  d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm3.82 1.636a.75.75 0 0 1 1.038.175l.007.009c.103.118.22.222.35.31.264.178.683.37 1.285.37.602 0 1.02-.192 1.285-.371.13-.088.247-.192.35-.31l.007-.008a.75.75 0 0 1 1.222.87l-.022-.015c.02.013.021.015.021.015v.001l-.001.002-.002.003-.005.007-.014.019a2.066 2.066 0 0 1-.184.213c-.16.166-.338.316-.53.445-.63.418-1.37.638-2.127.629-.946 0-1.652-.308-2.126-.63a3.331 3.331 0 0 1-.715-.657l-.014-.02-.005-.006-.002-.003v-.002h-.001l.613-.432-.614.43a.75.75 0 0 1 .183-1.044ZM12 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM5 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5.25 2.25.592.416a97.71 97.71 0 0 0-.592-.416Z"
+                />
+              </svg>
+              <h4
+                class="prc-Heading-Heading-MtWFE"
+              >
+                Mascot
+              </h4>
+            </div>
+          </div>
+        </legend>
+        <div
+          class="prc-Stack-Stack-UQ9k6"
+          data-align="stretch"
+          data-direction="vertical"
+          data-gap="condensed"
+          data-justify="start"
+          data-padding="none"
+          data-wrap="nowrap"
+        >
+          <div
+            class="text-sm prc-Stack-Stack-UQ9k6"
+            data-align="center"
+            data-direction="horizontal"
+            data-gap="condensed"
+            data-justify="start"
+            data-padding="none"
+            data-wrap="nowrap"
+          >
+            <input
+              checked=""
+              class="size-4 rounded-sm cursor-pointer"
+              data-testid="checkbox-mascotVisible"
+              id="mascotVisible"
+              type="checkbox"
+            />
+            <label
+              class="font-medium text-gitify-font cursor-pointer"
+              for="mascotVisible"
+            >
+              Show mascot
+            </label>
+            <button
+              aria-expanded="false"
+              aria-haspopup="true"
+              aria-label="tooltip-mascotVisible"
+              data-testid="tooltip-icon-tooltip-mascotVisible"
+              id="tooltip-mascotVisible"
+              tabindex="0"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="octicon octicon-question text-gitify-tooltip-icon"
+                display="inline-block"
+                fill="currentColor"
+                focusable="false"
+                height="16"
+                overflow="visible"
+                style="vertical-align: text-bottom;"
+                viewBox="0 0 16 16"
+                width="16"
+              >
+                <path
+                  d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.92 6.085h.001a.749.749 0 1 1-1.342-.67c.169-.339.436-.701.849-.977C6.845 4.16 7.369 4 8 4a2.756 2.756 0 0 1 1.637.525c.503.377.863.965.863 1.725 0 .448-.115.83-.329 1.15-.205.307-.47.513-.692.662-.109.072-.22.138-.313.195l-.006.004a6.24 6.24 0 0 0-.26.16.952.952 0 0 0-.276.245.75.75 0 0 1-1.248-.832c.184-.264.42-.489.692-.661.103-.067.207-.132.313-.195l.007-.004c.1-.061.182-.11.258-.161a.969.969 0 0 0 .277-.245C8.96 6.514 9 6.427 9 6.25a.612.612 0 0 0-.262-.525A1.27 1.27 0 0 0 8 5.5c-.369 0-.595.09-.74.187a1.01 1.01 0 0 0-.34.398ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"
+                />
+              </svg>
+            </button>
+          </div>
+          <div
+            class="text-sm prc-Stack-Stack-UQ9k6"
+            data-align="center"
+            data-direction="horizontal"
+            data-gap="condensed"
+            data-justify="start"
+            data-padding="none"
+            data-wrap="nowrap"
+          >
+            <label
+              class="mr-1 font-medium cursor-pointer"
+              for="mascotModel"
+            >
+              Character:
+            </label>
+            <span
+              class="prc-Select-TextInputWrapper-5NYFF prc-components-TextInputWrapper-Hpdqi prc-components-TextInputBaseWrapper-wY-n0"
+            >
+              <select
+                aria-invalid="false"
+                class="prc-Select-Select-dJWwD"
+                data-hasplaceholder="false"
+                data-testid="settings-mascot-model"
+                id="mascotModel"
+              >
+                <option
+                  value="hiyori"
+                >
+                  Hiyori – Cheerful schoolgirl
+                </option>
+                <option
+                  value="haru"
+                >
+                  Haru – Calm female character
+                </option>
+                <option
+                  value="mao"
+                >
+                  Mao – Mysterious wizard
+                </option>
+                <option
+                  value="natori"
+                >
+                  Natori – Friendly male character
+                </option>
+                <option
+                  value="mark"
+                >
+                  Mark – Humorous male character
+                </option>
+                <option
+                  value="rice"
+                >
+                  Rice – Cool wizard
+                </option>
+                <option
+                  value="wanko"
+                >
+                  Wanko – Loyal puppy
+                </option>
+                <option
+                  value="sprout"
+                >
+                  Sprout – Garden frog with a seedling satchel
+                </option>
+                <option
+                  value="ember"
+                >
+                  Ember – Curled-tail fox with a night-sky scarf
+                </option>
+                <option
+                  value="mochi"
+                >
+                  Mochi – Lilac octopus in a rain hat
+                </option>
+                <option
+                  value="bolt"
+                >
+                  Bolt – Mint-green mail robot
+                </option>
+                <option
+                  value="orbit"
+                >
+                  Orbit – Penguin space cadet
+                </option>
+                <option
+                  value="cloud"
+                >
+                  Cloud – Fluffy sheep with a yellow scarf
+                </option>
+                <option
+                  value="puddle"
+                >
+                  Puddle – Golden axolotl with a blue neckerchief
+                </option>
+                <option
+                  value="nibble"
+                >
+                  Nibble – Harvest mouse with a spool of thread
+                </option>
+                <option
+                  value="wink"
+                >
+                  Wink – Lavender bat with an apricot bow
+                </option>
+              </select>
+              <svg
+                aria-hidden="true"
+                class="prc-Select-ArrowIndicator-WjH-8 prc-Select-ArrowIndicator-WjH-8"
+                fill="currentColor"
+                height="16"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m4.074 9.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.043 9H4.251a.25.25 0 0 0-.177.427ZM4.074 7.47 7.47 4.073a.25.25 0 0 1 .354 0L11.22 7.47a.25.25 0 0 1-.177.426H4.251a.25.25 0 0 1-.177-.426Z"
+                />
+              </svg>
+            </span>
+          </div>
+          <div
+            class="grid grid-cols-3 gap-2"
+          >
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/sprout.webp"
+              />
+              Sprout
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/ember.webp"
+              />
+              Ember
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/mochi.webp"
+              />
+              Mochi
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/bolt.webp"
+              />
+              Bolt
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/orbit.webp"
+              />
+              Orbit
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/cloud.webp"
+              />
+              Cloud
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/puddle.webp"
+              />
+              Puddle
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/nibble.webp"
+              />
+              Nibble
+            </button>
+            <button
+              aria-pressed="false"
+              class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+              type="button"
+            >
+              <img
+                alt=""
+                class="size-14 object-contain"
+                draggable="false"
+                src="../assets/mascots/wink.webp"
+              />
+              Wink
+            </button>
+          </div>
+          <div
+            class="text-sm prc-Stack-Stack-UQ9k6"
+            data-align="center"
+            data-direction="horizontal"
+            data-gap="condensed"
+            data-justify="start"
+            data-padding="none"
+            data-wrap="nowrap"
+          >
+            <label
+              class="mr-1 font-medium cursor-pointer"
+              for="mascotScale"
+            >
+              Mascot size:
+            </label>
+            <input
+              class="w-28 cursor-pointer accent-[var(--fgColor-accent)]"
+              data-testid="settings-mascot-scale"
+              id="mascotScale"
+              max="150"
+              min="50"
+              step="10"
+              type="range"
+              value="100"
+            />
+            <div
+              class="prc-ButtonGroup-ButtonGroup-vFUrY"
+              data-testid="settings-mascot-scale-group"
+            >
+              <div>
+                <button
+                  aria-label="Mascot size percentage"
+                  class="prc-Button-ButtonBase-9n-Xk"
+                  data-loading="false"
+                  data-no-visuals="true"
+                  data-size="small"
+                  data-variant="default"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="prc-Button-ButtonContent-Iohp5"
+                    data-align="center"
+                    data-component="buttonContent"
+                  >
+                    <span
+                      class="prc-Button-Label-FWkx3"
+                      data-component="text"
+                    >
+                      100
+                      %
+                    </span>
+                  </span>
+                </button>
+              </div>
+              <div>
+                <button
+                  aria-label="Reset mascot size"
+                  class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
+                  data-component="IconButton"
+                  data-loading="false"
+                  data-no-visuals="true"
+                  data-size="small"
+                  data-testid="settings-mascot-scale-reset"
+                  data-variant="danger"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="octicon octicon-sync"
+                    display="inline-block"
+                    fill="currentColor"
+                    focusable="false"
+                    height="16"
+                    overflow="visible"
+                    style="vertical-align: text-bottom;"
+                    viewBox="0 0 16 16"
+                    width="16"
+                  >
+                    <path
+                      d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="text-sm prc-Stack-Stack-UQ9k6"
+            data-align="center"
+            data-direction="horizontal"
+            data-gap="condensed"
+            data-justify="start"
+            data-padding="none"
+            data-wrap="nowrap"
+          >
+            <label
+              class="mr-1 font-medium cursor-pointer"
+              for="mascotBadgeY"
+            >
+              Badge position:
+            </label>
+            <input
+              class="w-28 cursor-pointer accent-[var(--fgColor-accent)]"
+              data-testid="settings-mascot-badge-y"
+              id="mascotBadgeY"
+              max="200"
+              min="20"
+              step="10"
+              type="range"
+              value="60"
+            />
+            <div
+              class="prc-ButtonGroup-ButtonGroup-vFUrY"
+              data-testid="settings-mascot-badge-group"
+            >
+              <div>
+                <button
+                  aria-label="Badge vertical position"
+                  class="prc-Button-ButtonBase-9n-Xk"
+                  data-loading="false"
+                  data-no-visuals="true"
+                  data-size="small"
+                  data-variant="default"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="prc-Button-ButtonContent-Iohp5"
+                    data-align="center"
+                    data-component="buttonContent"
+                  >
+                    <span
+                      class="prc-Button-Label-FWkx3"
+                      data-component="text"
+                    >
+                      60
+                      px
+                    </span>
+                  </span>
+                </button>
+              </div>
+              <div>
+                <button
+                  aria-label="Reset badge position"
+                  class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
+                  data-component="IconButton"
+                  data-loading="false"
+                  data-no-visuals="true"
+                  data-size="small"
+                  data-testid="settings-mascot-badge-reset"
+                  data-variant="danger"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="octicon octicon-sync"
+                    display="inline-block"
+                    fill="currentColor"
+                    focusable="false"
+                    height="16"
+                    overflow="visible"
+                    style="vertical-align: text-bottom;"
+                    viewBox="0 0 16 16"
+                    width="16"
+                  >
+                    <path
+                      d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="text-sm prc-Stack-Stack-UQ9k6"
+            data-align="center"
+            data-direction="horizontal"
+            data-gap="condensed"
+            data-justify="start"
+            data-padding="none"
+            data-wrap="nowrap"
+          >
+            <label
+              class="mr-1 font-medium cursor-pointer"
+              for="mascotWindowScale"
+            >
+              Window size:
+            </label>
+            <input
+              class="w-28 cursor-pointer accent-[var(--fgColor-accent)]"
+              data-testid="settings-mascot-window-scale"
+              id="mascotWindowScale"
+              max="200"
+              min="50"
+              step="10"
+              type="range"
+              value="100"
+            />
+            <div
+              class="prc-ButtonGroup-ButtonGroup-vFUrY"
+              data-testid="settings-mascot-window-scale-group"
+            >
+              <div>
+                <button
+                  aria-label="Mascot window size percentage"
+                  class="prc-Button-ButtonBase-9n-Xk"
+                  data-loading="false"
+                  data-no-visuals="true"
+                  data-size="small"
+                  data-variant="default"
+                  disabled=""
+                  type="button"
+                >
+                  <span
+                    class="prc-Button-ButtonContent-Iohp5"
+                    data-align="center"
+                    data-component="buttonContent"
+                  >
+                    <span
+                      class="prc-Button-Label-FWkx3"
+                      data-component="text"
+                    >
+                      100
+                      %
+                    </span>
+                  </span>
+                </button>
+              </div>
+              <div>
+                <button
+                  aria-label="Reset window size"
+                  class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
+                  data-component="IconButton"
+                  data-loading="false"
+                  data-no-visuals="true"
+                  data-size="small"
+                  data-testid="settings-mascot-window-scale-reset"
+                  data-variant="danger"
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="octicon octicon-sync"
+                    display="inline-block"
+                    fill="currentColor"
+                    focusable="false"
+                    height="16"
+                    overflow="visible"
+                    style="vertical-align: text-bottom;"
+                    viewBox="0 0 16 16"
+                    width="16"
+                  >
+                    <path
+                      d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="text-sm prc-Stack-Stack-UQ9k6"
+            data-align="center"
+            data-direction="horizontal"
+            data-gap="condensed"
+            data-justify="start"
+            data-padding="none"
+            data-wrap="nowrap"
+          >
+            <button
+              aria-label="Reset position"
+              class="prc-Button-ButtonBase-9n-Xk"
+              data-loading="false"
+              data-no-visuals="true"
+              data-size="small"
+              data-testid="settings-mascot-reset-position"
+              data-variant="default"
+              type="button"
+            >
+              <span
+                class="prc-Button-ButtonContent-Iohp5"
+                data-align="center"
+                data-component="buttonContent"
+              >
+                <span
+                  class="prc-Button-Label-FWkx3"
+                  data-component="text"
+                >
+                  Reset position
+                </span>
+              </span>
+            </button>
+            <button
+              aria-expanded="false"
+              aria-haspopup="true"
+              aria-label="tooltip-mascotResetPosition"
+              data-testid="tooltip-icon-tooltip-mascotResetPosition"
+              id="tooltip-mascotResetPosition"
+              tabindex="0"
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                class="octicon octicon-question text-gitify-tooltip-icon"
+                display="inline-block"
+                fill="currentColor"
+                focusable="false"
+                height="16"
+                overflow="visible"
+                style="vertical-align: text-bottom;"
+                viewBox="0 0 16 16"
+                width="16"
+              >
+                <path
+                  d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.92 6.085h.001a.749.749 0 1 1-1.342-.67c.169-.339.436-.701.849-.977C6.845 4.16 7.369 4 8 4a2.756 2.756 0 0 1 1.637.525c.503.377.863.965.863 1.725 0 .448-.115.83-.329 1.15-.205.307-.47.513-.692.662-.109.072-.22.138-.313.195l-.006.004a6.24 6.24 0 0 0-.26.16.952.952 0 0 0-.276.245.75.75 0 0 1-1.248-.832c.184-.264.42-.489.692-.661.103-.067.207-.132.313-.195l.007-.004c.1-.061.182-.11.258-.161a.969.969 0 0 0 .277-.245C8.96 6.514 9 6.427 9 6.25a.612.612 0 0 0-.262-.525A1.27 1.27 0 0 0 8 5.5c-.369 0-.595.09-.74.187a1.01 1.01 0 0 0-.34.398ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </fieldset>
+      <form>
+        <legend>
+          <div
+            class="mb-2"
+          >
+            <div
+              class="prc-Stack-Stack-UQ9k6"
+              data-align="center"
+              data-direction="horizontal"
+              data-gap="condensed"
+              data-justify="start"
+              data-padding="none"
+              data-wrap="nowrap"
+              id="title-github-webhooks"
+            >
+              <svg
+                aria-hidden="true"
+                class="octicon octicon-webhook"
+                display="inline-block"
+                fill="currentColor"
+                focusable="false"
+                height="16"
+                overflow="visible"
+                style="vertical-align: text-bottom;"
+                viewBox="0 0 16 16"
+                width="16"
+              >
+                <path
+                  d="M5.5 4.25a2.25 2.25 0 0 1 4.5 0 .75.75 0 0 0 1.5 0 3.75 3.75 0 1 0-6.14 2.889l-2.272 4.258a.75.75 0 0 0 1.324.706L7 7.25a.75.75 0 0 0-.309-1.015A2.25 2.25 0 0 1 5.5 4.25Z"
+                />
+                <path
+                  d="M7.364 3.607a.75.75 0 0 1 1.03.257l2.608 4.349a3.75 3.75 0 1 1-.628 6.785.75.75 0 0 1 .752-1.299 2.25 2.25 0 1 0-.033-3.88.75.75 0 0 1-1.03-.256L7.107 4.636a.75.75 0 0 1 .257-1.03Z"
+                />
+                <path
+                  d="M2.9 8.776A.75.75 0 0 1 2.625 9.8 2.25 2.25 0 1 0 6 11.75a.75.75 0 0 1 .75-.751h5.5a.75.75 0 0 1 0 1.5H7.425a3.751 3.751 0 1 1-5.55-3.998.75.75 0 0 1 1.024.274Z"
+                />
+              </svg>
+              <h4
+                class="prc-Heading-Heading-MtWFE"
+              >
+                GitHub webhooks
+              </h4>
+            </div>
+          </div>
+        </legend>
+        <div
+          class="prc-Stack-Stack-UQ9k6"
+          data-align="stretch"
+          data-direction="vertical"
+          data-gap="condensed"
+          data-justify="start"
+          data-padding="none"
+          data-wrap="nowrap"
+        >
+          <span
+            class="prc-Text-Text-9mHv3"
+            data-size="small"
+          >
+            A verified delivery refreshes your signed-in GitHub notifications sooner. The receiver runs while GitChan is open.
+          </span>
+          <fieldset
+            class="min-w-0 space-y-2"
+          >
+            <div
+              class="text-sm prc-Stack-Stack-UQ9k6"
+              data-align="center"
+              data-direction="horizontal"
+              data-gap="condensed"
+              data-justify="start"
+              data-padding="none"
+              data-wrap="nowrap"
+            >
+              <input
+                class="size-4 rounded-sm cursor-pointer"
+                data-testid="checkbox-github-webhook-enabled"
+                id="github-webhook-enabled"
+                type="checkbox"
+              />
+              <label
+                class="font-medium text-gitify-font cursor-pointer"
+                for="github-webhook-enabled"
+              >
+                Enable webhook receiver
+              </label>
+            </div>
+            <div
+              class="space-y-1"
+            >
+              <label
+                class="mr-1 font-medium cursor-pointer"
+                for="github-webhook-publicOrigin"
+              >
+                Public HTTPS origin
+              </label>
+              <span
+                aria-busy="false"
+                class="TextInput-wrapper prc-components-TextInputWrapper-Hpdqi prc-components-TextInputBaseWrapper-wY-n0"
+                data-block="true"
+              >
+                <input
+                  class="prc-components-Input-IwWrt"
+                  data-component="input"
+                  id="github-webhook-publicOrigin"
+                  placeholder="https://hooks.example.com"
+                  type="text"
+                  value=""
+                />
+              </span>
+            </div>
+            <div
+              class="space-y-1"
+            >
+              <label
+                class="mr-1 font-medium cursor-pointer"
+                for="github-webhook-route"
+              >
+                Receiver path
+              </label>
+              <span
+                aria-busy="false"
+                class="TextInput-wrapper prc-components-TextInputWrapper-Hpdqi prc-components-TextInputBaseWrapper-wY-n0"
+                data-block="true"
+              >
+                <input
+                  class="prc-components-Input-IwWrt"
+                  data-component="input"
+                  id="github-webhook-route"
+                  placeholder="/webhooks/github"
+                  type="text"
+                  value="/webhooks/github"
+                />
+              </span>
+            </div>
+            <div
+              class="space-y-1"
+            >
+              <label
+                class="mr-1 font-medium cursor-pointer"
+                for="github-webhook-repository"
+              >
+                GitHub repository
+              </label>
+              <span
+                aria-busy="false"
+                class="TextInput-wrapper prc-components-TextInputWrapper-Hpdqi prc-components-TextInputBaseWrapper-wY-n0"
+                data-block="true"
+              >
+                <input
+                  class="prc-components-Input-IwWrt"
+                  data-component="input"
+                  id="github-webhook-repository"
+                  placeholder="owner/repository"
+                  type="text"
+                  value=""
+                />
+              </span>
+            </div>
+            <div
+              class="space-y-1"
+            >
+              <label
+                class="mr-1 font-medium cursor-pointer"
+                for="github-webhook-secret"
+              >
+                Webhook secret
+              </label>
+              <span
+                aria-busy="false"
+                class="TextInput-wrapper prc-components-TextInputWrapper-Hpdqi prc-components-TextInputBaseWrapper-wY-n0"
+                data-block="true"
+              >
+                <input
+                  autocomplete="new-password"
+                  class="prc-components-Input-IwWrt"
+                  data-component="input"
+                  id="github-webhook-secret"
+                  type="password"
+                  value=""
+                />
+              </span>
+            </div>
+            <button
+              class="prc-Button-ButtonBase-9n-Xk"
+              data-loading="false"
+              data-no-visuals="true"
+              data-size="small"
+              data-variant="primary"
+              type="submit"
+            >
+              <span
+                class="prc-Button-ButtonContent-Iohp5"
+                data-align="center"
+                data-component="buttonContent"
+              >
+                <span
+                  class="prc-Button-Label-FWkx3"
+                  data-component="text"
+                >
+                  Save webhook settings
+                </span>
+              </span>
+            </button>
+          </fieldset>
+          <span
+            class="font-semibold prc-Text-Text-9mHv3"
+            data-size="small"
+          >
+            Receiver stopped
+          </span>
+        </div>
+      </form>
+      <fieldset>
+        <legend>
+          <div
+            class="mb-2"
+          >
+            <div
+              class="prc-Stack-Stack-UQ9k6"
+              data-align="center"
+              data-direction="horizontal"
+              data-gap="condensed"
+              data-justify="start"
+              data-padding="none"
+              data-wrap="nowrap"
               id="title-system"
             >
               <svg
@@ -1501,36 +2379,55 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
             data-wrap="nowrap"
           >
             <label
-              class="cursor-pointer"
+              class="mr-1 font-medium cursor-pointer"
               for="language"
             >
               Language:
             </label>
-            <select
-              class="cursor-pointer rounded border border-gray-300 bg-transparent px-2 py-1 text-sm"
-              id="language"
+            <span
+              class="prc-Select-TextInputWrapper-5NYFF prc-components-TextInputWrapper-Hpdqi prc-components-TextInputBaseWrapper-wY-n0"
             >
-              <option
-                value="system"
+              <select
+                aria-invalid="false"
+                class="prc-Select-Select-dJWwD"
+                data-hasplaceholder="false"
+                data-testid="settings-language"
+                id="language"
               >
-                System
-              </option>
-              <option
-                value="en"
+                <option
+                  value="system"
+                >
+                  System
+                </option>
+                <option
+                  value="en"
+                >
+                  English
+                </option>
+                <option
+                  value="ko"
+                >
+                  Korean
+                </option>
+                <option
+                  value="ja"
+                >
+                  Japanese
+                </option>
+              </select>
+              <svg
+                aria-hidden="true"
+                class="prc-Select-ArrowIndicator-WjH-8 prc-Select-ArrowIndicator-WjH-8"
+                fill="currentColor"
+                height="16"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                English
-              </option>
-              <option
-                value="ko"
-              >
-                Korean
-              </option>
-              <option
-                value="ja"
-              >
-                Japanese
-              </option>
-            </select>
+                <path
+                  d="m4.074 9.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.043 9H4.251a.25.25 0 0 0-.177.427ZM4.074 7.47 7.47 4.073a.25.25 0 0 1 .354 0L11.22 7.47a.25.25 0 0 1-.177.426H4.251a.25.25 0 0 1-.177-.426Z"
+                />
+              </svg>
+            </span>
           </div>
           <div
             class="text-sm prc-Stack-Stack-UQ9k6"
@@ -1752,10 +2649,44 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
               >
                 Play sound
               </label>
+              <button
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-label="tooltip-playSound"
+                data-testid="tooltip-icon-tooltip-playSound"
+                id="tooltip-playSound"
+                tabindex="0"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="octicon octicon-question text-gitify-tooltip-icon"
+                  display="inline-block"
+                  fill="currentColor"
+                  focusable="false"
+                  height="16"
+                  overflow="visible"
+                  style="vertical-align: text-bottom;"
+                  viewBox="0 0 16 16"
+                  width="16"
+                >
+                  <path
+                    d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.92 6.085h.001a.749.749 0 1 1-1.342-.67c.169-.339.436-.701.849-.977C6.845 4.16 7.369 4 8 4a2.756 2.756 0 0 1 1.637.525c.503.377.863.965.863 1.725 0 .448-.115.83-.329 1.15-.205.307-.47.513-.692.662-.109.072-.22.138-.313.195l-.006.004a6.24 6.24 0 0 0-.26.16.952.952 0 0 0-.276.245.75.75 0 0 1-1.248-.832c.184-.264.42-.489.692-.661.103-.067.207-.132.313-.195l.007-.004c.1-.061.182-.11.258-.161a.969.969 0 0 0 .277-.245C8.96 6.514 9 6.427 9 6.25a.612.612 0 0 0-.262-.525A1.27 1.27 0 0 0 8 5.5c-.369 0-.595.09-.74.187a1.01 1.01 0 0 0-.34.398ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"
+                  />
+                </svg>
+              </button>
             </div>
+            <span
+              class="sr-only prc-Text-Text-9mHv3"
+              id="notificationVolume-label"
+            >
+              Notification volume
+            </span>
             <div
+              aria-labelledby="notificationVolume-label"
               class="ml-2 prc-ButtonGroup-ButtonGroup-vFUrY"
               data-testid="settings-volume-group"
+              role="group"
             >
               <div>
                 <button
@@ -1929,341 +2860,6 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
               </svg>
             </button>
           </div>
-          <div
-            class="text-sm prc-Stack-Stack-UQ9k6"
-            data-align="center"
-            data-direction="horizontal"
-            data-gap="condensed"
-            data-justify="start"
-            data-padding="none"
-            data-wrap="nowrap"
-          >
-            <label
-              class="cursor-pointer"
-              for="mascotModel"
-            >
-              Mascot Character:
-            </label>
-            <select
-              class="cursor-pointer rounded border border-gray-300 bg-transparent px-2 py-1 text-sm"
-              id="mascotModel"
-            >
-              <option
-                value="hiyori"
-              >
-                Hiyori
-                 -
-                 
-                Cheerful schoolgirl
-              </option>
-              <option
-                value="haru"
-              >
-                Haru
-                 -
-                 
-                Calm female character
-              </option>
-              <option
-                value="mao"
-              >
-                Mao
-                 -
-                 
-                Mysterious wizard
-              </option>
-              <option
-                value="natori"
-              >
-                Natori
-                 -
-                 
-                Friendly male character
-              </option>
-              <option
-                value="mark"
-              >
-                Mark
-                 -
-                 
-                Humorous male character
-              </option>
-              <option
-                value="rice"
-              >
-                Rice
-                 -
-                 
-                Cool wizard
-              </option>
-              <option
-                value="wanko"
-              >
-                Wanko
-                 -
-                 
-                Loyal puppy
-              </option>
-            </select>
-          </div>
-          <div
-            class="text-sm prc-Stack-Stack-UQ9k6"
-            data-align="center"
-            data-direction="horizontal"
-            data-gap="condensed"
-            data-justify="start"
-            data-padding="none"
-            data-wrap="nowrap"
-          >
-            <label
-              class="cursor-pointer"
-              for="mascotScale"
-            >
-              Mascot Size:
-            </label>
-            <input
-              class="w-24 cursor-pointer"
-              id="mascotScale"
-              max="150"
-              min="50"
-              step="10"
-              type="range"
-              value="100"
-            />
-            <div
-              class="prc-ButtonGroup-ButtonGroup-vFUrY"
-              data-testid="settings-mascot-scale-group"
-            >
-              <div>
-                <button
-                  aria-label="Scale percentage"
-                  class="prc-Button-ButtonBase-9n-Xk"
-                  data-loading="false"
-                  data-no-visuals="true"
-                  data-size="small"
-                  data-variant="default"
-                  disabled=""
-                  type="button"
-                >
-                  <span
-                    class="prc-Button-ButtonContent-Iohp5"
-                    data-align="center"
-                    data-component="buttonContent"
-                  >
-                    <span
-                      class="prc-Button-Label-FWkx3"
-                      data-component="text"
-                    >
-                      100
-                      %
-                    </span>
-                  </span>
-                </button>
-              </div>
-              <div>
-                <button
-                  aria-label="Reset scale"
-                  class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
-                  data-component="IconButton"
-                  data-loading="false"
-                  data-no-visuals="true"
-                  data-size="small"
-                  data-testid="settings-mascot-scale-reset"
-                  data-variant="danger"
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="octicon octicon-sync"
-                    display="inline-block"
-                    fill="currentColor"
-                    focusable="false"
-                    height="16"
-                    overflow="visible"
-                    style="vertical-align: text-bottom;"
-                    viewBox="0 0 16 16"
-                    width="16"
-                  >
-                    <path
-                      d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div
-            class="text-sm prc-Stack-Stack-UQ9k6"
-            data-align="center"
-            data-direction="horizontal"
-            data-gap="condensed"
-            data-justify="start"
-            data-padding="none"
-            data-wrap="nowrap"
-          >
-            <label
-              class="cursor-pointer"
-              for="mascotBadgeY"
-            >
-              Badge Position:
-            </label>
-            <input
-              class="w-24 cursor-pointer"
-              id="mascotBadgeY"
-              max="200"
-              min="20"
-              step="10"
-              type="range"
-              value="60"
-            />
-            <div
-              class="prc-ButtonGroup-ButtonGroup-vFUrY"
-              data-testid="settings-mascot-badge-group"
-            >
-              <div>
-                <button
-                  aria-label="Badge Y position"
-                  class="prc-Button-ButtonBase-9n-Xk"
-                  data-loading="false"
-                  data-no-visuals="true"
-                  data-size="small"
-                  data-variant="default"
-                  disabled=""
-                  type="button"
-                >
-                  <span
-                    class="prc-Button-ButtonContent-Iohp5"
-                    data-align="center"
-                    data-component="buttonContent"
-                  >
-                    <span
-                      class="prc-Button-Label-FWkx3"
-                      data-component="text"
-                    >
-                      60
-                      px
-                    </span>
-                  </span>
-                </button>
-              </div>
-              <div>
-                <button
-                  aria-label="Reset badge position"
-                  class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
-                  data-component="IconButton"
-                  data-loading="false"
-                  data-no-visuals="true"
-                  data-size="small"
-                  data-testid="settings-mascot-badge-reset"
-                  data-variant="danger"
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="octicon octicon-sync"
-                    display="inline-block"
-                    fill="currentColor"
-                    focusable="false"
-                    height="16"
-                    overflow="visible"
-                    style="vertical-align: text-bottom;"
-                    viewBox="0 0 16 16"
-                    width="16"
-                  >
-                    <path
-                      d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div
-            class="text-sm prc-Stack-Stack-UQ9k6"
-            data-align="center"
-            data-direction="horizontal"
-            data-gap="condensed"
-            data-justify="start"
-            data-padding="none"
-            data-wrap="nowrap"
-          >
-            <label
-              class="cursor-pointer"
-              for="mascotWindowScale"
-            >
-              Window Size:
-            </label>
-            <input
-              class="w-24 cursor-pointer"
-              id="mascotWindowScale"
-              max="200"
-              min="50"
-              step="10"
-              type="range"
-              value="100"
-            />
-            <div
-              class="prc-ButtonGroup-ButtonGroup-vFUrY"
-              data-testid="settings-mascot-window-scale-group"
-            >
-              <div>
-                <button
-                  aria-label="Window scale percentage"
-                  class="prc-Button-ButtonBase-9n-Xk"
-                  data-loading="false"
-                  data-no-visuals="true"
-                  data-size="small"
-                  data-variant="default"
-                  disabled=""
-                  type="button"
-                >
-                  <span
-                    class="prc-Button-ButtonContent-Iohp5"
-                    data-align="center"
-                    data-component="buttonContent"
-                  >
-                    <span
-                      class="prc-Button-Label-FWkx3"
-                      data-component="text"
-                    >
-                      100
-                      %
-                    </span>
-                  </span>
-                </button>
-              </div>
-              <div>
-                <button
-                  aria-label="Reset window scale"
-                  class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
-                  data-component="IconButton"
-                  data-loading="false"
-                  data-no-visuals="true"
-                  data-size="small"
-                  data-testid="settings-mascot-window-scale-reset"
-                  data-variant="danger"
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="octicon octicon-sync"
-                    display="inline-block"
-                    fill="currentColor"
-                    focusable="false"
-                    height="16"
-                    overflow="visible"
-                    style="vertical-align: text-bottom;"
-                    viewBox="0 0 16 16"
-                    width="16"
-                  >
-                    <path
-                      d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </fieldset>
       <div
@@ -2319,7 +2915,7 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
         data-wrap="nowrap"
       >
         <button
-          aria-describedby="_r_18_"
+          aria-describedby="_r_21_"
           class="prc-Button-ButtonBase-9n-Xk"
           data-loading="false"
           data-no-visuals="true"
@@ -2347,7 +2943,7 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
           aria-hidden="true"
           class="prc-TooltipV2-Tooltip-tLeuB"
           data-direction="ne"
-          id="_r_18_"
+          id="_r_21_"
           popover="auto"
           role="tooltip"
         >
@@ -2364,7 +2960,7 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
         data-wrap="nowrap"
       >
         <button
-          aria-describedby="_r_1a_"
+          aria-describedby="_r_23_"
           aria-label="Accounts"
           class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
           data-component="IconButton"
@@ -2396,14 +2992,14 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
           aria-hidden="true"
           class="prc-TooltipV2-Tooltip-tLeuB"
           data-direction="n"
-          id="_r_1a_"
+          id="_r_23_"
           popover="auto"
           role="tooltip"
         >
           Accounts
         </span>
         <button
-          aria-describedby="_r_1c_"
+          aria-describedby="_r_25_"
           aria-label="Quit GitChan"
           class="prc-Button-ButtonBase-9n-Xk prc-Button-IconButton-fyge7"
           data-component="IconButton"
@@ -2435,7 +3031,7 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
           aria-hidden="true"
           class="prc-TooltipV2-Tooltip-tLeuB"
           data-direction="nw"
-          id="_r_1c_"
+          id="_r_25_"
           popover="auto"
           role="tooltip"
         >

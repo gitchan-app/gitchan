@@ -32,6 +32,9 @@ assets/live2d/README*.md
 *.swp
 *.swo
 
+# oh-my-claudecode tooling state
+.omc/
+
 # Logs
 *.log
 npm-debug.log*

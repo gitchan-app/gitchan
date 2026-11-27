@@ -243,6 +243,82 @@ describe('renderer/components/settings/NotificationSettings.tsx', () => {
     expect(updateSettingMock).toHaveBeenCalledWith('participating', true);
   });
 
+  it('should list the metrics behind each pill in the showPills tooltip', async () => {
+    await act(async () => {
+      renderWithAppContext(<NotificationSettings />, {
+        updateSetting: updateSettingMock,
+      });
+    });
+
+    await userEvent.click(screen.getByLabelText('tooltip-showPills'));
+
+    const tooltip = screen.getByTestId('tooltip-content-tooltip-showPills');
+
+    expect(tooltip).toHaveTextContent('Show notification metric pills for:');
+    for (const metric of [
+      'linked issues',
+      'pr reviews',
+      'comments',
+      'labels',
+      'milestones',
+    ]) {
+      expect(screen.getByText(metric)).toBeInTheDocument();
+    }
+  });
+
+  it('should list the supported types in the showNumber tooltip', async () => {
+    await act(async () => {
+      renderWithAppContext(<NotificationSettings />, {
+        updateSetting: updateSettingMock,
+      });
+    });
+
+    await userEvent.click(screen.getByLabelText('tooltip-showNumber'));
+
+    const tooltip = screen.getByTestId('tooltip-content-tooltip-showNumber');
+
+    expect(tooltip).toHaveTextContent('Show GitHub number for:');
+    for (const subjectType of ['Discussion', 'Issue', 'Pull Request']) {
+      expect(screen.getByText(subjectType)).toBeInTheDocument();
+    }
+  });
+
+  it('should explain the unchecked behaviour in the detailedNotifications tooltip', async () => {
+    await act(async () => {
+      renderWithAppContext(<NotificationSettings />, {
+        updateSetting: updateSettingMock,
+      });
+    });
+
+    await userEvent.click(
+      screen.getByLabelText('tooltip-detailedNotifications'),
+    );
+
+    expect(
+      screen.getByTestId('tooltip-content-tooltip-detailedNotifications'),
+    ).toHaveTextContent(
+      'When unchecked, GitChan will only fetch basic notification details.',
+    );
+  });
+
+  it('should explain the unchecked behaviour in the showOnlyParticipating tooltip', async () => {
+    await act(async () => {
+      renderWithAppContext(<NotificationSettings />, {
+        updateSetting: updateSettingMock,
+      });
+    });
+
+    await userEvent.click(
+      screen.getByLabelText('tooltip-showOnlyParticipating'),
+    );
+
+    expect(
+      screen.getByTestId('tooltip-content-tooltip-showOnlyParticipating'),
+    ).toHaveTextContent(
+      'When unchecked, GitChan will fetch participating and watching notifications.',
+    );
+  });
+
   it('should open official docs for showOnlyParticipating tooltip', async () => {
     const openExternalLinkSpy = jest
       .spyOn(comms, 'openExternalLink')
@@ -259,11 +335,15 @@ describe('renderer/components/settings/NotificationSettings.tsx', () => {
     );
 
     await userEvent.click(tooltipElement);
-    await userEvent.click(
+    // The docs button must keep an explicit accessible name describing where
+    // it leads, not just the tooltip sentence it renders.
+    expect(
       screen.getByTitle(
         'Open GitHub documentation for participating and watching notifications',
       ),
-    );
+    ).toBe(screen.getByTestId('settings-participating-docs'));
+
+    await userEvent.click(screen.getByTestId('settings-participating-docs'));
 
     expect(openExternalLinkSpy).toHaveBeenCalledTimes(1);
     expect(openExternalLinkSpy).toHaveBeenCalledWith(

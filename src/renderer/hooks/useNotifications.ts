@@ -19,6 +19,7 @@ import {
 } from '../utils/errors';
 import { isMarkAsDoneFeatureSupported } from '../utils/features';
 import { rendererLogError } from '../utils/logger';
+import { notifyMascot } from '../utils/notifications/mascot';
 import { raiseNativeNotification } from '../utils/notifications/native';
 import {
   getAllNotifications,
@@ -121,8 +122,7 @@ export const useNotifications = (): NotificationsState => {
       );
 
       if (diffNotifications.length > 0) {
-        const firstNotification = diffNotifications[0];
-        const notificationType = firstNotification.reason.code;
+        const notificationType = diffNotifications[0].reason.code;
 
         if (state.settings.playSound) {
           raiseSoundNotificationByType(
@@ -135,16 +135,11 @@ export const useNotifications = (): NotificationsState => {
           raiseNativeNotification(diffNotifications);
         }
 
-        // Notify GitChan mascot
-        const message =
-          diffNotifications.length > 1
-            ? `New Notification is come - ${diffNotifications.length}!`
-            : firstNotification.subject.title.slice(0, 30);
-        window.gitify.mascot.notify(
-          notificationType,
-          message,
-          diffNotifications.length,
-        );
+        // The mascot speaking is its own channel, independent of the
+        // system notification and sound settings.
+        if (state.settings.mascotVisible) {
+          notifyMascot(diffNotifications);
+        }
       }
 
       setStatus('success');

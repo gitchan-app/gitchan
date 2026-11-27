@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { FilterIcon, FilterRemoveIcon } from '@primer/octicons-react';
 import { Button, Stack, Tooltip } from '@primer/react';
@@ -16,11 +17,12 @@ import { useAppContext } from '../context/App';
 
 export const FiltersRoute: FC = () => {
   const { clearFilters } = useAppContext();
+  const { t } = useTranslation();
 
   return (
     <Page testId="filters">
       <Header fetchOnBack icon={FilterIcon}>
-        Filters
+        {t('filters.title')}
       </Header>
 
       <Contents paddingBottom>
@@ -34,13 +36,13 @@ export const FiltersRoute: FC = () => {
       </Contents>
 
       <Footer justify="end">
-        <Tooltip direction="n" text="Clear all filters">
+        <Tooltip direction="n" text={t('filters.clearAllFilters')}>
           <Button
             data-testid="filters-clear"
             leadingVisual={FilterRemoveIcon}
             onClick={clearFilters}
           >
-            Clear filters
+            {t('filters.clearFilters')}
           </Button>
         </Tooltip>
       </Footer>

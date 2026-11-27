@@ -2,10 +2,16 @@ import { Menu, MenuItem, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import type { Menubar } from 'menubar';
 
-import { APPLICATION } from '../shared/constants';
+import { APPLICATION, MASCOT_MODELS } from '../shared/constants';
 
+import { setMascotModel, setMascotVisible } from './mascot';
 import MenuBuilder from './menu';
 import { openLogsDirectory, resetApp, takeScreenshot } from './utils';
+
+jest.mock('./mascot', () => ({
+  setMascotVisible: jest.fn(),
+  setMascotModel: jest.fn(),
+}));
 
 jest.mock('electron', () => {
   const MenuItem = jest
@@ -159,6 +165,88 @@ describe('main/menu.ts', () => {
       menuBuilder.setUpdateReadyForInstallMenuVisibility(false);
       // biome-ignore lint/complexity/useLiteralKeys: This is a test
       expect(menuBuilder['updateReadyForInstallMenuItem'].visible).toBe(false);
+    });
+  });
+
+  describe('mascot menu items', () => {
+    it('default menu configuration', () => {
+      expect(MenuItem).toHaveBeenCalledWith({
+        label: 'Show mascot',
+        type: 'checkbox',
+        checked: true,
+        click: expect.any(Function),
+      });
+
+      expect(MenuItem).toHaveBeenCalledWith({
+        label: 'Hiyori',
+        type: 'radio',
+        checked: true,
+        click: expect.any(Function),
+      });
+
+      expect(MenuItem).toHaveBeenCalledWith({
+        label: 'Wanko',
+        type: 'radio',
+        checked: false,
+        click: expect.any(Function),
+      });
+    });
+
+    it('appears in the tray menu just before "Visit Website"', () => {
+      const template = buildAndGetTemplate();
+      const labels = template.map((item) => item?.label);
+
+      expect(labels).toContain('Show mascot');
+      expect(labels.indexOf('Show mascot')).toBeLessThan(
+        labels.indexOf('Character'),
+      );
+      expect(labels.indexOf('Character')).toBeLessThan(
+        labels.indexOf('Visit Website'),
+      );
+    });
+
+    it('builds one radio item per mascot model', () => {
+      const radioItems = (MenuItem as unknown as jest.Mock).mock.calls.filter(
+        ([arg]) => (arg as { type?: string }).type === 'radio',
+      );
+
+      expect(radioItems.map(([arg]) => arg.label)).toEqual(
+        Object.values(MASCOT_MODELS).map((model) => model.name),
+      );
+    });
+
+    it('toggling "Show mascot" applies the new checkbox value', () => {
+      const cfg = getMenuItemConfigByLabel('Show mascot');
+      (cfg.click as (menuItem: { checked: boolean }) => void)({
+        checked: false,
+      });
+
+      expect(setMascotVisible).toHaveBeenCalledWith(false, {
+        notifyRenderer: true,
+      });
+    });
+
+    it('selecting a character applies that model', () => {
+      getMenuItemConfigByLabel('Mao').click();
+
+      expect(setMascotModel).toHaveBeenCalledWith('mao', {
+        notifyRenderer: true,
+      });
+    });
+
+    it('setMascotVisibleChecked updates the checkbox in place', () => {
+      menuBuilder.setMascotVisibleChecked(false);
+      // biome-ignore lint/complexity/useLiteralKeys: This is a test
+      expect(menuBuilder['showMascotMenuItem'].checked).toBe(false);
+    });
+
+    it('setMascotModelChecked moves the radio selection', () => {
+      menuBuilder.setMascotModelChecked('rice');
+
+      // biome-ignore lint/complexity/useLiteralKeys: This is a test
+      const items = menuBuilder['mascotModelMenuItems'];
+      expect(items.get('rice').checked).toBe(true);
+      expect(items.get('hiyori').checked).toBe(false);
     });
   });
 

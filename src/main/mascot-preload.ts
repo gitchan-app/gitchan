@@ -1,29 +1,81 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
+import { MASCOT_ILLUSTRATIONS } from '../shared/constants';
+import type {
+  IMascotInit,
+  IMascotNotification,
+  IMascotResize,
+} from '../shared/events';
+import { EVENTS } from '../shared/events';
+
 contextBridge.exposeInMainWorld('gitchanMascot', {
-  onNewNotification: (
-    callback: (data: { type: string; message: string; count: number }) => void,
-  ) => {
-    ipcRenderer.on('new-notification', (_, data) => callback(data));
+  illustratedModels: Object.keys(MASCOT_ILLUSTRATIONS),
+
+  ready: () => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_READY);
   },
-  onSetAnimation: (callback: (animation: string) => void) => {
-    ipcRenderer.on('set-animation', (_, animation) => callback(animation));
+
+  onInit: (callback: (data: IMascotInit) => void) => {
+    ipcRenderer.on(EVENTS.MASCOT_WIN_INIT, (_, data) => callback(data));
   },
-  onChangeModel: (callback: (modelId: string) => void) => {
-    ipcRenderer.on('change-model', (_, modelId) => callback(modelId));
+
+  onNotify: (callback: (data: IMascotNotification) => void) => {
+    ipcRenderer.on(EVENTS.MASCOT_WIN_NOTIFY, (_, data) => callback(data));
   },
+
+  onSetModel: (callback: (modelId: string) => void) => {
+    ipcRenderer.on(EVENTS.MASCOT_WIN_SET_MODEL, (_, modelId) =>
+      callback(modelId),
+    );
+  },
+
   onSetScale: (callback: (scale: number) => void) => {
-    ipcRenderer.on('set-scale', (_, scale) => callback(scale));
+    ipcRenderer.on(EVENTS.MASCOT_WIN_SET_SCALE, (_, scale) => callback(scale));
   },
+
   onSetBadgeY: (callback: (y: number) => void) => {
-    ipcRenderer.on('set-badge-y', (_, y) => callback(y));
+    ipcRenderer.on(EVENTS.MASCOT_WIN_SET_BADGE_Y, (_, y) => callback(y));
   },
-  onSetWindowScale: (
-    callback: (data: { width: number; height: number; scale: number }) => void,
-  ) => {
-    ipcRenderer.on('set-window-scale', (_, data) => callback(data));
+
+  onSetBadgeCount: (callback: (count: number) => void) => {
+    ipcRenderer.on(EVENTS.MASCOT_WIN_SET_BADGE_COUNT, (_, count) =>
+      callback(count),
+    );
   },
-  playSound: () => {
-    ipcRenderer.send('mascot-play-sound');
+
+  onResize: (callback: (data: IMascotResize) => void) => {
+    ipcRenderer.on(EVENTS.MASCOT_WIN_RESIZE, (_, data) => callback(data));
+  },
+
+  dragStart: () => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_DRAG_START);
+  },
+
+  dragMove: (dx: number, dy: number) => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_DRAG_MOVE, { dx, dy });
+  },
+
+  dragEnd: () => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_DRAG_END);
+  },
+
+  setIgnoreMouse: (ignore: boolean) => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_SET_IGNORE_MOUSE, ignore);
+  },
+
+  openContextMenu: () => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_CONTEXT_MENU);
+  },
+
+  openApp: () => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_OPEN_APP);
+  },
+
+  modelLoaded: (modelId: string, ok: boolean) => {
+    ipcRenderer.send(EVENTS.MASCOT_WIN_MODEL_LOADED, { modelId, ok });
+  },
+
+  onPlayMotion: (callback: (kind: string) => void) => {
+    ipcRenderer.on(EVENTS.MASCOT_WIN_PLAY_MOTION, (_, kind) => callback(kind));
   },
 });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,37 +24,54 @@
         background: transparent;
         overflow: hidden;
         user-select: none;
+        cursor: default;
       }
 
+      /*
+       * The window is dragged manually rather than via a native drag region,
+       * so clicks still reach the Live2D model and the window can be made
+       * click-through over its transparent pixels.
+       */
       #canvas {
+        display: block;
         width: 100%;
         height: 100%;
-        -webkit-app-region: drag;
       }
 
       .speech-bubble {
         position: absolute;
         top: 10px;
         left: 50%;
-        background: white;
+        width: max-content;
+        max-width: calc(100% - 24px);
         padding: 10px 14px;
         border-radius: 18px;
+        background: #ffffff;
+        color: #1f2328;
         font-size: 13px;
-        font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-        white-space: nowrap;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo',
+          'Malgun Gothic', 'Hiragino Sans', 'Noto Sans KR', 'Noto Sans JP',
+          sans-serif;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        text-align: center;
+        text-wrap: balance;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
         opacity: 0;
-        transition: opacity 0.3s ease, transform 0.3s ease;
+        transform: translateX(-50%) translateY(-10px) scale(0.96);
+        transition:
+          opacity 0.22s ease,
+          transform 0.22s ease;
         pointer-events: none;
-        max-width: 200px;
-        text-align: center;
         z-index: 100;
-        transform: translateX(-50%) translateY(-10px);
       }
 
       .speech-bubble.show {
         opacity: 1;
-        transform: translateX(-50%) translateY(0);
+        transform: translateX(-50%) translateY(0) scale(1);
       }
 
       .speech-bubble::after {
@@ -65,334 +82,861 @@
         transform: translateX(-50%);
         border-left: 10px solid transparent;
         border-right: 10px solid transparent;
-        border-top: 10px solid white;
+        border-top: 10px solid #ffffff;
       }
 
       .notification-badge {
         position: absolute;
         top: 60px;
         right: 20px;
-        background: #ff4757;
-        color: white;
-        font-size: 14px;
-        font-weight: bold;
         min-width: 26px;
         height: 26px;
+        padding: 0 7px;
         border-radius: 13px;
+        background: #ff4757;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: bold;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         display: flex;
         align-items: center;
         justify-content: center;
         opacity: 0;
-        transition: opacity 0.3s ease, transform 0.3s ease;
         transform: scale(0);
-        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-        z-index: 100;
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
         box-shadow: 0 2px 8px rgba(255, 71, 87, 0.4);
+        z-index: 100;
       }
 
       .notification-badge.show {
         opacity: 1;
         transform: scale(1);
       }
+
+      .notification-badge.pop {
+        animation: badge-pop 0.32s ease;
+      }
+
+      @keyframes badge-pop {
+        0% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.28);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .speech-bubble {
+          background: #2d333b;
+          color: #e6edf3;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .speech-bubble::after {
+          border-top-color: #2d333b;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="speech-bubble" id="speechBubble"></div>
-    <div class="notification-badge" id="badge">0</div>
+    <div aria-live="polite" class="notification-badge" id="badge" role="status">
+      0
+    </div>
     <canvas id="canvas"></canvas>
 
     <script>
       const { Live2DModel } = PIXI.live2d;
 
-      // Base scale for each model (at 100%)
-      const MODEL_BASE_SCALES = {
-        hiyori: 0.15,
-        haru: 0.15,
-        mao: 0.15,
-        natori: 0.15,
-        mark: 0.15,
-        rice: 0.25,
-        wanko: 0.25
-      };
+      /** pixi-live2d-display MotionPriority.FORCE */
+      const MOTION_PRIORITY_FORCE = 3;
 
-      // Available models configuration
+      /** Window size the MODELS positions below are authored against. */
+      const BASE_WIDTH = 200;
+      const BASE_HEIGHT = 450;
+
+      /** Pointer travel (px) before a press becomes a drag instead of a tap. */
+      const DRAG_THRESHOLD_PX = 4;
+
+      /**
+       * Minimum alpha (0-255) for a sampled pixel to count as artwork. A small
+       * threshold ignores the near-invisible fringe of antialiased edges.
+       */
+      const ALPHA_HIT_THRESHOLD = 20;
+
+      /** Available models: asset path, base scale and anchor position. */
       const MODELS = {
         hiyori: {
-          name: 'Hiyori',
           path: '../assets/live2d/Hiyori/Hiyori.model3.json',
-          position: { x: 100, y: 350 }
+          baseScale: 0.15,
+          position: { x: 100, y: 350 },
         },
         haru: {
-          name: 'Haru',
           path: '../assets/live2d/Haru/Haru.model3.json',
-          position: { x: 100, y: 350 }
+          baseScale: 0.15,
+          position: { x: 100, y: 350 },
         },
         mao: {
-          name: 'Mao',
           path: '../assets/live2d/Mao/Mao.model3.json',
-          position: { x: 100, y: 350 }
+          baseScale: 0.15,
+          position: { x: 100, y: 350 },
         },
         natori: {
-          name: 'Natori',
           path: '../assets/live2d/Natori/Natori.model3.json',
-          position: { x: 100, y: 350 }
+          baseScale: 0.15,
+          position: { x: 100, y: 350 },
         },
         mark: {
-          name: 'Mark',
           path: '../assets/live2d/Mark/Mark.model3.json',
-          position: { x: 100, y: 350 }
+          baseScale: 0.15,
+          position: { x: 100, y: 350 },
         },
         rice: {
-          name: 'Rice',
           path: '../assets/live2d/Rice/Rice.model3.json',
-          position: { x: 100, y: 320 }
+          baseScale: 0.25,
+          position: { x: 100, y: 320 },
         },
         wanko: {
-          name: 'Wanko',
           path: '../assets/live2d/Wanko/Wanko.model3.json',
-          position: { x: 100, y: 320 }
-        }
+          baseScale: 0.25,
+          position: { x: 100, y: 320 },
+        },
       };
 
-      let model = null;
-      let app = null;
-      let currentModelId = 'hiyori';
-      let currentScalePercent = 100; // User scale percentage (50-150)
-      let currentWindowWidth = 200;
-      let currentWindowHeight = 450;
-      let isLoading = false;
+      // Fall back to no-ops when the preload bridge is unavailable, so the page
+      // can still be opened standalone for debugging.
+      const bridge = window.gitchanMascot || {};
+      for (const id of bridge.illustratedModels ?? []) {
+        MODELS[id] = {
+          path: `../assets/mascots/${id}.webp`,
+          illustrated: true,
+          baseScale: 0.27,
+          position: { x: 100, y: 225 },
+        };
+      }
+      const noop = () => {};
+      const send = (name) =>
+        typeof bridge[name] === 'function' ? bridge[name].bind(bridge) : noop;
+
+      const dragStart = send('dragStart');
+      const dragMove = send('dragMove');
+      const dragEnd = send('dragEnd');
+      const setIgnoreMouse = send('setIgnoreMouse');
+      const openContextMenu = send('openContextMenu');
+      const openApp = send('openApp');
+      const modelLoaded = send('modelLoaded');
+
       const speechBubble = document.getElementById('speechBubble');
       const badge = document.getElementById('badge');
-      let hideTimeout = null;
+      const canvas = document.getElementById('canvas');
 
-      // Calculate actual scale from base scale and user percentage
+      let app = null;
+      let model = null;
+      let currentModelId = null;
+
+      let scalePercent = 100;
+      let badgeYBase = 60;
+      let windowScalePercent = 100;
+      let windowWidth = BASE_WIDTH;
+      let windowHeight = BASE_HEIGHT;
+      let badgeCount = 0;
+
+      let isLoading = false;
+      let pendingModelId = null;
+
+      /** Last model this page asked to load, whether or not it settled yet. */
+      let lastRequestedModelId = null;
+
+      /** Model whose most recent load attempt failed, so a retry is allowed. */
+      let lastLoadFailedModelId = null;
+
+      /**
+       * True once the first `onInit` has been handled. Main deliberately sends
+       * init on both `did-finish-load` and the `ready` handshake, so the second
+       * one must only re-apply cheap state.
+       */
+      let hasInitialised = false;
+
+      /**
+       * Whether the platform can forward mouse moves through an ignoring
+       * window. `false` on Linux: asking for click-through there would kill
+       * drag, tap and the context menu permanently.
+       */
+      let clickThroughEnabled = true;
+
+      let hideBubbleTimeout = null;
+      let bounceTicker = null;
+
+      /* --------------------------------------------------------------------
+       * Scale & layout
+       * ------------------------------------------------------------------ */
+
       function getActualScale(modelId) {
-        const baseScale = MODEL_BASE_SCALES[modelId] || 0.15;
-        return baseScale * (currentScalePercent / 100);
+        const baseScale = MODELS[modelId] ? MODELS[modelId].baseScale : 0.15;
+        return baseScale * (scalePercent / 100);
       }
 
-      // Apply scale to current model
-      function applyScale() {
-        if (model && currentModelId) {
-          const actualScale = getActualScale(currentModelId);
-          model.scale.set(actualScale);
+      function applyModelTransform() {
+        if (!model || !MODELS[currentModelId]) {
+          return;
         }
+
+        const { position } = MODELS[currentModelId];
+        model.scale.set(getActualScale(currentModelId));
+        model.x = (position.x / BASE_WIDTH) * windowWidth;
+        model.y = (position.y / BASE_HEIGHT) * windowHeight;
       }
 
-      // Mouse move handler (single instance)
-      function onMouseMove(e) {
-        if (model && app) {
-          const rect = app.view.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width;
-          const y = (e.clientY - rect.top) / rect.height;
-          model.focus(x * 2 - 1, y * 2 - 1);
-        }
+      /** Overlay offsets scale with the window so they track the model. */
+      function applyOverlayLayout() {
+        const factor = windowScalePercent / 100;
+        const offset = MODELS[currentModelId]?.illustrated ? 80 : 0;
+        speechBubble.style.top = `${Math.round((10 + offset) * factor)}px`;
+        badge.style.top = `${Math.round((badgeYBase + offset) * factor)}px`;
+        badge.style.right = `${Math.round(20 * factor)}px`;
       }
 
-      // Initialize PIXI Application
-      async function init() {
-        app = new PIXI.Application({
-          view: document.getElementById('canvas'),
-          width: currentWindowWidth,
-          height: currentWindowHeight,
-          backgroundAlpha: 0,
-          antialias: true,
-          resolution: window.devicePixelRatio || 1,
-          autoDensity: true,
-        });
-
-        // Add mouse tracking once
-        document.addEventListener('mousemove', onMouseMove);
-
-        await loadModel(currentModelId);
-      }
-
-      // Resize canvas and reposition model
       function resizeCanvas(width, height) {
-        currentWindowWidth = width;
-        currentWindowHeight = height;
+        windowWidth = width;
+        windowHeight = height;
 
         if (app?.renderer) {
           app.renderer.resize(width, height);
-
-          // Update model position proportionally
-          if (model) {
-            const modelConfig = MODELS[currentModelId];
-            if (modelConfig) {
-              // Scale position proportionally
-              model.x = (modelConfig.position.x / 200) * width;
-              model.y = (modelConfig.position.y / 450) * height;
-            }
-          }
         }
+
+        applyModelTransform();
+        applyOverlayLayout();
       }
 
-      // Load a specific model
-      async function loadModel(modelId) {
-        const modelConfig = MODELS[modelId];
-        if (!modelConfig) {
-          return false;
-        }
-
-        // Prevent concurrent loading
-        if (isLoading) {
-          return false;
-        }
-
-        isLoading = true;
-
-        try {
-          // Remove existing model if any
-          if (model) {
-            model.off('pointerdown');
-            app.stage.removeChild(model);
-            model.destroy();
-            model = null;
-          }
-          const newModel = await Live2DModel.from(modelConfig.path);
-
-          // Update current model ID first
-          currentModelId = modelId;
-
-          // Calculate and apply scale
-          const actualScale = getActualScale(modelId);
-          newModel.scale.set(actualScale);
-          newModel.anchor.set(0.5, 0.5);
-          // Position proportionally to current window size
-          newModel.x = (modelConfig.position.x / 200) * currentWindowWidth;
-          newModel.y = (modelConfig.position.y / 450) * currentWindowHeight;
-
-          // Add to stage
-          app.stage.addChild(newModel);
-
-          // Enable interaction
-          newModel.interactive = true;
-          newModel.buttonMode = true;
-
-          // Click handler - play tap motion
-          newModel.on('pointerdown', () => {
-            playMotion('TapBody');
-            speechBubble.classList.remove('show');
-          });
-
-          model = newModel;
-          isLoading = false;
-          return true;
-        } catch (_error) {
-          isLoading = false;
-          return false;
-        }
-      }
-
-      // Set user scale percentage
-      function setScale(scalePercent) {
-        // Clamp between 50 and 150
-        currentScalePercent = Math.max(50, Math.min(150, scalePercent));
-        applyScale();
-      }
-
-      function playMotion(motionGroup, index) {
-        if (model?.internalModel?.motionManager) {
-          model.motion(motionGroup, index);
-        }
-      }
+      /* --------------------------------------------------------------------
+       * Speech bubble & badge
+       * ------------------------------------------------------------------ */
 
       function showMessage(message) {
-        if (hideTimeout) {
-          clearTimeout(hideTimeout);
+        if (!message) {
+          return;
+        }
+
+        if (hideBubbleTimeout) {
+          clearTimeout(hideBubbleTimeout);
         }
 
         speechBubble.textContent = message;
         speechBubble.classList.add('show');
 
-        hideTimeout = setTimeout(() => {
-          speechBubble.classList.remove('show');
-        }, 5000);
+        // Give longer messages more reading time.
+        const duration = message.length > 40 ? 6500 : 5000;
+        hideBubbleTimeout = setTimeout(hideMessage, duration);
+      }
+
+      function hideMessage() {
+        if (hideBubbleTimeout) {
+          clearTimeout(hideBubbleTimeout);
+          hideBubbleTimeout = null;
+        }
+
+        speechBubble.classList.remove('show');
       }
 
       function updateBadge(count) {
-        if (count > 0) {
-          badge.textContent = count > 99 ? '99+' : count;
-          badge.classList.add('show');
-        } else {
-          badge.classList.remove('show');
+        const next = Number.isFinite(Number(count)) ? Math.floor(count) : 0;
+
+        if (next === badgeCount) {
+          return;
+        }
+
+        badgeCount = next;
+
+        if (next <= 0) {
+          badge.classList.remove('show', 'pop');
+          badge.textContent = '0';
+          return;
+        }
+
+        badge.textContent = next > 99 ? '99+' : String(next);
+        badge.classList.add('show');
+
+        // Restart the pop animation on every change.
+        badge.classList.remove('pop');
+        void badge.offsetWidth;
+        badge.classList.add('pop');
+      }
+
+      function setBadgeY(y) {
+        badgeYBase = Math.max(20, Math.min(200, Number(y) || 60));
+        applyOverlayLayout();
+      }
+
+      function setScale(value) {
+        scalePercent = Math.max(50, Math.min(150, Number(value) || 100));
+        applyModelTransform();
+      }
+
+      /* --------------------------------------------------------------------
+       * Motions
+       * ------------------------------------------------------------------ */
+
+      function getMotionDefinitions() {
+        return model?.internalModel?.motionManager?.definitions ?? {};
+      }
+
+      /**
+       * A short squash-and-stretch pulse, driven by the Pixi ticker so it stays
+       * in sync with the model rather than fighting it through CSS.
+       */
+      function bounce() {
+        if (!model || !app) {
+          return;
+        }
+
+        if (bounceTicker) {
+          app.ticker.remove(bounceTicker);
+          bounceTicker = null;
+        }
+
+        const baseScale = getActualScale(currentModelId);
+        const durationMs = 250;
+        let elapsed = 0;
+
+        bounceTicker = () => {
+          elapsed += app.ticker.deltaMS;
+          const progress = Math.min(elapsed / durationMs, 1);
+          // sin() peaks at the midpoint: up 6% and back down again.
+          model.scale.set(
+            baseScale * (1 + 0.06 * Math.sin(progress * Math.PI)),
+          );
+
+          if (progress >= 1) {
+            app.ticker.remove(bounceTicker);
+            bounceTicker = null;
+            model.scale.set(baseScale);
+          }
+        };
+
+        app.ticker.add(bounceTicker);
+      }
+
+      /** Play the model's tap reaction, with a fallback for Idle-only models. */
+      function playTapMotion() {
+        if (!model) {
+          return;
+        }
+
+        const groups = Object.keys(getMotionDefinitions());
+
+        if (groups.includes('TapBody')) {
+          model.motion('TapBody');
+          return;
+        }
+
+        const tapGroup = groups.find(
+          (group) => group !== 'Idle' && /tap/i.test(group),
+        );
+
+        if (tapGroup) {
+          model.motion(tapGroup);
+          return;
+        }
+
+        // Mark only ships an `Idle` group: force a random idle motion so the
+        // tap is never silent, and add a bounce so it reads as a reaction.
+        if (groups.includes('Idle')) {
+          model.motion('Idle', undefined, MOTION_PRIORITY_FORCE);
+        }
+
+        bounce();
+      }
+
+      /**
+       * Play a random motion from any available group, preferring groups other
+       * than `Idle` when there is a choice. Falls back to the tap reaction if
+       * the model has no motions at all.
+       */
+      function playRandomMotion() {
+        if (!model) {
+          return;
+        }
+
+        const definitions = getMotionDefinitions();
+        const groups = Object.keys(definitions);
+        const nonIdleGroups = groups.filter((group) => group !== 'Idle');
+        const candidateGroups = nonIdleGroups.length > 0 ? nonIdleGroups : groups;
+
+        if (candidateGroups.length === 0) {
+          playTapMotion();
+          return;
+        }
+
+        const group =
+          candidateGroups[Math.floor(Math.random() * candidateGroups.length)];
+        const motions = definitions[group] || [];
+
+        if (motions.length === 0) {
+          playTapMotion();
+          return;
+        }
+
+        const index = Math.floor(Math.random() * motions.length);
+
+        model.motion(group, index, MOTION_PRIORITY_FORCE);
+        bounce();
+      }
+
+      /** Play a reaction motion for an incoming notification. */
+      function playNotificationMotion() {
+        const groups = Object.keys(getMotionDefinitions());
+
+        if (groups.includes('TapBody')) {
+          model.motion('TapBody');
+          return;
+        }
+
+        playTapMotion();
+      }
+
+      /* --------------------------------------------------------------------
+       * Model loading (only the most recently requested model is shown)
+       * ------------------------------------------------------------------ */
+
+      async function loadModel(modelId) {
+        const config = MODELS[modelId];
+
+        if (!config) {
+          return false;
+        }
+
+        try {
+          const nextModel = config.illustrated
+            ? new PIXI.Sprite(await PIXI.Texture.fromURL(config.path))
+            : await Live2DModel.from(config.path);
+
+          if (model) {
+            if (bounceTicker) {
+              app.ticker.remove(bounceTicker);
+              bounceTicker = null;
+            }
+            app.stage.removeChild(model);
+            model.destroy();
+            model = null;
+          }
+
+          currentModelId = modelId;
+          nextModel.anchor.set(0.5, 0.5);
+          app.stage.addChild(nextModel);
+          model = nextModel;
+          applyModelTransform();
+          applyOverlayLayout();
+
+          return true;
+        } catch (_error) {
+          return false;
         }
       }
 
-      // Set badge Y position
-      function setBadgeY(y) {
-        // Clamp between 20 and 200
-        const clampedY = Math.max(20, Math.min(200, y));
-        badge.style.top = `${clampedY}px`;
+      async function requestModel(modelId) {
+        if (!MODELS[modelId]) {
+          return;
+        }
+
+        if (isLoading) {
+          // Remember only the latest request; it wins once the load settles.
+          pendingModelId = modelId;
+          return;
+        }
+
+        // A model whose last load failed must be retryable, so the early
+        // return only applies to a model that is actually on screen.
+        if (
+          model &&
+          currentModelId === modelId &&
+          lastLoadFailedModelId !== modelId
+        ) {
+          return;
+        }
+
+        lastRequestedModelId = modelId;
+        isLoading = true;
+        const ok = await loadModel(modelId);
+        isLoading = false;
+        lastLoadFailedModelId = ok ? null : modelId;
+
+        modelLoaded(modelId, ok);
+
+        if (ok) {
+          // The window starts fully interactive; once the model has rendered
+          // the transparent area can become click-through. If the pointer is
+          // already known, re-test it so a pointer resting on the artwork keeps
+          // the window interactive.
+          if (pointerX === null) {
+            requestIgnoreMouse(true);
+          } else {
+            scheduleHitTest();
+          }
+        } else {
+          showMessage('Model failed to load');
+        }
+
+        const next = pendingModelId;
+        pendingModelId = null;
+
+        if (next && next !== modelId) {
+          requestModel(next);
+        }
       }
 
-      // Motion mapping for different notification types
-      const motionMap = {
-        'review_requested': 'TapBody',
-        'comment': 'TapBody',
-        'mention': 'TapBody',
-        'approved': 'TapBody',
-        'changes_requested': 'Idle',
-        'multiple': 'TapBody',
-        'default': 'Idle'
-      };
+      /* --------------------------------------------------------------------
+       * Pointer handling: drag, tap, click-through, eye tracking
+       *
+       * Plain mouse events are used throughout because `setIgnoreMouseEvents`
+       * with `{ forward: true }` forwards mouse move messages to the page,
+       * which is what lets the page turn click-through back off.
+       * ------------------------------------------------------------------ */
 
-      // Listen for notifications from main process
+      let isPointerDown = false;
+      let isDragging = false;
+      let dragOriginX = 0;
+      let dragOriginY = 0;
+      let ignoringMouse = false;
+
+      /** Last known pointer position in CSS pixels, or null before any move. */
+      let pointerX = null;
+      let pointerY = null;
+
+      /** One pending `requestAnimationFrame`-gated hit test at a time. */
+      let hitTestScheduled = false;
+
+      /** Reused so the per-frame sample allocates nothing. */
+      const pixelBuffer = new Uint8Array(4);
+
+      function requestIgnoreMouse(ignore) {
+        if (!clickThroughEnabled) {
+          return;
+        }
+
+        if (ignore === ignoringMouse) {
+          return;
+        }
+
+        ignoringMouse = ignore;
+        setIgnoreMouse(ignore);
+      }
+
+      /**
+       * Sample the alpha of a single pixel of the last rendered frame.
+       *
+       * The model's bounding box covers most of the window, so only the drawn
+       * pixels can tell artwork from the transparent area. Returns null when
+       * the sample is unavailable (canvas renderer, or out of range) so the
+       * caller can fall back to the bounding box.
+       */
+      function sampleModelAlpha(clientX, clientY) {
+        const gl = app?.renderer?.gl;
+
+        if (!gl) {
+          return null;
+        }
+
+        // `renderer.width/height` are device pixels and WebGL reads bottom-up.
+        const resolution = app.renderer.resolution;
+        const px = Math.floor(clientX * resolution);
+        const py = Math.floor(app.renderer.height - clientY * resolution - 1);
+
+        if (
+          px < 0 ||
+          py < 0 ||
+          px >= app.renderer.width ||
+          py >= app.renderer.height
+        ) {
+          return null;
+        }
+
+        gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixelBuffer);
+
+        return pixelBuffer[3] > ALPHA_HIT_THRESHOLD;
+      }
+
+      /** True when the pointer is over the model artwork or the badge pill. */
+      function isOverMascot(clientX, clientY) {
+        if (badge.classList.contains('show')) {
+          const rect = badge.getBoundingClientRect();
+
+          if (
+            clientX >= rect.left &&
+            clientX <= rect.right &&
+            clientY >= rect.top &&
+            clientY <= rect.bottom
+          ) {
+            return true;
+          }
+        }
+
+        if (!model) {
+          return false;
+        }
+
+        const alphaHit = sampleModelAlpha(clientX, clientY);
+
+        if (alphaHit !== null) {
+          return alphaHit;
+        }
+
+        // Pixi global bounds line up with CSS pixels (autoDensity + full-bleed
+        // canvas), so client coordinates can be tested directly.
+        return model.getBounds().contains(clientX, clientY);
+      }
+
+      /**
+       * Re-evaluate click-through for the last known pointer position, at most
+       * once per animation frame so the pixel read never runs per mousemove.
+       */
+      function scheduleHitTest() {
+        if (!clickThroughEnabled || hitTestScheduled) {
+          return;
+        }
+
+        hitTestScheduled = true;
+
+        requestAnimationFrame(() => {
+          hitTestScheduled = false;
+
+          // Never toggle click-through mid-drag, and never guess a position.
+          if (isPointerDown || pointerX === null) {
+            return;
+          }
+
+          requestIgnoreMouse(!isOverMascot(pointerX, pointerY));
+        });
+      }
+
+      function updateEyeTracking(event) {
+        if (typeof model?.focus !== 'function' || !app) {
+          return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) {
+          return;
+        }
+
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        model.focus(x * 2 - 1, y * 2 - 1);
+      }
+
+      /**
+       * Ends an in-progress pointer press: stops the drag, plays the tap
+       * motion when it was a genuine click, and re-evaluates click-through.
+       *
+       * `skipTap` is set when the press is being ended without a real
+       * mouseup (button released outside the window, window lost focus, or
+       * the page went hidden) so a tap motion never plays for a drag that
+       * merely got clamped or interrupted.
+       */
+      function finishPointer(event, skipTap) {
+        if (!isPointerDown) {
+          return;
+        }
+
+        isPointerDown = false;
+        dragEnd();
+
+        if (!isDragging && !skipTap) {
+          hideMessage();
+          playTapMotion();
+        }
+
+        isDragging = false;
+        requestIgnoreMouse(!isOverMascot(event.clientX, event.clientY));
+      }
+
+      window.addEventListener('mousedown', (event) => {
+        if (event.button !== 0) {
+          return;
+        }
+
+        isPointerDown = true;
+        isDragging = false;
+        dragOriginX = event.screenX;
+        dragOriginY = event.screenY;
+        dragStart();
+      });
+
+      window.addEventListener('mousemove', (event) => {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        updateEyeTracking(event);
+
+        if (isPointerDown) {
+          // The button was released while the window couldn't see the
+          // mouseup (e.g. the drag was clamped at a screen edge and the
+          // cursor left the window). End the drag without a tap motion.
+          if (event.buttons === 0) {
+            finishPointer(event, true);
+            return;
+          }
+
+          const dx = event.screenX - dragOriginX;
+          const dy = event.screenY - dragOriginY;
+
+          if (!isDragging && Math.hypot(dx, dy) > DRAG_THRESHOLD_PX) {
+            isDragging = true;
+          }
+
+          if (isDragging) {
+            // The window follows the pointer, so deltas stay relative to the
+            // press position and never drift.
+            dragMove(dx, dy);
+          }
+
+          // Never toggle click-through mid-drag.
+          return;
+        }
+
+        scheduleHitTest();
+      });
+
+      window.addEventListener('mouseup', (event) => {
+        if (event.button !== 0 || !isPointerDown) {
+          return;
+        }
+
+        finishPointer(event, false);
+      });
+
+      window.addEventListener('blur', () => {
+        if (isPointerDown && pointerX !== null && pointerY !== null) {
+          finishPointer({ clientX: pointerX, clientY: pointerY }, true);
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (
+          document.visibilityState === 'hidden' &&
+          isPointerDown &&
+          pointerX !== null &&
+          pointerY !== null
+        ) {
+          finishPointer({ clientX: pointerX, clientY: pointerY }, true);
+        }
+      });
+
+      window.addEventListener('dblclick', () => {
+        openApp();
+      });
+
+      window.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        hideMessage();
+        playTapMotion();
+        openContextMenu();
+      });
+
+      /* --------------------------------------------------------------------
+       * Main process wiring
+       * ------------------------------------------------------------------ */
+
       if (window.gitchanMascot) {
-        window.gitchanMascot.onNewNotification((data) => {
+        window.gitchanMascot.onInit((init) => {
+          document.documentElement.lang = String(init.locale || 'en').slice(
+            0,
+            2,
+          );
+
+          if (init.clickThrough === false) {
+            clickThroughEnabled = false;
+          }
+
+          // Cheap state is always re-applied; it is just an assignment.
+          updateBadge(init.badgeCount);
+
+          // Init arrives twice on purpose (did-finish-load *and* the ready
+          // handshake). The second one must not restart the model load or
+          // re-run the layout unless the requested model actually differs.
+          const modelUnchanged =
+            init.model === lastRequestedModelId &&
+            lastLoadFailedModelId !== init.model;
+
+          if (hasInitialised && modelUnchanged) {
+            return;
+          }
+
+          hasInitialised = true;
+
+          scalePercent = Math.max(50, Math.min(150, init.scale || 100));
+          badgeYBase = Math.max(20, Math.min(200, init.badgeY || 60));
+          windowScalePercent = Math.max(
+            50,
+            Math.min(200, init.windowScale || 100),
+          );
+
+          resizeCanvas(init.width || BASE_WIDTH, init.height || BASE_HEIGHT);
+          requestModel(init.model);
+        });
+
+        window.gitchanMascot.onNotify((data) => {
           showMessage(data.message);
-          updateBadge(data.count);
 
-          // Play appropriate motion based on notification type
-          const motion = motionMap[data.type] || motionMap.default;
-          playMotion(motion);
-        });
-
-        window.gitchanMascot.onSetAnimation((animation) => {
-          playMotion(animation);
-        });
-
-        // Listen for model change requests
-        window.gitchanMascot.onChangeModel((modelId) => {
-          if (MODELS[modelId]) {
-            loadModel(modelId);
+          if (model) {
+            playNotificationMotion();
           }
         });
 
-        // Listen for scale change requests
+        window.gitchanMascot.onSetModel((modelId) => {
+          requestModel(modelId);
+        });
+
         window.gitchanMascot.onSetScale((scale) => {
           setScale(scale);
         });
 
-        // Listen for badge Y position change
         window.gitchanMascot.onSetBadgeY((y) => {
           setBadgeY(y);
         });
 
-        // Listen for window scale change
-        window.gitchanMascot.onSetWindowScale((data) => {
+        window.gitchanMascot.onSetBadgeCount((count) => {
+          updateBadge(count);
+        });
+
+        window.gitchanMascot.onResize((data) => {
+          windowScalePercent = data.scale || windowScalePercent;
           resizeCanvas(data.width, data.height);
         });
+
+        window.gitchanMascot.onPlayMotion((kind) =>
+          kind === 'random' ? playRandomMotion() : playTapMotion(),
+        );
       }
 
-      // Expose functions for external use
-      window.getAvailableModels = () => Object.keys(MODELS).map(id => ({
-        id,
-        name: MODELS[id].name
-      }));
+      function init() {
+        app = new PIXI.Application({
+          view: canvas,
+          width: windowWidth,
+          height: windowHeight,
+          backgroundAlpha: 0,
+          antialias: true,
+          resolution: window.devicePixelRatio || 1,
+          autoDensity: true,
+          // Keeps the last frame readable by `gl.readPixels`, which the
+          // alpha-based click-through hit test depends on.
+          preserveDrawingBuffer: true,
+        });
 
-      window.changeModel = (modelId) => {
-        if (MODELS[modelId]) {
-          return loadModel(modelId);
+        applyOverlayLayout();
+
+        // Announce readiness last, so the main process sends the full state
+        // even if `did-finish-load` already fired.
+        if (typeof bridge.ready === 'function') {
+          bridge.ready();
         }
-        return Promise.resolve(false);
-      };
+      }
 
-      window.setScale = setScale;
-      window.getScale = () => currentScalePercent;
-      window.getCurrentModel = () => currentModelId;
-
-      // Initialize when DOM is ready
       init();
     </script>
   </body>

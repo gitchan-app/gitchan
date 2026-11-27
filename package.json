@@ -51,7 +51,7 @@
   "bugs": {
     "url": "https://github.com/gitchan-app/gitchan/issues"
   },
-  "homepage": "https://gitchan.io/",
+  "homepage": "https://gitchan-app.github.io/gitchan/",
   "dependencies": {
     "electron-log": "5.4.3",
     "electron-updater": "6.7.3",

@@ -2,13 +2,16 @@ import { type FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DeviceDesktopIcon, SyncIcon } from '@primer/octicons-react';
-import { Button, ButtonGroup, IconButton, Stack, Text } from '@primer/react';
-
 import {
-  APPLICATION,
-  MASCOT_MODELS,
-  type MascotModelId,
-} from '../../../shared/constants';
+  Button,
+  ButtonGroup,
+  IconButton,
+  Select,
+  Stack,
+  Text,
+} from '@primer/react';
+
+import { APPLICATION } from '../../../shared/constants';
 
 import { useAppContext } from '../../context/App';
 import { defaultSettings } from '../../context/defaults';
@@ -18,7 +21,6 @@ import {
   type Language,
   SUPPORTED_LANGUAGES,
 } from '../../i18n';
-import type { Percentage } from '../../types';
 import { OpenPreference } from '../../types';
 import {
   canDecreaseVolume,
@@ -27,6 +29,7 @@ import {
   increaseVolume,
 } from '../../utils/notifications/sound';
 import { Checkbox } from '../fields/Checkbox';
+import { FieldLabel } from '../fields/FieldLabel';
 import { RadioGroup } from '../fields/RadioGroup';
 import { VolumeDownIcon } from '../icons/VolumeDownIcon';
 import { VolumeUpIcon } from '../icons/VolumeUpIcon';
@@ -55,11 +58,10 @@ export const SystemSettings: FC = () => {
           direction="horizontal"
           gap="condensed"
         >
-          <label className="cursor-pointer" htmlFor="language">
-            {t('settings.system.language')}
-          </label>
-          <select
-            className="cursor-pointer rounded border border-gray-300 bg-transparent px-2 py-1 text-sm"
+          <FieldLabel label={t('settings.system.language')} name="language" />
+
+          <Select
+            data-testid="settings-language"
             id="language"
             onChange={(evt) =>
               handleLanguageChange(evt.target.value as Language)
@@ -67,11 +69,11 @@ export const SystemSettings: FC = () => {
             value={currentLanguage}
           >
             {Object.keys(SUPPORTED_LANGUAGES).map((lang) => (
-              <option key={lang} value={lang}>
+              <Select.Option key={lang} value={lang}>
                 {t(`settings.system.languages.${lang}`)}
-              </option>
+              </Select.Option>
             ))}
-          </select>
+          </Select>
         </Stack>
 
         <RadioGroup
@@ -92,16 +94,14 @@ export const SystemSettings: FC = () => {
           ]}
           tooltip={
             <Stack direction="vertical" gap="condensed">
+              <Text>{t('settings.system.openLinksDescription')}</Text>
               <Text>
-                Controls the behavior of how external links should opened.
+                <Text as="strong">{t('settings.system.openForeground')}</Text>{' '}
+                {t('settings.system.openForegroundDescription')}
               </Text>
               <Text>
-                <Text as="strong">Foreground</Text> will open the link and bring
-                the opened window or browser to the front.
-              </Text>
-              <Text>
-                <Text as="strong">Background</Text> opens the link without
-                stealing focus from the current window.
+                <Text as="strong">{t('settings.system.openBackground')}</Text>{' '}
+                {t('settings.system.openBackgroundDescription')}
               </Text>
             </Stack>
           }
@@ -150,12 +150,23 @@ export const SystemSettings: FC = () => {
             label={t('settings.system.playSound')}
             name="playSound"
             onChange={(evt) => updateSetting('playSound', evt.target.checked)}
+            tooltip={<Text>{t('settings.system.playSoundDescription')}</Text>}
           />
 
+          <Text
+            className="sr-only"
+            hidden={!settings.playSound}
+            id="notificationVolume-label"
+          >
+            {t('settings.system.volume')}
+          </Text>
+
           <ButtonGroup
+            aria-labelledby="notificationVolume-label"
             className="ml-2"
             data-testid="settings-volume-group"
             hidden={!settings.playSound}
+            role="group"
           >
             <IconButton
               aria-label={t('settings.system.volumeDown')}
@@ -220,165 +231,6 @@ export const SystemSettings: FC = () => {
           tooltip={<Text>{t('settings.system.openAtStartupDescription')}</Text>}
           visible={!window.gitify.platform.isLinux()}
         />
-
-        <Stack
-          align="center"
-          className="text-sm"
-          direction="horizontal"
-          gap="condensed"
-        >
-          <label className="cursor-pointer" htmlFor="mascotModel">
-            {t('settings.system.mascotCharacter')}
-          </label>
-          <select
-            className="cursor-pointer rounded border border-gray-300 bg-transparent px-2 py-1 text-sm"
-            id="mascotModel"
-            onChange={(evt) => {
-              const modelId = evt.target.value as MascotModelId;
-              updateSetting('mascotModel', modelId);
-              window.gitify.mascot.changeModel(modelId);
-            }}
-            value={settings.mascotModel}
-          >
-            {Object.values(MASCOT_MODELS).map((model) => (
-              <option key={model.id} value={model.id}>
-                {t(`mascot.${model.id}.name`)} -{' '}
-                {t(`mascot.${model.id}.description`)}
-              </option>
-            ))}
-          </select>
-        </Stack>
-
-        <Stack
-          align="center"
-          className="text-sm"
-          direction="horizontal"
-          gap="condensed"
-        >
-          <label className="cursor-pointer" htmlFor="mascotScale">
-            {t('settings.system.mascotSize')}
-          </label>
-          <input
-            className="w-24 cursor-pointer"
-            id="mascotScale"
-            max="150"
-            min="50"
-            onChange={(evt) => {
-              const scale = Number.parseInt(evt.target.value, 10) as Percentage;
-              updateSetting('mascotScale', scale);
-              window.gitify.mascot.setScale(scale);
-            }}
-            step="10"
-            type="range"
-            value={settings.mascotScale}
-          />
-          <ButtonGroup data-testid="settings-mascot-scale-group">
-            <Button aria-label="Scale percentage" disabled size="small">
-              {settings.mascotScale}%
-            </Button>
-            <IconButton
-              aria-label="Reset scale"
-              data-testid="settings-mascot-scale-reset"
-              icon={SyncIcon}
-              onClick={() => {
-                updateSetting('mascotScale', defaultSettings.mascotScale);
-                window.gitify.mascot.setScale(defaultSettings.mascotScale);
-              }}
-              size="small"
-              unsafeDisableTooltip={true}
-              variant="danger"
-            />
-          </ButtonGroup>
-        </Stack>
-
-        <Stack
-          align="center"
-          className="text-sm"
-          direction="horizontal"
-          gap="condensed"
-        >
-          <label className="cursor-pointer" htmlFor="mascotBadgeY">
-            {t('settings.system.badgePosition')}
-          </label>
-          <input
-            className="w-24 cursor-pointer"
-            id="mascotBadgeY"
-            max="200"
-            min="20"
-            onChange={(evt) => {
-              const y = Number.parseInt(evt.target.value, 10);
-              updateSetting('mascotBadgeY', y);
-              window.gitify.mascot.setBadgeY(y);
-            }}
-            step="10"
-            type="range"
-            value={settings.mascotBadgeY}
-          />
-          <ButtonGroup data-testid="settings-mascot-badge-group">
-            <Button aria-label="Badge Y position" disabled size="small">
-              {settings.mascotBadgeY}px
-            </Button>
-            <IconButton
-              aria-label="Reset badge position"
-              data-testid="settings-mascot-badge-reset"
-              icon={SyncIcon}
-              onClick={() => {
-                updateSetting('mascotBadgeY', defaultSettings.mascotBadgeY);
-                window.gitify.mascot.setBadgeY(defaultSettings.mascotBadgeY);
-              }}
-              size="small"
-              unsafeDisableTooltip={true}
-              variant="danger"
-            />
-          </ButtonGroup>
-        </Stack>
-
-        <Stack
-          align="center"
-          className="text-sm"
-          direction="horizontal"
-          gap="condensed"
-        >
-          <label className="cursor-pointer" htmlFor="mascotWindowScale">
-            {t('settings.system.windowSize')}
-          </label>
-          <input
-            className="w-24 cursor-pointer"
-            id="mascotWindowScale"
-            max="200"
-            min="50"
-            onChange={(evt) => {
-              const scale = Number.parseInt(evt.target.value, 10) as Percentage;
-              updateSetting('mascotWindowScale', scale);
-              window.gitify.mascot.setWindowScale(scale);
-            }}
-            step="10"
-            type="range"
-            value={settings.mascotWindowScale}
-          />
-          <ButtonGroup data-testid="settings-mascot-window-scale-group">
-            <Button aria-label="Window scale percentage" disabled size="small">
-              {settings.mascotWindowScale}%
-            </Button>
-            <IconButton
-              aria-label="Reset window scale"
-              data-testid="settings-mascot-window-scale-reset"
-              icon={SyncIcon}
-              onClick={() => {
-                updateSetting(
-                  'mascotWindowScale',
-                  defaultSettings.mascotWindowScale,
-                );
-                window.gitify.mascot.setWindowScale(
-                  defaultSettings.mascotWindowScale,
-                );
-              }}
-              size="small"
-              unsafeDisableTooltip={true}
-              variant="danger"
-            />
-          </ButtonGroup>
-        </Stack>
       </Stack>
     </fieldset>
   );

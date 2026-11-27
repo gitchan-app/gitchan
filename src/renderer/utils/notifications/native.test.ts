@@ -4,6 +4,7 @@ import {
   mockMultipleAccountNotifications,
   mockSingleAccountNotifications,
 } from '../../__mocks__/notifications-mocks';
+import i18n from '../../i18n';
 import * as helpers from '../helpers';
 import * as native from './native';
 
@@ -15,8 +16,9 @@ describe('renderer/utils/notifications/native.ts', () => {
     .spyOn(helpers, 'generateGitHubWebUrl')
     .mockImplementation(async () => mockHtmlUrl);
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.clearAllMocks();
+    await i18n.changeLanguage('en');
   });
 
   it('should raise a native notification for a single new notification', async () => {
@@ -39,6 +41,7 @@ describe('renderer/utils/notifications/native.ts', () => {
       expect.stringContaining(mockHtmlUrl),
     );
     expect(helpers.generateGitHubWebUrl).toHaveBeenCalledTimes(1);
+    expect(window.gitify.mascot.notify).not.toHaveBeenCalled();
   });
 
   it('should raise a native notification for multiple new notifications', async () => {
@@ -56,5 +59,24 @@ describe('renderer/utils/notifications/native.ts', () => {
       null,
     );
     expect(helpers.generateGitHubWebUrl).toHaveBeenCalledTimes(0);
+    expect(window.gitify.mascot.notify).not.toHaveBeenCalled();
+  });
+
+  it('should localise the multiple notifications body', async () => {
+    await i18n.changeLanguage('ko');
+
+    native.raiseNativeNotification(
+      mockMultipleAccountNotifications[0].notifications,
+    );
+
+    await waitFor(() =>
+      expect(window.gitify.raiseNativeNotification).toHaveBeenCalledTimes(1),
+    );
+
+    expect(window.gitify.raiseNativeNotification).toHaveBeenCalledWith(
+      'GitChan',
+      '2개의 알림이 있습니다',
+      null,
+    );
   });
 });

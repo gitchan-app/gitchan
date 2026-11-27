@@ -1,9 +1,10 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { renderWithAppContext } from '../../__helpers__/test-utils';
 import { mockGitHubCloudAccount } from '../../__mocks__/account-mocks';
 import { mockGitifyNotification } from '../../__mocks__/notifications-mocks';
+import i18n from '../../i18n';
 import type { GitifyNotificationUser, Link } from '../../types';
 import * as comms from '../../utils/comms';
 import { NotificationFooter } from './NotificationFooter';
@@ -13,8 +14,9 @@ describe('renderer/components/notifications/NotificationFooter.tsx', () => {
     .spyOn(globalThis.Date, 'now')
     .mockImplementation(() => new Date('2024').valueOf());
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.clearAllMocks();
+    await i18n.changeLanguage('en');
   });
 
   it('should render itself & its children', async () => {
@@ -98,6 +100,34 @@ describe('renderer/components/notifications/NotificationFooter.tsx', () => {
     expect(openExternalLinkSpy).toHaveBeenCalledTimes(1);
     expect(openExternalLinkSpy).toHaveBeenCalledWith(
       props.notification.subject.user.htmlUrl,
+    );
+  });
+
+  it('should translate the reason pill when the language changes', async () => {
+    const props = {
+      notification: {
+        ...mockGitifyNotification,
+        reason: {
+          ...mockGitifyNotification.reason,
+          code: 'mention' as const,
+        },
+      },
+    };
+
+    await act(async () => {
+      renderWithAppContext(<NotificationFooter {...props} />);
+    });
+
+    expect(
+      screen.getByTitle('You were specifically @mentioned in the content.'),
+    ).toHaveTextContent('Mentioned');
+
+    await act(async () => {
+      await i18n.changeLanguage('ko');
+    });
+
+    expect(screen.getByTitle('콘텐츠에서 @멘션되었습니다.')).toHaveTextContent(
+      '멘션됨',
     );
   });
 });

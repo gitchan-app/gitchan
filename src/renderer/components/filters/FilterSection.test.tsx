@@ -6,6 +6,7 @@ import { MarkGithubIcon } from '@primer/octicons-react';
 import { renderWithAppContext } from '../../__helpers__/test-utils';
 import { mockMultipleAccountNotifications } from '../../__mocks__/notifications-mocks';
 import { mockSettings } from '../../__mocks__/state-mocks';
+import i18n from '../../i18n';
 import { stateFilter } from '../../utils/notifications/filters';
 import { FilterSection } from './FilterSection';
 
@@ -14,6 +15,10 @@ describe('renderer/components/filters/FilterSection.tsx', () => {
 
   const mockFilter = stateFilter;
   const mockFilterSetting = 'filterStates';
+
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
 
   describe('should render itself & its children', () => {
     it('with detailed notifications enabled', () => {
@@ -129,5 +134,38 @@ describe('renderer/components/filters/FilterSection.tsx', () => {
     expect(
       screen.getByLabelText('Closed').parentNode.parentNode,
     ).toMatchSnapshot();
+  });
+
+  it('should render translated labels while keeping stable English names', async () => {
+    await act(async () => {
+      renderWithAppContext(
+        <FilterSection
+          filter={mockFilter}
+          filterSetting={mockFilterSetting}
+          icon={MarkGithubIcon}
+          id={'FilterSectionTest'}
+          title={'FilterSectionTitle'}
+        />,
+        {
+          settings: mockSettings,
+          notifications: mockMultipleAccountNotifications,
+        },
+      );
+    });
+
+    expect(screen.getByLabelText('Open')).toBe(
+      screen.getByTestId('checkbox-Open'),
+    );
+
+    await act(async () => {
+      await i18n.changeLanguage('ko');
+    });
+
+    // The visible label follows the language, while the `name` driving the
+    // DOM id and `data-testid` stays the stable English title.
+    expect(screen.getByLabelText('열림')).toBe(
+      screen.getByTestId('checkbox-Open'),
+    );
+    expect(screen.queryByLabelText('Open')).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import {
   FetchType,
   type FilterSettingsState,
   GroupBy,
+  type MascotSettingsState,
   type NotificationSettingsState,
   OpenPreference,
   type Percentage,
@@ -56,6 +57,10 @@ const defaultSystemSettings: SystemSettingsState = {
   playSound: true,
   notificationVolume: 20 as Percentage,
   openAtStartup: false,
+};
+
+const defaultMascotSettings: MascotSettingsState = {
+  mascotVisible: true,
   mascotModel: DEFAULT_MASCOT_MODEL,
   mascotScale: 100 as Percentage,
   mascotBadgeY: 60,
@@ -76,6 +81,7 @@ export const defaultConfigSettings: ConfigSettingsState = {
   ...defaultNotificationSettings,
   ...defaultTraySettings,
   ...defaultSystemSettings,
+  ...defaultMascotSettings,
 };
 
 export const defaultSettings: SettingsState = {

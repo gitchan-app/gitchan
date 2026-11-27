@@ -8,6 +8,7 @@ import {
   type FilterSettingsState,
   type GitifyState,
   GroupBy,
+  type MascotSettingsState,
   type NotificationSettingsState,
   OpenPreference,
   type Percentage,
@@ -63,6 +64,10 @@ const mockSystemSettings: SystemSettingsState = {
   playSound: true,
   notificationVolume: 20 as Percentage,
   openAtStartup: false,
+};
+
+const mockMascotSettings: MascotSettingsState = {
+  mascotVisible: true,
   mascotModel: DEFAULT_MASCOT_MODEL,
   mascotScale: 100 as Percentage,
   mascotBadgeY: 60,
@@ -83,6 +88,7 @@ export const mockSettings: SettingsState = {
   ...mockNotificationSettings,
   ...mockTraySettings,
   ...mockSystemSettings,
+  ...mockMascotSettings,
   ...mockFilters,
 };
 

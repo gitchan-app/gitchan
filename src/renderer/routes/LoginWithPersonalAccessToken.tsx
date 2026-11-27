@@ -1,4 +1,5 @@
-import { type FC, useCallback, useState } from 'react';
+import { type FC, type ReactNode, useCallback, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -24,6 +25,7 @@ import { Footer } from '../components/primitives/Footer';
 import { Header } from '../components/primitives/Header';
 import { Constants } from '../constants';
 import { useAppContext } from '../context/App';
+import i18n from '../i18n';
 import type { Hostname, Token } from '../types';
 import type { LoginPersonalAccessTokenOptions } from '../utils/auth/types';
 import {
@@ -34,6 +36,14 @@ import {
 } from '../utils/auth/utils';
 import { openExternalLink } from '../utils/comms';
 import { rendererLogError } from '../utils/logger';
+
+const RequiredScopesLink: FC<{ children?: ReactNode }> = ({ children }) => (
+  <Tooltip direction="se" text={formatRecommendedOAuthScopes()}>
+    <button type="button">
+      <Text as="u">{children}</Text>
+    </button>
+  </Tooltip>
+);
 
 export interface IFormData {
   token: Token;
@@ -50,15 +60,15 @@ export const validateForm = (values: IFormData): IFormErrors => {
   const errors: IFormErrors = {};
 
   if (!values.hostname) {
-    errors.hostname = 'Hostname is required';
+    errors.hostname = i18n.t('validation.hostnameRequired');
   } else if (!isValidHostname(values.hostname)) {
-    errors.hostname = 'Hostname format is invalid';
+    errors.hostname = i18n.t('validation.hostnameInvalid');
   }
 
   if (!values.token) {
-    errors.token = 'Token is required';
+    errors.token = i18n.t('validation.tokenRequired');
   } else if (!isValidToken(values.token)) {
-    errors.token = 'Token format is invalid';
+    errors.token = i18n.t('validation.tokenInvalid');
   }
 
   return errors;
@@ -68,6 +78,7 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
   const navigate = useNavigate();
 
   const { loginWithPersonalAccessToken } = useAppContext();
+  const { t } = useTranslation();
 
   const [maskClientSecret, setMaskClientSecret] = useState(true);
   const [isVerifyingCredentials, setIsVerifyingCredentials] = useState(false);
@@ -113,16 +124,18 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
           err,
         );
         setErrors({
-          invalidCredentialsForHost: `Failed to validate provided token against ${data.hostname}`,
+          invalidCredentialsForHost: t('validation.failedToValidateToken', {
+            hostname: data.hostname,
+          }),
         });
       }
     },
-    [loginWithPersonalAccessToken],
+    [loginWithPersonalAccessToken, t],
   );
 
   return (
     <Page testId="Login With Personal Access Token">
-      <Header icon={KeyIcon}>Login with Personal Access Token</Header>
+      <Header icon={KeyIcon}>{t('login.withPAT')}</Header>
 
       <Contents>
         {errors.invalidCredentialsForHost && (
@@ -136,17 +149,15 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
               </Text>
             }
             hideTitle
-            title="Form errors"
+            title={t('validation.formErrors')}
             variant="critical"
           />
         )}
         <Stack direction="vertical" gap="normal">
           <FormControl required>
-            <FormControl.Label>Hostname</FormControl.Label>
+            <FormControl.Label>{t('login.hostname')}</FormControl.Label>
             <FormControl.Caption>
-              <Text as="i">
-                Change only if you are using GitHub Enterprise Server
-              </Text>
+              <Text as="i">{t('login.hostnameHint')}</Text>
             </FormControl.Caption>
             <TextInput
               aria-invalid={errors.hostname ? 'true' : 'false'}
@@ -175,26 +186,21 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
                 }
                 size="small"
               >
-                Generate a PAT
+                {t('login.createToken')}
               </Button>
-              <Text className="text-xs">
-                on GitHub to paste the token below.
-              </Text>
+              <Text className="text-xs">{t('login.pasteTokenBelow')}</Text>
             </Stack>
 
             <Text as="i" className="text-xs">
-              The{' '}
-              <Tooltip direction="se" text={formatRecommendedOAuthScopes()}>
-                <button type="button">
-                  <Text as="u">required scopes</Text>
-                </button>
-              </Tooltip>{' '}
-              will be automatically selected for you.
+              <Trans
+                components={{ scopes: <RequiredScopesLink /> }}
+                i18nKey="login.requiredScopesHint"
+              />
             </Text>
           </Stack>
 
           <FormControl required>
-            <FormControl.Label>Token</FormControl.Label>
+            <FormControl.Label>{t('login.token')}</FormControl.Label>
             <TextInput
               aria-invalid={errors.token ? 'true' : 'false'}
               block
@@ -207,10 +213,14 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
               data-testid="login-token"
               name="token"
               onChange={handleInputChange}
-              placeholder="Your generated token (40 characters)"
+              placeholder={t('login.tokenPlaceholder')}
               trailingAction={
                 <TextInput.Action
-                  aria-label={maskClientSecret ? 'Show token' : 'Hide token'}
+                  aria-label={
+                    maskClientSecret
+                      ? t('login.showToken')
+                      : t('login.hideToken')
+                  }
                   icon={maskClientSecret ? EyeIcon : EyeClosedIcon}
                   onClick={() => setMaskClientSecret(!maskClientSecret)}
                 />
@@ -228,14 +238,14 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
       </Contents>
 
       <Footer justify="space-between">
-        <Tooltip direction="ne" text="GitHub documentation">
+        <Tooltip direction="ne" text={t('login.githubDocs')}>
           <Button
             data-testid="login-docs"
             leadingVisual={BookIcon}
             onClick={() => openExternalLink(Constants.GITHUB_DOCS.PAT_URL)}
             size="small"
           >
-            Docs
+            {t('login.docs')}
           </Button>
         </Tooltip>
 
@@ -246,7 +256,7 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
           onClick={handleSubmit}
           variant="primary"
         >
-          Login
+          {t('login.title')}
         </Button>
       </Footer>
     </Page>

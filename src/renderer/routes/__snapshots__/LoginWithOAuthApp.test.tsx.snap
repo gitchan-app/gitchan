@@ -212,13 +212,7 @@ exports[`renderer/routes/LoginWithOAuthApp.tsx renders correctly 1`] = `
                   <span
                     class="text-xs prc-Text-Text-9mHv3"
                   >
-                    and use your 
-                    <i
-                      class="prc-Text-Text-9mHv3"
-                    >
-                      client id & secret
-                    </i>
-                     below.
+                    and use your client id & secret below.
                   </span>
                 </div>
                 <div
@@ -665,13 +659,7 @@ exports[`renderer/routes/LoginWithOAuthApp.tsx renders correctly 1`] = `
                 <span
                   class="text-xs prc-Text-Text-9mHv3"
                 >
-                  and use your 
-                  <i
-                    class="prc-Text-Text-9mHv3"
-                  >
-                    client id & secret
-                  </i>
-                   below.
+                  and use your client id & secret below.
                 </span>
               </div>
               <div

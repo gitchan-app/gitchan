@@ -7,7 +7,7 @@ export const APPLICATION = {
 
   FIRST_RUN_FOLDER: 'gitchan-first-run',
 
-  WEBSITE: 'https://gitchan.io',
+  WEBSITE: 'https://gitchan-app.github.io/gitchan/',
 
   REPO_SLUG: 'gitchan-app/gitchan',
 
@@ -31,15 +31,27 @@ export const NOTIFICATION_SOUNDS = {
 
 export type NotificationSoundType = keyof typeof NOTIFICATION_SOUNDS;
 
-// Live2D mascot models
+export const MASCOT_ILLUSTRATIONS = {
+  sprout: { id: 'sprout', name: 'Sprout' },
+  ember: { id: 'ember', name: 'Ember' },
+  mochi: { id: 'mochi', name: 'Mochi' },
+  bolt: { id: 'bolt', name: 'Bolt' },
+  orbit: { id: 'orbit', name: 'Orbit' },
+  cloud: { id: 'cloud', name: 'Cloud' },
+  puddle: { id: 'puddle', name: 'Puddle' },
+  nibble: { id: 'nibble', name: 'Nibble' },
+  wink: { id: 'wink', name: 'Wink' },
+} as const;
+
 export const MASCOT_MODELS = {
-  hiyori: { id: 'hiyori', name: 'Hiyori', description: '밝고 활발한 여학생' },
-  haru: { id: 'haru', name: 'Haru', description: '차분한 여성 캐릭터' },
-  mao: { id: 'mao', name: 'Mao', description: '신비로운 마법사' },
-  natori: { id: 'natori', name: 'Natori', description: '친근한 남성 캐릭터' },
-  mark: { id: 'mark', name: 'Mark', description: '유쾌한 남성 캐릭터' },
-  rice: { id: 'rice', name: 'Rice', description: '쿨한 마법사' },
-  wanko: { id: 'wanko', name: 'Wanko', description: '충성스러운 강아지' },
+  hiyori: { id: 'hiyori', name: 'Hiyori' },
+  haru: { id: 'haru', name: 'Haru' },
+  mao: { id: 'mao', name: 'Mao' },
+  natori: { id: 'natori', name: 'Natori' },
+  mark: { id: 'mark', name: 'Mark' },
+  rice: { id: 'rice', name: 'Rice' },
+  wanko: { id: 'wanko', name: 'Wanko' },
+  ...MASCOT_ILLUSTRATIONS,
 } as const;
 
 export type MascotModelId = keyof typeof MASCOT_MODELS;

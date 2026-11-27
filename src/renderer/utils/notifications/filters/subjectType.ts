@@ -10,33 +10,43 @@ import type { Filter } from './types';
 const SUBJECT_TYPE_DETAILS: Record<SubjectType, TypeDetails> = {
   CheckSuite: {
     title: 'Check Suite',
+    titleKey: 'filters.subjectType.checkSuite',
   },
   Commit: {
     title: 'Commit',
+    titleKey: 'filters.subjectType.commit',
   },
   Discussion: {
     title: 'Discussion',
+    titleKey: 'filters.subjectType.discussion',
   },
   Issue: {
     title: 'Issue',
+    titleKey: 'filters.subjectType.issue',
   },
   PullRequest: {
     title: 'Pull Request',
+    titleKey: 'filters.subjectType.pullRequest',
   },
   Release: {
     title: 'Release',
+    titleKey: 'filters.subjectType.release',
   },
   RepositoryDependabotAlertsThread: {
     title: 'Dependabot Alert',
+    titleKey: 'filters.subjectType.dependabotAlert',
   },
   RepositoryInvitation: {
     title: 'Invitation',
+    titleKey: 'filters.subjectType.invitation',
   },
   RepositoryVulnerabilityAlert: {
     title: 'Vulnerability Alert',
+    titleKey: 'filters.subjectType.vulnerabilityAlert',
   },
   WorkflowRun: {
     title: 'Workflow Run',
+    titleKey: 'filters.subjectType.workflowRun',
   },
 };
 

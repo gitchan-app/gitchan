@@ -11,13 +11,21 @@
     "confirm": "確認",
     "loading": "読み込み中...",
     "error": "エラー",
-    "success": "成功"
+    "success": "成功",
+    "myIssues": "自分のイシュー ↗",
+    "myPullRequests": "自分のプルリクエスト ↗",
+    "goBack": "戻る"
   },
   "settings": {
     "title": "設定",
     "appearance": {
       "title": "外観",
       "theme": "テーマ:",
+      "themeGroups": {
+        "system": "システム",
+        "light": "ライト",
+        "dark": "ダーク"
+      },
       "themes": {
         "system": "システム",
         "lightDefault": "ライト デフォルト",
@@ -29,16 +37,16 @@
         "softDark": "ソフトダーク"
       },
       "increaseContrast": "コントラストを上げる",
-      "increaseContrastDescription": "可読性向上のため高コントラスト色を有効にします。追加のアクセシビリティ改善は近日公開予定です。",
+      "increaseContrastDescription": "可読性向上のため高コントラスト色を有効にします。UI 全体の色コントラストが上がり、色に特化した一部のテーマに影響する場合があります。",
       "zoom": "ズーム:",
       "zoomOut": "縮小",
       "zoomPercentage": "ズーム倍率",
       "zoomIn": "拡大",
       "resetZoom": "ズームをリセット",
       "showAccountHeader": "アカウントヘッダーを表示",
-      "showAccountHeaderDescription": "有効にすると、通知リストグループの上にアカウントのプロフィールページへのリンクが表示されます。",
+      "showAccountHeaderDescription": "有効にすると、通知リストの上にアカウントヘッダー（アバター、ユーザー名、クイックリンク）を表示します。",
       "showFullTitle": "通知タイトル全体を表示",
-      "showFullTitleDescription": "長い通知タイトルを切り詰めずに複数行で表示します。"
+      "showFullTitleDescription": "長い通知タイトルを省略記号で切り詰めず、複数行で折り返して表示します。タイトル全体を確認できますが、通知リストの高さが増える場合があります。"
     },
     "notifications": {
       "title": "通知",
@@ -54,13 +62,13 @@
       "increaseInterval": "間隔を長くする",
       "resetInterval": "間隔をリセット",
       "fetchAll": "すべての通知を取得",
-      "fetchAllDescription": "有効にすると、GitHubから未読通知をすべて取得します。",
+      "fetchAllDescription": "チェックすると、{{appName}} は受信トレイのすべての通知を取得します。",
       "fetchDetailed": "詳細な通知を取得",
       "fetchDetailedDescription": "有効にすると、ラベル、マイルストーン、レビューなどの追加詳細を取得します。",
       "showMetricPills": "通知メトリクスを表示",
-      "showMetricPillsDescription": "コメント、レビュー、ラベルなどの通知メトリクスを表示します。",
+      "showMetricPillsDescription": "次の項目の通知メトリクスを表示します:",
       "showGitHubNumber": "GitHub番号を表示",
-      "showGitHubNumberDescription": "GitHubイシューまたはプルリクエスト番号を表示します。",
+      "showGitHubNumberDescription": "次の項目の GitHub 番号を表示します:",
       "fetchParticipating": "参加中のみ取得",
       "fetchParticipatingDescription": "直接参加またはメンションされた通知のみを取得します。",
       "markDoneOnOpen": "開いたら完了にする",
@@ -68,16 +76,59 @@
       "markDoneOnUnsubscribe": "購読解除で完了にする",
       "markDoneOnUnsubscribeDescription": "購読解除時に通知を完了としてマークします。",
       "delayState": "通知状態を遅延",
-      "delayStateDescription": "次の取得サイクルまで通知状態の更新を遅延させます。"
+      "delayStateDescription": "通知を開く・既読にする・完了にするなどの操作をしても、次の更新（スケジュールまたは手動）まで {{appName}} に通知を残します。",
+      "groupByDescription": "通知を一覧に表示する方法を選びます。",
+      "fetchTypeDescription": "新しい通知を取得する方法を設定します。",
+      "fetchDetailedWarning": "⚠️ 未読通知が多いユーザーは、状況によってレート制限が発生することがあります。その場合はこの設定をオフにしてください。",
+      "markDoneSupport": "「完了にする」機能は GitHub Cloud と GitHub Enterprise Server 3.13 以降で利用できます。",
+      "officialDocs": "詳しくは公式ドキュメントをご覧ください。",
+      "groupByRepositoryDescription": "リポジトリのフルネームごとに通知をまとめます。",
+      "groupByDateDescription": "通知を時系列順に表示します。",
+      "fetchTypeIntervalDescription": "一定の間隔で新しい通知を確認します。",
+      "fetchTypeInactivityDescription": "{{appName}} で一定時間ユーザーの操作がなかったときにだけ新しい通知を確認します。",
+      "fetchAllFirstPageDescription": "チェックを外すと、{{appName}} は通知の 1 ページ目のみを取得します（GitHub アカウントごとに最大 50 件）。",
+      "officialDocsTitle": "参加中・ウォッチ中の通知に関する GitHub ドキュメントを開く",
+      "fetchDetailedUncheckedDescription": "チェックを外すと、{{appName}} は基本的な通知情報のみを取得します。",
+      "fetchParticipatingUncheckedDescription": "チェックを外すと、{{appName}} は参加中とウォッチ中の通知の両方を取得します。",
+      "showMetricPillsItems": {
+        "linkedIssues": "関連イシュー",
+        "reviews": "プルリクエストのレビュー",
+        "comments": "コメント",
+        "labels": "ラベル",
+        "milestones": "マイルストーン"
+      },
+      "showGitHubNumberItems": {
+        "discussion": "ディスカッション",
+        "issue": "イシュー",
+        "pullRequest": "プルリクエスト"
+      }
     },
     "tray": {
       "title": "トレイ",
       "showCount": "通知数を表示",
-      "showCountDescription": "トレイアイコンに未読通知数を表示します。",
+      "showCountDescription": "トレイアイコンの横に未読通知数を表示します。未読の動きを一目で確認したいときに便利です。",
       "highlightUnread": "未読通知をハイライト",
-      "highlightUnreadDescription": "未読通知があるときにトレイアイコンをハイライトします。",
+      "highlightUnreadDescription": "未読通知があるときに緑色の {{appName}} ロゴを使用します。",
       "alternateIcon": "代替アイドルアイコンを使用",
-      "alternateIconDescription": "トレイに代替アイドルアイコンを使用します。"
+      "alternateIconDescription": "すべての通知を読み終えたときに、既定の黒いロゴではなく白い {{appName}} ロゴを使用します。",
+      "alternateIconDarkThemeDescription": "メニューバーやタスクバーがダークテーマの端末で特に便利です。"
+    },
+    "mascot": {
+      "title": "マスコット",
+      "showMascot": "マスコットを表示",
+      "showMascotDescription": "デスクトップに GitChan のマスコットを表示します。新しい通知に反応します。",
+      "character": "キャラクター:",
+      "size": "マスコットのサイズ:",
+      "sizeValue": "マスコットのサイズ（％）",
+      "resetSize": "マスコットのサイズをリセット",
+      "badgePosition": "バッジの位置:",
+      "badgePositionValue": "バッジの縦位置",
+      "resetBadgePosition": "バッジの位置をリセット",
+      "windowSize": "ウィンドウサイズ:",
+      "windowSizeValue": "ウィンドウサイズ（％）",
+      "resetWindowSize": "ウィンドウサイズをリセット",
+      "resetPosition": "位置をリセット",
+      "resetPositionDescription": "マスコットをメインディスプレイの右下に戻します。"
     },
     "system": {
       "title": "システム",
@@ -91,6 +142,9 @@
       "openLinks": "リンクを開く:",
       "openForeground": "フォアグラウンド",
       "openBackground": "バックグラウンド",
+      "openLinksDescription": "外部リンクの開き方を設定します。",
+      "openForegroundDescription": "リンクを開き、ウィンドウやブラウザーを前面に表示します。",
+      "openBackgroundDescription": "現在のウィンドウのフォーカスを保ったままリンクを開きます。",
       "keyboardShortcut": "キーボードショートカットを有効化",
       "keyboardShortcutDescription": "GitChanを開くためのグローバルキーボードショートカットを有効にします。",
       "showSystemNotifications": "システム通知を表示",
@@ -103,11 +157,40 @@
       "volumeUp": "音量を上げる",
       "resetVolume": "音量をリセット",
       "openAtStartup": "起動時に開く",
-      "openAtStartupDescription": "コンピュータ起動時にGitChanを起動します。",
-      "mascotCharacter": "マスコットキャラクター:",
-      "mascotSize": "マスコットサイズ:",
-      "badgePosition": "バッジ位置:",
-      "windowSize": "ウィンドウサイズ:"
+      "openAtStartupDescription": "コンピュータ起動時にGitChanを起動します。"
+    },
+    "webhook": {
+      "title": "GitHub Webhook",
+      "description": "検証済みの配信を受け取ると、ログイン済みの GitHub アカウントの通知が早く更新されます。受信機は GitChan の起動中に動作します。",
+      "enabled": "Webhook 受信機を有効にする",
+      "publicOrigin": "公開 HTTPS アドレス",
+      "route": "受信パス",
+      "repository": "GitHub リポジトリ",
+      "secret": "Webhook シークレット",
+      "keepSecret": "空欄にすると保存済みのシークレットを使います",
+      "save": "Webhook 設定を保存",
+      "listening": "受信機が動作中",
+      "stopped": "受信機が停止中",
+      "localAddress": "ローカル転送先",
+      "payloadUrl": "GitHub Payload URL",
+      "githubSetup": "公開 HTTPS アドレスを同じパスのローカル転送先に転送してください。リポジトリの Settings → Webhooks で Payload URL を更新し、application/json と同じシークレットを設定してください。送信するイベントも選んでください。",
+      "localOnly": "GitHub から配信を受け取るには、公開 HTTPS アドレスを設定して、同じパスをローカル転送先に転送してください。",
+      "lastDelivery": "最後に検証した配信: {{at}}",
+      "saved": "Webhook 設定を保存しました。",
+      "copied": "アドレスをコピーしました。",
+      "copyFailed": "アドレスをコピーできませんでした。",
+      "unavailable": "Webhook 設定の読み込みまたは保存ができませんでした。",
+      "invalidAddress": "https://hooks.example.com のような HTTPS アドレスを入力してください。ポート番号も指定できます。",
+      "invalidRoute": "/hooks/my-team のように、英数字、ハイフン、アンダースコアを使用したパスを入力してください。",
+      "invalidRepository": "リポジトリを owner/repository 形式で入力してください。",
+      "invalidSecret": "空白のない 16〜512 文字のシークレットを入力してください。",
+      "storage": "Webhook 設定用の安全なストレージにアクセスできませんでした。",
+      "listener": "ポート 38147 でローカル受信機を開始できませんでした。他のアプリが使用していないか確認してください。",
+      "copy": {
+        "label": "コピー",
+        "local": "ローカル転送先をコピー",
+        "public": "GitHub Payload URL をコピー"
+      }
     },
     "reset": {
       "button": "設定をリセット",
@@ -126,15 +209,29 @@
     "title": "フィルター",
     "clearFilters": "フィルターをクリア",
     "search": {
-      "include": "含める検索語",
-      "exclude": "除外する検索語"
+      "include": "含める",
+      "exclude": "除外",
+      "title": "検索",
+      "tooltipIntro": "次の条件で通知をフィルターします:",
+      "author": "作成者 (author:handle)",
+      "organization": "組織 (org:name)",
+      "repository": "リポジトリ (repo:fullname)",
+      "includeSearches": "含める検索",
+      "excludeSearches": "除外する検索",
+      "unsupported": "サポートされているフィルターのいずれかを使用してください [{{filters}}]",
+      "qualifiers": {
+        "author": "通知の作成者でフィルター",
+        "org": "組織のオーナーでフィルター",
+        "repo": "リポジトリのフルネームでフィルター"
+      }
     },
     "userType": {
       "title": "ユーザータイプ",
       "user": "ユーザー",
       "bot": "ボット",
       "botDescription": "@dependabot、@renovate、@netlifyなどのボットアカウント",
-      "organization": "組織"
+      "organization": "組織",
+      "tooltip": "ユーザータイプで通知をフィルターします:"
     },
     "subjectType": {
       "title": "タイプ",
@@ -147,7 +244,8 @@
       "dependabotAlert": "Dependabotアラート",
       "invitation": "招待",
       "vulnerabilityAlert": "脆弱性アラート",
-      "workflowRun": "ワークフロー実行"
+      "workflowRun": "ワークフロー実行",
+      "tooltip": "タイプで通知をフィルターします。"
     },
     "state": {
       "title": "状態",
@@ -158,7 +256,8 @@
       "closed": "クローズ",
       "closedDescription": "クローズ、完了、重複、解決済み、または予定なし",
       "other": "その他",
-      "otherDescription": "その他すべての通知状態"
+      "otherDescription": "その他すべての通知状態",
+      "tooltip": "状態で通知をフィルターします。"
     },
     "reason": {
       "title": "理由",
@@ -182,17 +281,22 @@
       "mentionedDescription": "コンテンツで@メンションされました。",
       "reviewRequested": "レビューリクエスト",
       "reviewRequestedDescription": "あなた、またはあなたが所属するチームがプルリクエストのレビューを依頼されました。",
-      "securityAdvisoryCredit": "セキュリティアドバイザリークレジット",
+      "securityAdvisoryCredit": "セキュリティアドバイザリークレジット受領",
       "securityAdvisoryCreditDescription": "セキュリティアドバイザリーへの貢献でクレジットを受けました。",
-      "securityAlert": "セキュリティアラート",
+      "securityAlert": "セキュリティアラート受信",
       "securityAlertDescription": "GitHubがリポジトリでセキュリティ脆弱性を発見しました。",
       "stateChange": "状態変更",
       "stateChangeDescription": "スレッドの状態を変更しました（例：イシューのクローズ、プルリクエストのマージ）。",
-      "subscribed": "購読中",
+      "subscribed": "更新",
       "subscribedDescription": "リポジトリをウォッチしています。",
       "teamMention": "チームメンション",
-      "teamMentionDescription": "メンションされたチームに所属していました。"
-    }
+      "teamMentionDescription": "メンションされたチームに所属していました。",
+      "tooltip": "理由で通知をフィルターします。",
+      "unknown": "不明",
+      "unknownDescription": "この通知の理由はアプリでサポートされていません。"
+    },
+    "clearAllFilters": "すべてのフィルターをクリア",
+    "requiresDetailedNotifications": "⚠️ このフィルターを使うには<strong>詳細な通知</strong>設定を有効にする必要があります。"
   },
   "accounts": {
     "title": "アカウント",
@@ -206,7 +310,8 @@
     "addNew": "新しいアカウントを追加",
     "loginGitHub": "GitHubでログイン",
     "loginPAT": "Personal Access Tokenでログイン",
-    "loginOAuth": "OAuthアプリでログイン"
+    "loginOAuth": "OAuthアプリでログイン",
+    "missingScopes": "このアカウントには必要なスコープが不足しています: [{{recommended}}] または [{{alternate}}]"
   },
   "mascot": {
     "hiyori": {
@@ -236,6 +341,63 @@
     "wanko": {
       "name": "わんこ",
       "description": "忠実な子犬"
+    },
+    "sprout": {
+      "name": "スプラウト",
+      "description": "芽のポシェットを下げたカエル"
+    },
+    "ember": {
+      "name": "エンバー",
+      "description": "夜空のマフラーを巻いたキツネ"
+    },
+    "mochi": {
+      "name": "モチ",
+      "description": "レインハットをかぶった薄紫のタコ"
+    },
+    "bolt": {
+      "name": "ボルト",
+      "description": "ミント色の郵便ロボット"
+    },
+    "orbit": {
+      "name": "オービット",
+      "description": "宇宙服を着たペンギン"
+    },
+    "cloud": {
+      "name": "クラウド",
+      "description": "黄色いスカーフを巻いたふわふわのヒツジ"
+    },
+    "puddle": {
+      "name": "パドル",
+      "description": "青いスカーフを巻いた金色のウーパールーパー"
+    },
+    "nibble": {
+      "name": "ニブル",
+      "description": "糸巻きを持ったカヤネズミ"
+    },
+    "wink": {
+      "name": "ウィンク",
+      "description": "杏色のリボンをつけた薄紫のコウモリ"
+    },
+    "messages": {
+      "approval_requested": "承認のリクエストが届きました〜確認してください！ 📋",
+      "assign": "新しいタスクが割り当てられました！ 📌",
+      "author": "あなたのスレッドに更新があります！ ✏️",
+      "ci_activity": "CI/CD の実行が完了しました！ 🔧",
+      "comment": "コメントが届きました！ 💬",
+      "invitation": "新しい招待が届きました〜ようこそ！ 💌",
+      "manual": "購読中のスレッドが更新されました！ 🔔",
+      "member_feature_requested": "新機能のリクエストがあります！ 🌟",
+      "mention": "あなたがメンションされました！ 👋",
+      "review_requested": "新しいレビュー依頼が来ました！ ✨",
+      "security_advisory_credit": "セキュリティへの貢献が認められました！ 🛡️",
+      "security_alert": "セキュリティ警告です！確認してください〜 🚨",
+      "state_change": "ステータスが変わりました！ 🔄",
+      "subscribed": "購読中のリポジトリに新しい動きです！ 📢",
+      "team_mention": "チームがメンションされました！ 👥",
+      "default": "新しい通知があります〜 📬",
+      "multipleFew": "通知が {{count}} 件あります〜確認してください！ 💕",
+      "multipleSome": "通知が {{count}} 件たまりました！忙しいですね〜 😊",
+      "multipleMany": "わあ〜通知が {{count}} 件！人気者ですね〜 ✨"
     }
   },
   "errors": {
@@ -276,33 +438,25 @@
     "validationErrors": "検証エラー"
   },
   "notifications": {
-    "single": {
-      "reviewRequested": "GitChanからお知らせ〜 レビューリクエストが届きました！✨",
-      "comment": "コメントが届きました！💬",
-      "approvalRequested": "承認リクエストが届きました〜 確認してね！📋",
-      "assign": "新しいタスクがアサインされました！頑張って！📌",
-      "author": "あなたのスレッドに更新があります！✏️",
-      "ciActivity": "CI/CDジョブが完了しました！🔧",
-      "invitation": "新しい招待が届きました〜 ようこそ！💌",
-      "manual": "購読中のスレッドが更新されました！🔔",
-      "memberFeatureRequested": "新機能リクエストがあります！🌟",
-      "mention": "誰かがあなたをメンションしました！確認してみて〜 👋",
-      "securityAdvisoryCredit": "セキュリティ貢献が認められました！すごい〜 🛡️",
-      "securityAlert": "セキュリティアラート！確認してね〜 🚨",
-      "stateChange": "状態が変更されました！🔄",
-      "subscribed": "購読中のリポジトリからお知らせ！📢",
-      "teamMention": "チームがメンションされました！一緒に確認しよう〜 👥",
-      "approved": "PRが承認されました！おめでとう〜！🎉",
-      "changesRequested": "変更リクエストがあります〜 頑張って！💪",
-      "default": "新しい通知があります〜 📬"
-    },
-    "multiple": {
-      "few": "{{count}}件の通知があります〜 確認してね！💕",
-      "some": "{{count}}件の通知が溜まってます！忙しいね〜 😊",
-      "many": "わあ〜 {{count}}件の通知！人気者だね〜 ✨"
-    },
     "system": {
       "multipleNotifications": "{{count}}件の通知があります"
+    },
+    "allRead": "新しい通知はありません",
+    "allReadFiltered": "フィルター条件に一致する新しい通知はありません",
+    "markAsDone": "完了にする",
+    "markAsRead": "既読にする",
+    "unsubscribe": "スレッドの購読を解除",
+    "openRepository": "リポジトリを開く ↗",
+    "markRepositoryAsDone": "リポジトリを完了にする",
+    "markRepositoryAsRead": "リポジトリを既読にする",
+    "chevron": {
+      "types": {
+        "account": "アカウント",
+        "repository": "リポジトリ"
+      },
+      "none": "{{type}}に通知はありません",
+      "hide": "{{type}}の通知を隠す",
+      "show": "{{type}}の通知を表示"
     }
   },
   "login": {
@@ -318,9 +472,27 @@
     "clientSecret": "クライアントシークレット",
     "showToken": "トークンを表示",
     "hideToken": "トークンを隠す",
-    "createToken": "トークンを作成",
-    "createOAuthApp": "OAuthアプリを作成",
+    "createToken": "PATを生成",
+    "createOAuthApp": "新しいOAuthアプリを作成",
     "pasteTokenBelow": "してから、以下にトークンを貼り付けてください。",
-    "useCredentialsBelow": "して、クライアントIDとシークレットを使用してください。"
+    "useCredentialsBelow": "して、クライアントIDとシークレットを使用してください。",
+    "heading": "GitHub 通知",
+    "subheading": "メニューバーで",
+    "loginWith": "ログイン方法",
+    "personalAccessToken": "Personal Access Token",
+    "oauthApp": "OAuthアプリ",
+    "requiredScopesHint": "<scopes>必要なスコープ</scopes>が自動的に選択されます。",
+    "clientIdPlaceholder": "生成したクライアントID（20文字）",
+    "clientSecretPlaceholder": "生成したクライアントシークレット（40文字）",
+    "githubDocs": "GitHubドキュメント",
+    "docs": "ドキュメント"
+  },
+  "sidebar": {
+    "home": "ホーム",
+    "notifications": "通知",
+    "unreadCount": "未読の通知{{count}}件 ↗",
+    "filterNotifications": "通知をフィルター",
+    "refresh": "更新",
+    "refreshNotifications": "通知を更新"
   }
 }

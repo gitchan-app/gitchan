@@ -1,4 +1,5 @@
 import { type FC, type MouseEvent, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { GitPullRequestIcon, IssueOpenedIcon } from '@primer/octicons-react';
 import { Button, Stack } from '@primer/react';
@@ -43,6 +44,7 @@ export const AccountNotifications: FC<AccountNotificationsProps> = (
   const { account, showAccountHeader, notifications } = props;
 
   const { auth, settings } = useAppContext();
+  const { t } = useTranslation();
 
   const [showAccountNotifications, setShowAccountNotifications] =
     useState(true);
@@ -93,7 +95,7 @@ export const AccountNotifications: FC<AccountNotificationsProps> = (
               event.stopPropagation();
               openAccountProfile(account);
             }}
-            title="Open account profile"
+            title={t('accounts.openProfile')}
             variant="invisible"
           >
             <AvatarWithFallback
@@ -108,14 +110,14 @@ export const AccountNotifications: FC<AccountNotificationsProps> = (
             <HoverButton
               action={() => openGitHubIssues(account.hostname)}
               icon={IssueOpenedIcon}
-              label="My issues ↗"
+              label={t('common.myIssues')}
               testid="account-issues"
             />
 
             <HoverButton
               action={() => openGitHubPulls(account.hostname)}
               icon={GitPullRequestIcon}
-              label="My pull requests ↗"
+              label={t('common.myPullRequests')}
               testid="account-pull-requests"
             />
 

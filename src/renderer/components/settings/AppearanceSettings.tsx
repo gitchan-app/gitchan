@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   PaintbrushIcon,
@@ -32,11 +33,12 @@ import { Title } from '../primitives/Title';
 
 export const AppearanceSettings: FC = () => {
   const { auth, settings, updateSetting } = useAppContext();
+  const { t } = useTranslation();
   const zoomPercentage = zoomLevelToPercentage(window.gitify.zoom.getLevel());
 
   return (
     <fieldset>
-      <Title icon={PaintbrushIcon}>Appearance</Title>
+      <Title icon={PaintbrushIcon}>{t('settings.appearance.title')}</Title>
 
       <Stack direction="vertical" gap="condensed">
         <Stack
@@ -45,52 +47,59 @@ export const AppearanceSettings: FC = () => {
           direction="horizontal"
           gap="condensed"
         >
-          <FieldLabel label="Theme:" name="theme" />
+          <FieldLabel label={t('settings.appearance.theme')} name="theme" />
           <Select
             data-testid="settings-theme"
+            id="theme"
             onChange={(evt) =>
               updateSetting('theme', evt.target.value as Theme)
             }
             value={settings.theme}
           >
-            <Select.OptGroup label="System">
-              <Select.Option value={Theme.SYSTEM}>System</Select.Option>
+            <Select.OptGroup
+              label={t('settings.appearance.themeGroups.system')}
+            >
+              <Select.Option value={Theme.SYSTEM}>
+                {t('settings.appearance.themes.system')}
+              </Select.Option>
             </Select.OptGroup>
-            <Select.OptGroup label="Light">
-              <Select.Option value={Theme.LIGHT}>Light default</Select.Option>
+            <Select.OptGroup label={t('settings.appearance.themeGroups.light')}>
+              <Select.Option value={Theme.LIGHT}>
+                {t('settings.appearance.themes.lightDefault')}
+              </Select.Option>
               <Select.Option value={Theme.LIGHT_COLORBLIND}>
-                Light colorblind
+                {t('settings.appearance.themes.lightColorblind')}
               </Select.Option>
               <Select.Option value={Theme.LIGHT_TRITANOPIA}>
-                Light Tritanopia
+                {t('settings.appearance.themes.lightTritanopia')}
               </Select.Option>
             </Select.OptGroup>
-            <Select.OptGroup label="Dark">
-              <Select.Option value={Theme.DARK}>Dark default</Select.Option>
+            <Select.OptGroup label={t('settings.appearance.themeGroups.dark')}>
+              <Select.Option value={Theme.DARK}>
+                {t('settings.appearance.themes.darkDefault')}
+              </Select.Option>
               <Select.Option value={Theme.DARK_COLORBLIND}>
-                Dark colorblind
+                {t('settings.appearance.themes.darkColorblind')}
               </Select.Option>
               <Select.Option value={Theme.DARK_TRITANOPIA}>
-                Dark Tritanopia
+                {t('settings.appearance.themes.darkTritanopia')}
               </Select.Option>
-              <Select.Option value={Theme.DARK_DIMMED}>Soft dark</Select.Option>
+              <Select.Option value={Theme.DARK_DIMMED}>
+                {t('settings.appearance.themes.softDark')}
+              </Select.Option>
             </Select.OptGroup>
           </Select>
         </Stack>
 
         <Checkbox
           checked={settings.increaseContrast}
-          label="Increase contrast"
+          label={t('settings.appearance.increaseContrast')}
           name="increaseContrast"
           onChange={(evt) =>
             updateSetting('increaseContrast', evt.target.checked)
           }
           tooltip={
-            <Text>
-              Enable high contrast colors for improved legibility. This
-              increases color contrast across the UI and may affect some
-              color-specific themes.
-            </Text>
+            <Text>{t('settings.appearance.increaseContrastDescription')}</Text>
           }
         />
 
@@ -100,11 +109,19 @@ export const AppearanceSettings: FC = () => {
           direction="horizontal"
           gap="condensed"
         >
-          <FieldLabel label="Zoom:" name="zoom" />
+          <FieldLabel
+            id="zoom-label"
+            label={t('settings.appearance.zoom')}
+            name="zoom"
+          />
 
-          <ButtonGroup className="ml-2">
+          <ButtonGroup
+            aria-labelledby="zoom-label"
+            className="ml-2"
+            role="group"
+          >
             <IconButton
-              aria-label="Zoom out"
+              aria-label={t('settings.appearance.zoomOut')}
               data-testid="settings-zoom-out"
               disabled={!canDecreaseZoom(zoomPercentage)}
               icon={ZoomOutIcon}
@@ -113,12 +130,16 @@ export const AppearanceSettings: FC = () => {
               unsafeDisableTooltip={true}
             />
 
-            <Button aria-label="Zoom percentage" disabled size="small">
+            <Button
+              aria-label={t('settings.appearance.zoomPercentage')}
+              disabled
+              size="small"
+            >
               {zoomPercentage.toFixed(0)}%
             </Button>
 
             <IconButton
-              aria-label="Zoom in"
+              aria-label={t('settings.appearance.zoomIn')}
               data-testid="settings-zoom-in"
               disabled={!canIncreaseZoom(zoomPercentage)}
               icon={ZoomInIcon}
@@ -128,7 +149,7 @@ export const AppearanceSettings: FC = () => {
             />
 
             <IconButton
-              aria-label="Reset zoom"
+              aria-label={t('settings.appearance.resetZoom')}
               data-testid="settings-zoom-reset"
               icon={SyncIcon}
               onClick={() => resetZoomLevel()}
@@ -141,33 +162,26 @@ export const AppearanceSettings: FC = () => {
 
         <Checkbox
           checked={settings.showAccountHeader}
-          label="Show account header"
+          label={t('settings.appearance.showAccountHeader')}
           name="showAccountHeader"
           onChange={(evt) =>
             updateSetting('showAccountHeader', evt.target.checked)
           }
           tooltip={
-            <Text>
-              When enabled, displays an account header (avatar, username and
-              quick links) above the notifications list.
-            </Text>
+            <Text>{t('settings.appearance.showAccountHeaderDescription')}</Text>
           }
           visible={!hasMultipleAccounts(auth)}
         />
 
         <Checkbox
           checked={settings.wrapNotificationTitle}
-          label="Show full notification title"
+          label={t('settings.appearance.showFullTitle')}
           name="wrapNotificationTitle"
           onChange={(evt) =>
             updateSetting('wrapNotificationTitle', evt.target.checked)
           }
           tooltip={
-            <Text>
-              Wrap long notification titles onto multiple lines instead of
-              truncating with an ellipsis. This shows the full title but may
-              increase the height of the notification list.
-            </Text>
+            <Text>{t('settings.appearance.showFullTitleDescription')}</Text>
           }
         />
       </Stack>

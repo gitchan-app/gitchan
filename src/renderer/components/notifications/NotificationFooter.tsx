@@ -1,4 +1,5 @@
 import type { FC, MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { RelativeTime, Stack, Text } from '@primer/react';
 
@@ -6,6 +7,7 @@ import { type GitifyNotification, Opacity, Size } from '../../types';
 import { cn } from '../../utils/cn';
 import { openUserProfile } from '../../utils/links';
 import { createNotificationHandler } from '../../utils/notifications/handlers';
+import { getReasonDetails } from '../../utils/reason';
 import { AvatarWithFallback } from '../avatars/AvatarWithFallback';
 import { MetricGroup } from '../metrics/MetricGroup';
 
@@ -16,7 +18,11 @@ interface NotificationFooterProps {
 export const NotificationFooter: FC<NotificationFooterProps> = ({
   notification,
 }: NotificationFooterProps) => {
+  // Subscribes this component to `languageChanged` so the reason pill below
+  // re-renders when the language changes.
+  useTranslation();
   const handler = createNotificationHandler(notification);
+  const reasonDetails = getReasonDetails(notification.reason.code);
 
   return (
     <Stack
@@ -52,8 +58,8 @@ export const NotificationFooter: FC<NotificationFooterProps> = ({
       )}
 
       <Stack direction="horizontal" gap="none">
-        <Text className="pr-1" title={notification.reason.description}>
-          {notification.reason.title}
+        <Text className="pr-1" title={reasonDetails.description}>
+          {reasonDetails.title}
         </Text>
         <RelativeTime datetime={notification.updatedAt} />
       </Stack>

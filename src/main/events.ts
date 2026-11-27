@@ -36,7 +36,7 @@ export function handleMainEvent(
 export function sendRendererEvent(
   mb: Menubar,
   event: EventType,
-  data?: string,
+  data?: EventData,
 ) {
   mb.window.webContents.send(event, data);
 }

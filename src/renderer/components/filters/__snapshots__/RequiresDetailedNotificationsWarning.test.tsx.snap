@@ -23,8 +23,7 @@ exports[`renderer/components/filters/RequiresDetailedNotificationsWarning.tsx sh
             >
               Detailed Notifications
             </strong>
-             
-            setting to be enabled.
+             setting to be enabled.
           </span>
         </div>
       </div>
@@ -49,8 +48,7 @@ exports[`renderer/components/filters/RequiresDetailedNotificationsWarning.tsx sh
           >
             Detailed Notifications
           </strong>
-           
-          setting to be enabled.
+           setting to be enabled.
         </span>
       </div>
     </div>

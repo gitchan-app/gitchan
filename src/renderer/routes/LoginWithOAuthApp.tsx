@@ -1,4 +1,5 @@
 import { type FC, useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -24,6 +25,7 @@ import { Footer } from '../components/primitives/Footer';
 import { Header } from '../components/primitives/Header';
 import { Constants } from '../constants';
 import { useAppContext } from '../context/App';
+import i18n from '../i18n';
 import type { ClientID, ClientSecret, Hostname, Token } from '../types';
 import type { LoginOAuthAppOptions } from '../utils/auth/types';
 import {
@@ -52,21 +54,21 @@ export const validateForm = (values: IFormData): IFormErrors => {
   const errors: IFormErrors = {};
 
   if (!values.hostname) {
-    errors.hostname = 'Hostname is required';
+    errors.hostname = i18n.t('validation.hostnameRequired');
   } else if (!isValidHostname(values.hostname)) {
-    errors.hostname = 'Hostname format is invalid';
+    errors.hostname = i18n.t('validation.hostnameInvalid');
   }
 
   if (!values.clientId) {
-    errors.clientId = 'Client ID is required';
+    errors.clientId = i18n.t('validation.clientIdRequired');
   } else if (!isValidClientId(values.clientId)) {
-    errors.clientId = 'Client ID format is invalid';
+    errors.clientId = i18n.t('validation.clientIdInvalid');
   }
 
   if (!values.clientSecret) {
-    errors.clientSecret = 'Client Secret is required';
+    errors.clientSecret = i18n.t('validation.clientSecretRequired');
   } else if (!isValidToken(values.clientSecret as unknown as Token)) {
-    errors.clientSecret = 'Client Secret format is invalid';
+    errors.clientSecret = i18n.t('validation.clientSecretInvalid');
   }
 
   return errors;
@@ -76,6 +78,7 @@ export const LoginWithOAuthAppRoute: FC = () => {
   const navigate = useNavigate();
 
   const { loginWithOAuthApp } = useAppContext();
+  const { t } = useTranslation();
 
   const [maskToken, setMaskToken] = useState(true);
   const [isVerifyingCredentials, setIsVerifyingCredentials] = useState(false);
@@ -121,16 +124,18 @@ export const LoginWithOAuthAppRoute: FC = () => {
           err,
         );
         setErrors({
-          invalidCredentialsForHost: `Failed to validate provided Client ID and Secret against ${data.hostname}`,
+          invalidCredentialsForHost: t('validation.failedToValidateOAuth', {
+            hostname: data.hostname,
+          }),
         });
       }
     },
-    [loginWithOAuthApp],
+    [loginWithOAuthApp, t],
   );
 
   return (
     <Page testId="Login With OAuth App">
-      <Header icon={PersonIcon}>Login with OAuth App</Header>
+      <Header icon={PersonIcon}>{t('login.withOAuth')}</Header>
 
       <Contents>
         {errors.invalidCredentialsForHost && (
@@ -144,17 +149,15 @@ export const LoginWithOAuthAppRoute: FC = () => {
               </Text>
             }
             hideTitle
-            title="Validation errors"
+            title={t('validation.validationErrors')}
             variant="critical"
           />
         )}
         <Stack direction="vertical" gap="normal">
           <FormControl required>
-            <FormControl.Label>Hostname</FormControl.Label>
+            <FormControl.Label>{t('login.hostname')}</FormControl.Label>
             <FormControl.Caption>
-              <Text as="i">
-                Change only if you are using GitHub Enterprise Server
-              </Text>
+              <Text as="i">{t('login.hostnameHint')}</Text>
             </FormControl.Caption>
             <TextInput
               aria-invalid={errors.hostname ? 'true' : 'false'}
@@ -186,21 +189,19 @@ export const LoginWithOAuthAppRoute: FC = () => {
               }
               size="small"
             >
-              Create new OAuth App
+              {t('login.createOAuthApp')}
             </Button>
-            <Text className="text-xs">
-              and use your <Text as="i">client id & secret</Text> below.
-            </Text>
+            <Text className="text-xs">{t('login.useCredentialsBelow')}</Text>
           </Stack>
           <FormControl required>
-            <FormControl.Label>Client ID</FormControl.Label>
+            <FormControl.Label>{t('login.clientId')}</FormControl.Label>
             <TextInput
               aria-invalid={errors.clientId ? 'true' : 'false'}
               block
               data-testid="login-clientId"
               name="clientId"
               onChange={handleInputChange}
-              placeholder="Your generated client id (20 characters)"
+              placeholder={t('login.clientIdPlaceholder')}
               value={formData.clientId}
             />
             {errors.clientId && (
@@ -210,17 +211,19 @@ export const LoginWithOAuthAppRoute: FC = () => {
             )}
           </FormControl>
           <FormControl required>
-            <FormControl.Label>Client Secret</FormControl.Label>
+            <FormControl.Label>{t('login.clientSecret')}</FormControl.Label>
             <TextInput
               aria-invalid={errors.clientSecret ? 'true' : 'false'}
               block
               data-testid="login-clientSecret"
               name="clientSecret"
               onChange={handleInputChange}
-              placeholder="Your generated client secret (40 characters)"
+              placeholder={t('login.clientSecretPlaceholder')}
               trailingAction={
                 <TextInput.Action
-                  aria-label={maskToken ? 'Show token' : 'Hide token'}
+                  aria-label={
+                    maskToken ? t('login.showToken') : t('login.hideToken')
+                  }
                   icon={maskToken ? EyeIcon : EyeClosedIcon}
                   onClick={() => setMaskToken(!maskToken)}
                 />
@@ -238,14 +241,14 @@ export const LoginWithOAuthAppRoute: FC = () => {
       </Contents>
 
       <Footer justify="space-between">
-        <Tooltip text="GitHub documentation">
+        <Tooltip text={t('login.githubDocs')}>
           <Button
             data-testid="login-docs"
             leadingVisual={BookIcon}
             onClick={() => openExternalLink(Constants.GITHUB_DOCS.OAUTH_URL)}
             size="small"
           >
-            Docs
+            {t('login.docs')}
           </Button>
         </Tooltip>
 
@@ -256,7 +259,7 @@ export const LoginWithOAuthAppRoute: FC = () => {
           onClick={handleSubmit}
           variant="primary"
         >
-          Login
+          {t('login.title')}
         </Button>
       </Footer>
     </Page>

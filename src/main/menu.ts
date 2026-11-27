@@ -2,9 +2,15 @@ import { Menu, MenuItem, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import type { Menubar } from 'menubar';
 
-import { APPLICATION } from '../shared/constants';
+import {
+  APPLICATION,
+  DEFAULT_MASCOT_MODEL,
+  MASCOT_MODELS,
+  type MascotModelId,
+} from '../shared/constants';
 import { isMacOS } from '../shared/platform';
 
+import { setMascotModel, setMascotVisible } from './mascot';
 import { openLogsDirectory, resetApp, takeScreenshot } from './utils';
 
 export default class MenuBuilder {
@@ -12,6 +18,9 @@ export default class MenuBuilder {
   private readonly noUpdateAvailableMenuItem: MenuItem;
   private readonly updateAvailableMenuItem: MenuItem;
   private readonly updateReadyForInstallMenuItem: MenuItem;
+  private readonly showMascotMenuItem: MenuItem;
+  private readonly mascotCharacterMenuItem: MenuItem;
+  private readonly mascotModelMenuItems: Map<MascotModelId, MenuItem>;
 
   private readonly menubar: Menubar;
 
@@ -45,6 +54,35 @@ export default class MenuBuilder {
       click: () => {
         autoUpdater.quitAndInstall();
       },
+    });
+
+    // Electron toggles `checked` before firing `click` for checkbox items.
+    this.showMascotMenuItem = new MenuItem({
+      label: 'Show mascot',
+      type: 'checkbox',
+      checked: true,
+      click: (menuItem) => {
+        setMascotVisible(menuItem.checked, { notifyRenderer: true });
+      },
+    });
+
+    this.mascotModelMenuItems = new Map(
+      Object.values(MASCOT_MODELS).map((mascotModel) => [
+        mascotModel.id,
+        new MenuItem({
+          label: mascotModel.name,
+          type: 'radio',
+          checked: mascotModel.id === DEFAULT_MASCOT_MODEL,
+          click: () => {
+            setMascotModel(mascotModel.id, { notifyRenderer: true });
+          },
+        }),
+      ]),
+    );
+
+    this.mascotCharacterMenuItem = new MenuItem({
+      label: 'Character',
+      submenu: Menu.buildFromTemplate([...this.mascotModelMenuItems.values()]),
     });
   }
 
@@ -90,6 +128,9 @@ export default class MenuBuilder {
         ],
       },
       { type: 'separator' },
+      this.showMascotMenuItem,
+      this.mascotCharacterMenuItem,
+      { type: 'separator' },
       {
         label: 'Visit Website',
         click: () => {
@@ -122,6 +163,18 @@ export default class MenuBuilder {
 
   setUpdateReadyForInstallMenuVisibility(isVisible: boolean) {
     this.updateReadyForInstallMenuItem.visible = isVisible;
+  }
+
+  /** Keep the tray checkbox in sync when visibility changes elsewhere. */
+  setMascotVisibleChecked(isVisible: boolean) {
+    this.showMascotMenuItem.checked = isVisible;
+  }
+
+  /** Keep the tray radio group in sync when the model changes elsewhere. */
+  setMascotModelChecked(modelId: string) {
+    for (const [id, menuItem] of this.mascotModelMenuItems) {
+      menuItem.checked = id === modelId;
+    }
   }
 
   isUpdateAvailable() {

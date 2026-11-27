@@ -263,6 +263,118 @@ describe('renderer/context/App.tsx', () => {
     });
   });
 
+  describe('mascot settings', () => {
+    const onVisibilityChangedMock = window.gitify.mascot
+      .onVisibilityChanged as jest.Mock;
+    const onModelChangedMock = window.gitify.mascot.onModelChanged as jest.Mock;
+
+    afterEach(() => {
+      // `jest.clearAllMocks()` keeps implementations, so drop the capturing
+      // implementations installed below.
+      onVisibilityChangedMock.mockImplementation(() => {});
+      onModelChangedMock.mockImplementation(() => {});
+    });
+
+    it('should sync mascot settings to the main process on startup', async () => {
+      renderWithAppContext(<AppProvider>{null}</AppProvider>);
+
+      await waitFor(() =>
+        expect(window.gitify.mascot.syncSettings).toHaveBeenCalledTimes(1),
+      );
+
+      expect(window.gitify.mascot.syncSettings).toHaveBeenCalledWith({
+        model: defaultSettings.mascotModel,
+        scale: defaultSettings.mascotScale,
+        badgeY: defaultSettings.mascotBadgeY,
+        windowScale: defaultSettings.mascotWindowScale,
+        visible: defaultSettings.mascotVisible,
+      });
+    });
+
+    it('should re-sync mascot settings when a mascot setting changes', async () => {
+      const { button } = renderContextButton(
+        'updateSetting',
+        'mascotModel',
+        'haru',
+      );
+
+      expect(window.gitify.mascot.syncSettings).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(button);
+
+      expect(window.gitify.mascot.syncSettings).toHaveBeenCalledTimes(2);
+      expect(window.gitify.mascot.syncSettings).toHaveBeenLastCalledWith(
+        expect.objectContaining({ model: 'haru' }),
+      );
+    });
+
+    it('should subscribe to mascot changes from the main process exactly once', async () => {
+      // `onRendererEvent` cannot unsubscribe, so the subscriptions must survive
+      // re-renders caused by settings updates without registering again.
+      const { button } = renderContextButton(
+        'updateSetting',
+        'participating',
+        true,
+      );
+
+      expect(onVisibilityChangedMock).toHaveBeenCalledTimes(1);
+      expect(onModelChangedMock).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(button);
+
+      expect(onVisibilityChangedMock).toHaveBeenCalledTimes(1);
+      expect(onModelChangedMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('should persist mascot visibility changed by the main process', async () => {
+      let notifyVisibilityChanged: (visible: boolean) => void = () => {};
+      onVisibilityChangedMock.mockImplementation(
+        (callback: (visible: boolean) => void) => {
+          notifyVisibilityChanged = callback;
+        },
+      );
+
+      renderWithAppContext(<AppProvider>{null}</AppProvider>);
+      saveStateSpy.mockClear();
+
+      act(() => {
+        notifyVisibilityChanged(false);
+      });
+
+      expect(saveStateSpy).toHaveBeenCalledWith({
+        auth: { accounts: [] } as AuthState,
+        settings: {
+          ...defaultSettings,
+          mascotVisible: false,
+        } as SettingsState,
+      });
+    });
+
+    it('should persist the mascot model changed by the main process', async () => {
+      let notifyModelChanged: (modelId: string) => void = () => {};
+      onModelChangedMock.mockImplementation(
+        (callback: (modelId: string) => void) => {
+          notifyModelChanged = callback;
+        },
+      );
+
+      renderWithAppContext(<AppProvider>{null}</AppProvider>);
+      saveStateSpy.mockClear();
+
+      act(() => {
+        notifyModelChanged('mao');
+      });
+
+      expect(saveStateSpy).toHaveBeenCalledWith({
+        auth: { accounts: [] } as AuthState,
+        settings: {
+          ...defaultSettings,
+          mascotModel: 'mao',
+        } as SettingsState,
+      });
+    });
+  });
+
   describe('filter methods', () => {
     it('should call updateFilter - checked', async () => {
       const { button } = renderContextButton(
