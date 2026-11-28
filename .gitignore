@@ -43,3 +43,8 @@ pnpm-debug.log*
 # OS generated files
 Thumbs.db
 ehthumbs.db
+
+# Local agent instructions and state
+CLAUDE.md
+AGENTS.md
+.claude/
