@@ -2,14 +2,60 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 import { MASCOT_ILLUSTRATIONS } from '../shared/constants';
 import type {
+  IMascotContextMenu,
   IMascotInit,
   IMascotNotification,
   IMascotResize,
 } from '../shared/events';
 import { EVENTS } from '../shared/events';
 
+import {
+  ARTWORK_MARGIN_PX,
+  getRigTransform,
+  type IArtworkBox,
+  type IRigFrame,
+  placeArtwork,
+} from './mascot-layout';
+import {
+  combinePoses,
+  type IMascotMotionContext,
+  type IMascotPose,
+  type MascotEffectId,
+  type MascotMotionKind,
+  planMascotMotion,
+  sampleIdlePose,
+  sampleMascotEffect,
+} from './mascot-motion';
+
 contextBridge.exposeInMainWorld('gitchanMascot', {
   illustratedModels: Object.keys(MASCOT_ILLUSTRATIONS),
+
+  /** Pure motion helpers. The page calls them every frame to pose the mascot. */
+  motion: {
+    plan: (kind: MascotMotionKind, context: IMascotMotionContext) =>
+      planMascotMotion(kind, {
+        live2dGroups: context.live2dGroups,
+        reducedMotion: context.reducedMotion,
+      }),
+    sampleEffect: (
+      effect: MascotEffectId,
+      elapsedMs: number,
+      amplitude: number,
+    ) => sampleMascotEffect(effect, elapsedMs, amplitude),
+    sampleIdle: (timeMs: number, reducedMotion: boolean) =>
+      sampleIdlePose(timeMs, reducedMotion),
+    combine: combinePoses,
+  },
+
+  /** Pure layout helpers. The page places each model by the artwork it draws. */
+  layout: {
+    margin: ARTWORK_MARGIN_PX,
+    place: (
+      box: IArtworkBox | null,
+      authored: { scale: number; anchorX: number; windowWidth: number },
+    ) => placeArtwork(box, authored),
+    rig: (pose: IMascotPose, frame: IRigFrame) => getRigTransform(pose, frame),
+  },
 
   ready: () => {
     ipcRenderer.send(EVENTS.MASCOT_WIN_READY);
@@ -63,8 +109,9 @@ contextBridge.exposeInMainWorld('gitchanMascot', {
     ipcRenderer.send(EVENTS.MASCOT_WIN_SET_IGNORE_MOUSE, ignore);
   },
 
-  openContextMenu: () => {
-    ipcRenderer.send(EVENTS.MASCOT_WIN_CONTEXT_MENU);
+  openContextMenu: (react: boolean) => {
+    const request: IMascotContextMenu = { react: react === true };
+    ipcRenderer.send(EVENTS.MASCOT_WIN_CONTEXT_MENU, request);
   },
 
   openApp: () => {

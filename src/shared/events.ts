@@ -121,6 +121,14 @@ export interface IMascotResize {
   scale: number;
 }
 
+export interface IMascotContextMenu {
+  /**
+   * True when the right click landed on the mascot artwork. The mascot then
+   * plays its right click reaction before the menu opens.
+   */
+  react: boolean;
+}
+
 export type EventData =
   | string
   | number
@@ -134,4 +142,5 @@ export type EventData =
   | IMascotDrag
   | IMascotModelLoaded
   | IMascotResize
+  | IMascotContextMenu
   | WebhookUpdate;

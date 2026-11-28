@@ -224,6 +224,30 @@
       const send = (name) =>
         typeof bridge[name] === 'function' ? bridge[name].bind(bridge) : noop;
 
+      /**
+       * Motion rules live in the preload, in the mascot motion module. Without the
+       * bridge the mascot simply stays still.
+       */
+      const motionApi = bridge.motion || null;
+
+      /**
+       * Layout rules also live in the preload. Without the bridge every model
+       * keeps its authored placement and turns without being fitted.
+       */
+      const layoutApi = bridge.layout || null;
+
+      /**
+       * Feet of an illustrated mascot, below the sprite centre as a share of
+       * its height. Every illustration leaves the same margin under its feet.
+       */
+      const ILLUSTRATION_FOOT_RATIO = 0.445;
+
+      /** Live2D models extend past the window, so they pivot this far above its bottom edge. */
+      const WINDOW_PIVOT_MARGIN_PX = 4;
+
+      /** Reactions the main process may ask for. */
+      const MOTION_KINDS = ['tap', 'notification', 'random', 'rightClick'];
+
       const dragStart = send('dragStart');
       const dragMove = send('dragMove');
       const dragEnd = send('dragEnd');
@@ -271,26 +295,209 @@
       let clickThroughEnabled = true;
 
       let hideBubbleTimeout = null;
-      let bounceTicker = null;
+
+      /**
+       * The model sits inside the rig, whose origin is at the feet of the mascot. Motion
+       * moves, scales and rotates the rig, so squash and stretch keeps the
+       * mascot grounded and never fights the scale of the model.
+       */
+      let rig = null;
+      const rigBase = { x: 0, y: 0 };
+
+      /** Effect offsets are authored at full mascot size. */
+      let motionUnit = 1;
+
+      /** Procedural reaction in progress, with its effect, amplitude and elapsed time. */
+      let activeEffect = null;
+
+      /**
+       * Artwork the current model draws, measured once when it loads, in
+       * unscaled model pixels from its anchor. Null when it could not be measured.
+       */
+      let artworkBox = null;
+
+      /** Scale and artwork point the current model is placed by. */
+      let placement = null;
+
+      /** Middle of the artwork in rig space and its half size, for turns. */
+      const turnCenter = { x: 0, y: 0 };
+      const turnHalf = { width: 0, height: 0 };
+
+      /** Clock of the idle loop, in milliseconds. */
+      let idleClockMs = 0;
+
+      const reducedMotionQuery =
+        typeof window.matchMedia === 'function'
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null;
+      let reducedMotion = reducedMotionQuery?.matches === true;
+      reducedMotionQuery?.addEventListener?.('change', (event) => {
+        reducedMotion = event.matches;
+      });
 
       /* --------------------------------------------------------------------
        * Scale & layout
        * ------------------------------------------------------------------ */
 
-      function getActualScale(modelId) {
-        const baseScale = MODELS[modelId] ? MODELS[modelId].baseScale : 0.15;
+      function getActualScale() {
+        const baseScale =
+          placement?.scale ?? MODELS[currentModelId]?.baseScale ?? 0.15;
         return baseScale * (scalePercent / 100);
       }
 
+      /**
+       * Box around the visible drawables of a Live2D model in its setup pose,
+       * in model pixels from its anchor. Null when it cannot be measured.
+       */
+      function measureLive2dArtwork(live2dModel) {
+        const internal = live2dModel.internalModel;
+        const core = internal?.coreModel;
+
+        if (!core || typeof internal.getDrawableVertices !== 'function') {
+          return null;
+        }
+
+        const { a, b, c, d, tx, ty } = internal.localTransform;
+        let left = Number.POSITIVE_INFINITY;
+        let top = Number.POSITIVE_INFINITY;
+        let right = Number.NEGATIVE_INFINITY;
+        let bottom = Number.NEGATIVE_INFINITY;
+
+        try {
+          for (let index = 0; index < core.getDrawableCount(); index++) {
+            const visible =
+              typeof core.getDrawableDynamicFlagIsVisible === 'function'
+                ? core.getDrawableDynamicFlagIsVisible(index)
+                : true;
+
+            if (!visible || !(core.getDrawableOpacity(index) > 0.01)) {
+              continue;
+            }
+
+            const vertices = internal.getDrawableVertices(index);
+
+            for (let k = 0; k + 1 < vertices.length; k += 2) {
+              const x = a * vertices[k] + c * vertices[k + 1] + tx;
+              const y = b * vertices[k] + d * vertices[k + 1] + ty;
+              left = Math.min(left, x);
+              right = Math.max(right, x);
+              top = Math.min(top, y);
+              bottom = Math.max(bottom, y);
+            }
+          }
+        } catch (_error) {
+          return null;
+        }
+
+        if (!(right > left) || !(bottom > top)) {
+          return null;
+        }
+
+        const anchorX = live2dModel.anchor.x * internal.width;
+        const anchorY = live2dModel.anchor.y * internal.height;
+
+        return {
+          left: left - anchorX,
+          top: top - anchorY,
+          right: right - anchorX,
+          bottom: bottom - anchorY,
+        };
+      }
+
+      /**
+       * Box around the opaque pixels of an illustration, in image pixels from
+       * its centre. Null when the image cannot be read.
+       */
+      function measureImageArtwork(sprite) {
+        const { texture } = sprite;
+        const source = texture?.baseTexture?.resource?.source;
+        const width = Math.round(texture?.width ?? 0);
+        const height = Math.round(texture?.height ?? 0);
+
+        if (!source || !width || !height) {
+          return null;
+        }
+
+        try {
+          const scratch = document.createElement('canvas');
+          scratch.width = width;
+          scratch.height = height;
+          const context = scratch.getContext('2d', { willReadFrequently: true });
+          context.drawImage(source, 0, 0, width, height);
+          const { data } = context.getImageData(0, 0, width, height);
+          let left = width;
+          let top = height;
+          let right = -1;
+          let bottom = -1;
+
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              if (data[(y * width + x) * 4 + 3] > ALPHA_HIT_THRESHOLD) {
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y);
+              }
+            }
+          }
+
+          if (right < left) {
+            return null;
+          }
+
+          return {
+            left: left - width * sprite.anchor.x,
+            top: top - height * sprite.anchor.y,
+            right: right + 1 - width * sprite.anchor.x,
+            bottom: bottom + 1 - height * sprite.anchor.y,
+          };
+        } catch (_error) {
+          return null;
+        }
+      }
+
+      /** The full frame of a model, for turns when its artwork is unknown. */
+      function frameBox(displayObject) {
+        const width = displayObject.width / Math.abs(displayObject.scale.x || 1);
+        const height =
+          displayObject.height / Math.abs(displayObject.scale.y || 1);
+
+        return {
+          left: -width * displayObject.anchor.x,
+          top: -height * displayObject.anchor.y,
+          right: width * (1 - displayObject.anchor.x),
+          bottom: height * (1 - displayObject.anchor.y),
+        };
+      }
+
       function applyModelTransform() {
-        if (!model || !MODELS[currentModelId]) {
+        if (!model || !rig || !MODELS[currentModelId]) {
           return;
         }
 
-        const { position } = MODELS[currentModelId];
-        model.scale.set(getActualScale(currentModelId));
-        model.x = (position.x / BASE_WIDTH) * windowWidth;
-        model.y = (position.y / BASE_HEIGHT) * windowHeight;
+        const { position, illustrated } = MODELS[currentModelId];
+        const scale = getActualScale();
+        model.scale.set(scale);
+
+        const centerX = (position.x / BASE_WIDTH) * windowWidth;
+        const centerY = (position.y / BASE_HEIGHT) * windowHeight;
+        const feetY = illustrated
+          ? centerY + model.height * ILLUSTRATION_FOOT_RATIO
+          : centerY + model.height / 2;
+        const pivotY = Math.min(feetY, windowHeight - WINDOW_PIVOT_MARGIN_PX);
+
+        rigBase.x = centerX;
+        rigBase.y = pivotY;
+        model.position.set(-(placement?.centerX ?? 0) * scale, centerY - pivotY);
+        motionUnit = scalePercent / 100;
+
+        const box = artworkBox ?? frameBox(model);
+        turnCenter.x = model.position.x + ((box.left + box.right) / 2) * scale;
+        turnCenter.y = model.position.y + ((box.top + box.bottom) / 2) * scale;
+        turnHalf.width = ((box.right - box.left) / 2) * scale;
+        turnHalf.height = ((box.bottom - box.top) / 2) * scale;
+
+        updateRigPose();
       }
 
       /** Overlay offsets scale with the window so they track the model. */
@@ -380,124 +587,134 @@
 
       /* --------------------------------------------------------------------
        * Motions
+       *
+       * Every mascot plays idle, tap, notification, random and right click
+       * motions. Live2D models use their motion groups, illustrations use
+       * procedural effects, and a Live2D model without a reaction group gets
+       * an effect as well. The plan for each reaction comes from the bridge.
        * ------------------------------------------------------------------ */
 
-      function getMotionDefinitions() {
-        return model?.internalModel?.motionManager?.definitions ?? {};
+      /** Motion groups of the current Live2D model and their sizes. */
+      function getLive2dGroups() {
+        const definitions =
+          model?.internalModel?.motionManager?.definitions ?? null;
+
+        if (!definitions) {
+          return null;
+        }
+
+        const groups = {};
+
+        for (const [group, motions] of Object.entries(definitions)) {
+          groups[group] = Array.isArray(motions) ? motions.length : 0;
+        }
+
+        return groups;
       }
 
-      /**
-       * A short squash-and-stretch pulse, driven by the Pixi ticker so it stays
-       * in sync with the model rather than fighting it through CSS.
-       */
-      function bounce() {
-        if (!model || !app) {
+      function isIllustrated() {
+        return MODELS[currentModelId]?.illustrated === true;
+      }
+
+      /** Pose the rig for the current idle time and reaction. */
+      function updateRigPose() {
+        if (!rig) {
           return;
         }
 
-        if (bounceTicker) {
-          app.ticker.remove(bounceTicker);
-          bounceTicker = null;
-        }
+        let pose = { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, spin: 0 };
 
-        const baseScale = getActualScale(currentModelId);
-        const durationMs = 250;
-        let elapsed = 0;
-
-        bounceTicker = () => {
-          elapsed += app.ticker.deltaMS;
-          const progress = Math.min(elapsed / durationMs, 1);
-          // sin() peaks at the midpoint: up 6% and back down again.
-          model.scale.set(
-            baseScale * (1 + 0.06 * Math.sin(progress * Math.PI)),
-          );
-
-          if (progress >= 1) {
-            app.ticker.remove(bounceTicker);
-            bounceTicker = null;
-            model.scale.set(baseScale);
+        if (motionApi && model) {
+          // Live2D models already breathe and play their Idle group.
+          if (isIllustrated()) {
+            pose = motionApi.sampleIdle(idleClockMs, reducedMotion);
           }
-        };
 
-        app.ticker.add(bounceTicker);
+          if (activeEffect) {
+            const sample = motionApi.sampleEffect(
+              activeEffect.effect,
+              activeEffect.elapsedMs,
+              activeEffect.amplitude,
+            );
+
+            if (sample.done) {
+              activeEffect = null;
+            } else {
+              pose = motionApi.combine(pose, sample.pose);
+            }
+          }
+        }
+
+        const frame = {
+          baseX: rigBase.x,
+          baseY: rigBase.y,
+          unit: motionUnit,
+          turnCenterX: turnCenter.x,
+          turnCenterY: turnCenter.y,
+          turnHalfWidth: turnHalf.width,
+          turnHalfHeight: turnHalf.height,
+          windowWidth,
+          windowHeight,
+        };
+        const transform = layoutApi
+          ? layoutApi.rig(pose, frame)
+          : {
+              x: frame.baseX + pose.x * frame.unit,
+              y: frame.baseY + pose.y * frame.unit,
+              pivotX: 0,
+              pivotY: 0,
+              scaleX: pose.scaleX,
+              scaleY: pose.scaleY,
+              rotation: pose.rotation,
+            };
+
+        rig.pivot.set(transform.pivotX, transform.pivotY);
+        rig.position.set(transform.x, transform.y);
+        rig.scale.set(transform.scaleX, transform.scaleY);
+        rig.rotation = transform.rotation;
       }
 
-      /** Play the model's tap reaction, with a fallback for Idle-only models. */
-      function playTapMotion() {
-        if (!model) {
+      function animateRig() {
+        const deltaMs = app.ticker.deltaMS;
+        idleClockMs += deltaMs;
+
+        if (activeEffect) {
+          activeEffect.elapsedMs += deltaMs;
+        }
+
+        updateRigPose();
+      }
+
+      function startEffect(effect, amplitude) {
+        if (!effect || !(amplitude > 0)) {
           return;
         }
 
-        const groups = Object.keys(getMotionDefinitions());
-
-        if (groups.includes('TapBody')) {
-          model.motion('TapBody');
-          return;
-        }
-
-        const tapGroup = groups.find(
-          (group) => group !== 'Idle' && /tap/i.test(group),
-        );
-
-        if (tapGroup) {
-          model.motion(tapGroup);
-          return;
-        }
-
-        // Mark only ships an `Idle` group: force a random idle motion so the
-        // tap is never silent, and add a bounce so it reads as a reaction.
-        if (groups.includes('Idle')) {
-          model.motion('Idle', undefined, MOTION_PRIORITY_FORCE);
-        }
-
-        bounce();
+        activeEffect = { effect, amplitude, elapsedMs: 0 };
+        updateRigPose();
       }
 
       /**
-       * Play a random motion from any available group, preferring groups other
-       * than `Idle` when there is a choice. Falls back to the tap reaction if
-       * the model has no motions at all.
+       * Play one reaction, which is tap, notification, random or right click.
+       * Returns the plan that was played, which makes the page easy to probe.
        */
-      function playRandomMotion() {
-        if (!model) {
-          return;
+      function playMotion(kind) {
+        if (!model || !motionApi || !MOTION_KINDS.includes(kind)) {
+          return null;
         }
 
-        const definitions = getMotionDefinitions();
-        const groups = Object.keys(definitions);
-        const nonIdleGroups = groups.filter((group) => group !== 'Idle');
-        const candidateGroups = nonIdleGroups.length > 0 ? nonIdleGroups : groups;
+        const live2dGroups = isIllustrated() ? null : getLive2dGroups() || {};
+        const plan = motionApi.plan(kind, { live2dGroups, reducedMotion });
 
-        if (candidateGroups.length === 0) {
-          playTapMotion();
-          return;
+        if (plan.live2dMotion && typeof model.motion === 'function') {
+          const { group, index } = plan.live2dMotion;
+          void Promise.resolve(
+            model.motion(group, index, MOTION_PRIORITY_FORCE),
+          ).catch(() => {});
         }
 
-        const group =
-          candidateGroups[Math.floor(Math.random() * candidateGroups.length)];
-        const motions = definitions[group] || [];
-
-        if (motions.length === 0) {
-          playTapMotion();
-          return;
-        }
-
-        const index = Math.floor(Math.random() * motions.length);
-
-        model.motion(group, index, MOTION_PRIORITY_FORCE);
-        bounce();
-      }
-
-      /** Play a reaction motion for an incoming notification. */
-      function playNotificationMotion() {
-        const groups = Object.keys(getMotionDefinitions());
-
-        if (groups.includes('TapBody')) {
-          model.motion('TapBody');
-          return;
-        }
-
-        playTapMotion();
+        startEffect(plan.effect, plan.amplitude);
+        return plan;
       }
 
       /* --------------------------------------------------------------------
@@ -517,18 +734,29 @@
             : await Live2DModel.from(config.path);
 
           if (model) {
-            if (bounceTicker) {
-              app.ticker.remove(bounceTicker);
-              bounceTicker = null;
-            }
-            app.stage.removeChild(model);
+            rig.removeChild(model);
             model.destroy();
             model = null;
           }
 
+          activeEffect = null;
           currentModelId = modelId;
           nextModel.anchor.set(0.5, 0.5);
-          app.stage.addChild(nextModel);
+
+          // Place the model by the artwork it actually draws, so a character
+          // that sits far from the middle of its canvas still lands in the window.
+          artworkBox = config.illustrated
+            ? measureImageArtwork(nextModel)
+            : measureLive2dArtwork(nextModel);
+          placement = layoutApi
+            ? layoutApi.place(artworkBox, {
+                scale: config.baseScale,
+                anchorX: config.position.x,
+                windowWidth: BASE_WIDTH,
+              })
+            : { scale: config.baseScale, centerX: 0 };
+
+          rig.addChild(nextModel);
           model = nextModel;
           applyModelTransform();
           applyOverlayLayout();
@@ -749,7 +977,7 @@
 
         if (!isDragging && !skipTap) {
           hideMessage();
-          playTapMotion();
+          playMotion('tap');
         }
 
         isDragging = false;
@@ -831,11 +1059,19 @@
         openApp();
       });
 
+      /**
+       * Right click shows the menu, and on the artwork the mascot reacts too.
+       * The main process starts the reaction and opens the native menu a
+       * moment later, so the reaction is seen before the menu covers it. A
+       * right click that ends a drag, or lands on the transparent area, which is
+       * only possible where click through is off, just opens the menu.
+       */
       window.addEventListener('contextmenu', (event) => {
         event.preventDefault();
         hideMessage();
-        playTapMotion();
-        openContextMenu();
+        openContextMenu(
+          !isDragging && isOverMascot(event.clientX, event.clientY),
+        );
       });
 
       /* --------------------------------------------------------------------
@@ -882,10 +1118,7 @@
 
         window.gitchanMascot.onNotify((data) => {
           showMessage(data.message);
-
-          if (model) {
-            playNotificationMotion();
-          }
+          playMotion('notification');
         });
 
         window.gitchanMascot.onSetModel((modelId) => {
@@ -909,9 +1142,9 @@
           resizeCanvas(data.width, data.height);
         });
 
-        window.gitchanMascot.onPlayMotion((kind) =>
-          kind === 'random' ? playRandomMotion() : playTapMotion(),
-        );
+        window.gitchanMascot.onPlayMotion((kind) => {
+          playMotion(kind);
+        });
       }
 
       function init() {
@@ -927,6 +1160,10 @@
           // alpha-based click-through hit test depends on.
           preserveDrawingBuffer: true,
         });
+
+        rig = new PIXI.Container();
+        app.stage.addChild(rig);
+        app.ticker.add(animateRig);
 
         applyOverlayLayout();
 

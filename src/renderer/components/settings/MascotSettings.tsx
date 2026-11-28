@@ -2,19 +2,13 @@ import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SmileyIcon, SyncIcon } from '@primer/octicons-react';
-import {
-  Button,
-  ButtonGroup,
-  IconButton,
-  Select,
-  Stack,
-  Text,
-} from '@primer/react';
+import { Button, ButtonGroup, IconButton, Stack, Text } from '@primer/react';
 
 import {
-  MASCOT_ILLUSTRATIONS,
+  getMascotPreviewPath,
+  MASCOT_KINDS,
   MASCOT_MODELS,
-  type MascotModelId,
+  type MascotKind,
 } from '../../../shared/constants';
 
 import { useAppContext } from '../../context/App';
@@ -26,6 +20,20 @@ import { Tooltip } from '../fields/Tooltip';
 import { Title } from '../primitives/Title';
 
 const SLIDER_CLASS = 'w-28 cursor-pointer accent-[var(--fgColor-accent)]';
+
+const GALLERY_CARD_CLASS =
+  'flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50';
+
+const GALLERY_SECTION_LABELS: Record<MascotKind, string> = {
+  live2d: 'settings.mascot.live2dCharacters',
+  illustration: 'settings.mascot.illustratedCharacters',
+};
+
+/** Every character, grouped by kind in the order of the shared roster. */
+const GALLERY_SECTIONS = MASCOT_KINDS.map((kind) => ({
+  kind,
+  models: Object.values(MASCOT_MODELS).filter((model) => model.kind === kind),
+}));
 
 export const MascotSettings: FC = () => {
   const { settings, updateSetting } = useAppContext();
@@ -48,52 +56,55 @@ export const MascotSettings: FC = () => {
           tooltip={<Text>{t('settings.mascot.showMascotDescription')}</Text>}
         />
 
-        <Stack
-          align="center"
-          className="text-sm"
-          direction="horizontal"
-          gap="condensed"
+        <div
+          aria-disabled={disabled}
+          aria-labelledby="mascotModel-label"
+          className="flex flex-col gap-2 text-sm"
+          data-testid="settings-mascot-model"
+          id="mascotModel"
+          role="group"
         >
-          <FieldLabel
-            label={t('settings.mascot.character')}
-            name="mascotModel"
-          />
+          <span className="font-medium" id="mascotModel-label">
+            {t('settings.mascot.character')}
+          </span>
 
-          <Select
-            data-testid="settings-mascot-model"
-            disabled={disabled}
-            id="mascotModel"
-            onChange={(evt) =>
-              updateSetting('mascotModel', evt.target.value as MascotModelId)
-            }
-            value={settings.mascotModel}
-          >
-            {Object.values(MASCOT_MODELS).map((model) => (
-              <Select.Option key={model.id} value={model.id}>
-                {`${t(`mascot.${model.id}.name`)} – ${t(`mascot.${model.id}.description`)}`}
-              </Select.Option>
-            ))}
-          </Select>
-        </Stack>
-
-        <div className="grid grid-cols-3 gap-2">
-          {Object.values(MASCOT_ILLUSTRATIONS).map(({ id }) => (
-            <button
-              aria-pressed={settings.mascotModel === id}
-              className="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
-              disabled={disabled}
-              key={id}
-              onClick={() => updateSetting('mascotModel', id)}
-              type="button"
+          {GALLERY_SECTIONS.map(({ kind, models }) => (
+            <div
+              aria-labelledby={`mascotModel-${kind}`}
+              data-testid={`settings-mascot-section-${kind}`}
+              key={kind}
+              role="group"
             >
-              <img
-                alt=""
-                className="size-14 object-contain"
-                draggable={false}
-                src={`../assets/mascots/${id}.webp`}
-              />
-              {t(`mascot.${id}.name`)}
-            </button>
+              <span
+                className="mb-1 block text-xs text-[var(--fgColor-muted)]"
+                id={`mascotModel-${kind}`}
+              >
+                {t(GALLERY_SECTION_LABELS[kind])}
+              </span>
+
+              <div className="grid grid-cols-4 gap-2">
+                {models.map(({ id }) => (
+                  <button
+                    aria-pressed={settings.mascotModel === id}
+                    className={GALLERY_CARD_CLASS}
+                    data-testid={`settings-mascot-card-${id}`}
+                    disabled={disabled}
+                    key={id}
+                    onClick={() => updateSetting('mascotModel', id)}
+                    title={t(`mascot.${id}.description`)}
+                    type="button"
+                  >
+                    <img
+                      alt=""
+                      className="size-14 object-contain"
+                      draggable={false}
+                      src={`../${getMascotPreviewPath(id)}`}
+                    />
+                    {t(`mascot.${id}.name`)}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
 

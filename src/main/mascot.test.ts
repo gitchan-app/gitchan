@@ -869,6 +869,12 @@ describe('main/mascot', () => {
           'Puddle',
           'Nibble',
           'Wink',
+          'Hoot',
+          'Patch',
+          'Maple',
+          'Shelly',
+          'Comet',
+          'Bramble',
         ]);
         expect(submenu.every((item) => item.type === 'radio')).toBe(true);
         expect(submenu.find((item) => item.checked).label).toBe('Hiyori');
@@ -909,6 +915,58 @@ describe('main/mascot', () => {
 
         template.find((item) => item.label === 'Quit GitChan').click();
         expect(appQuitMock).toHaveBeenCalled();
+      });
+    });
+
+    describe('right click on the mascot', () => {
+      const motionsSent = () =>
+        lastWindow().sent.filter(
+          ([channel]) => channel === EVENTS.MASCOT_WIN_PLAY_MOTION,
+        );
+
+      it('plays the right click reaction first, then opens the menu', () => {
+        emit(EVENTS.MASCOT_WIN_CONTEXT_MENU, { react: true });
+
+        expect(motionsSent()).toEqual([
+          [EVENTS.MASCOT_WIN_PLAY_MOTION, 'rightClick'],
+        ]);
+        expect(popupMock).not.toHaveBeenCalled();
+
+        jest.advanceTimersByTime(mascot.MASCOT_CONTEXT_MENU_DELAY_MS - 1);
+        expect(popupMock).not.toHaveBeenCalled();
+
+        jest.advanceTimersByTime(1);
+        expect(popupMock).toHaveBeenCalledTimes(1);
+        expect(popupMock).toHaveBeenCalledWith({ window: lastWindow() });
+      });
+
+      it('keeps the menu delay short enough to feel immediate', () => {
+        expect(mascot.MASCOT_CONTEXT_MENU_DELAY_MS).toBeGreaterThanOrEqual(150);
+        expect(mascot.MASCOT_CONTEXT_MENU_DELAY_MS).toBeLessThanOrEqual(250);
+      });
+
+      it('opens the menu right away without a reaction off the artwork', () => {
+        emit(EVENTS.MASCOT_WIN_CONTEXT_MENU, { react: false });
+
+        expect(popupMock).toHaveBeenCalledTimes(1);
+        expect(motionsSent()).toEqual([]);
+      });
+
+      it('opens a single menu for a quick double right click', () => {
+        emit(EVENTS.MASCOT_WIN_CONTEXT_MENU, { react: true });
+        emit(EVENTS.MASCOT_WIN_CONTEXT_MENU, { react: true });
+        jest.advanceTimersByTime(mascot.MASCOT_CONTEXT_MENU_DELAY_MS);
+
+        expect(motionsSent()).toHaveLength(2);
+        expect(popupMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('skips the menu when the window is gone before the delay ends', () => {
+        emit(EVENTS.MASCOT_WIN_CONTEXT_MENU, { react: true });
+        lastWindow().destroyed = true;
+        jest.advanceTimersByTime(mascot.MASCOT_CONTEXT_MENU_DELAY_MS);
+
+        expect(popupMock).not.toHaveBeenCalled();
       });
     });
 

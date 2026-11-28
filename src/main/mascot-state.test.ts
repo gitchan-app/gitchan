@@ -31,6 +31,8 @@ jest.mock('../shared/logger', () => ({
   logWarn: (...a: unknown[]) => logWarnMock(...a),
 }));
 
+import { MASCOT_MODELS } from '../shared/constants';
+
 import {
   clampMascotBadgeY,
   clampMascotScale,
@@ -47,6 +49,26 @@ import {
 } from './mascot-state';
 
 const statePath = path.join('/User/Data', MASCOT_STATE_FILE_NAME);
+
+/** The 16 characters shipped before the roster grew to 22. */
+const LEGACY_MASCOT_IDS = [
+  'hiyori',
+  'haru',
+  'mao',
+  'natori',
+  'mark',
+  'rice',
+  'wanko',
+  'sprout',
+  'ember',
+  'mochi',
+  'bolt',
+  'orbit',
+  'cloud',
+  'puddle',
+  'nibble',
+  'wink',
+];
 const tempStatePath = `${statePath}.tmp`;
 
 describe('main/mascot-state', () => {
@@ -109,6 +131,20 @@ describe('main/mascot-state', () => {
     it('accepts known models', () => {
       expect(isMascotModelId('hiyori')).toBe(true);
       expect(isMascotModelId('wanko')).toBe(true);
+    });
+
+    it('accepts every character a previous version could save', () => {
+      for (const id of LEGACY_MASCOT_IDS) {
+        expect(isMascotModelId(id)).toBe(true);
+      }
+    });
+
+    it('accepts every character in the roster', () => {
+      expect(Object.keys(MASCOT_MODELS)).toHaveLength(22);
+
+      for (const id of Object.keys(MASCOT_MODELS)) {
+        expect(isMascotModelId(id)).toBe(true);
+      }
     });
 
     it('rejects anything else', () => {
@@ -186,6 +222,15 @@ describe('main/mascot-state', () => {
       existsSyncMock.mockReturnValue(false);
       expect(loadMascotState()).toEqual(defaultMascotState());
       expect(readFileSyncMock).not.toHaveBeenCalled();
+    });
+
+    it.each(
+      LEGACY_MASCOT_IDS,
+    )('keeps a previously saved %s selection', (model) => {
+      existsSyncMock.mockReturnValue(true);
+      readFileSyncMock.mockReturnValue(JSON.stringify({ model }));
+
+      expect(loadMascotState().model).toBe(model);
     });
 
     it('reads and sanitizes an existing file', () => {

@@ -9,6 +9,7 @@ const config = {
   files: [
     'assets/images/*',
     'assets/mascots/*.webp',
+    'assets/mascots/previews/*.webp',
     'assets/sounds/*',
     // Only the 7 shipped Live2D models — never package assets/live2d/kesyoban
     // (restricted license), Demo/, or TypeScript/ even if present locally.

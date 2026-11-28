@@ -118,6 +118,8 @@
       "showMascot": "Show mascot",
       "showMascotDescription": "Show the GitChan mascot on your desktop. The mascot reacts to new notifications.",
       "character": "Character:",
+      "live2dCharacters": "Live2D characters",
+      "illustratedCharacters": "Illustrated characters",
       "size": "Mascot size:",
       "sizeValue": "Mascot size percentage",
       "resetSize": "Reset mascot size",
@@ -377,6 +379,30 @@
     "wink": {
       "name": "Wink",
       "description": "Lavender bat with an apricot bow"
+    },
+    "hoot": {
+      "name": "Hoot",
+      "description": "Gray owl reviewer in round glasses"
+    },
+    "patch": {
+      "name": "Patch",
+      "description": "Patchwork teddy bear"
+    },
+    "maple": {
+      "name": "Maple",
+      "description": "Red panda holding a maple leaf"
+    },
+    "shelly": {
+      "name": "Shelly",
+      "description": "Little turtle with a mint shell"
+    },
+    "comet": {
+      "name": "Comet",
+      "description": "Yellow star sprite with a trailing tail"
+    },
+    "bramble": {
+      "name": "Bramble",
+      "description": "Hedgehog hugging an acorn"
     },
     "messages": {
       "approval_requested": "An approval request came in! 📋",

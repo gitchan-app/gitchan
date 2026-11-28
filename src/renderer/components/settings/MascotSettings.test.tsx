@@ -1,10 +1,48 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+import {
+  getMascotPreviewPath,
+  MASCOT_ILLUSTRATIONS,
+  MASCOT_LIVE2D_MODELS,
+  MASCOT_MODELS,
+  type MascotModelId,
+} from '../../../shared/constants';
 
 import { renderWithAppContext } from '../../__helpers__/test-utils';
 import { mockSettings } from '../../__mocks__/state-mocks';
 import type { Percentage } from '../../types';
 import { MascotSettings } from './MascotSettings';
+
+const REPO_ROOT = path.resolve(__dirname, '../../../..');
+
+/** The 16 characters a previous version could have saved. */
+const LEGACY_MASCOT_IDS: MascotModelId[] = [
+  'hiyori',
+  'haru',
+  'mao',
+  'natori',
+  'mark',
+  'rice',
+  'wanko',
+  'sprout',
+  'ember',
+  'mochi',
+  'bolt',
+  'orbit',
+  'cloud',
+  'puddle',
+  'nibble',
+  'wink',
+];
+
+const cardNames = (container: HTMLElement) =>
+  within(container)
+    .getAllByRole('button')
+    .map((button) => button.textContent);
 
 describe('renderer/components/settings/MascotSettings.tsx', () => {
   const updateSettingMock = jest.fn();
@@ -45,13 +83,68 @@ describe('renderer/components/settings/MascotSettings.tsx', () => {
       });
     });
 
-    await userEvent.selectOptions(
-      screen.getByTestId('settings-mascot-model'),
-      'haru',
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Haru' }));
 
     expect(updateSettingMock).toHaveBeenCalledTimes(1);
     expect(updateSettingMock).toHaveBeenCalledWith('mascotModel', 'haru');
+  });
+
+  it('should list all 22 characters in one gallery, grouped by kind', async () => {
+    await act(async () => {
+      renderWithAppContext(<MascotSettings />, {
+        updateSetting: updateSettingMock,
+      });
+    });
+
+    const gallery = screen.getByRole('group', { name: 'Character:' });
+    expect(within(gallery).getAllByRole('button')).toHaveLength(22);
+
+    expect(
+      cardNames(screen.getByRole('group', { name: 'Live2D characters' })),
+    ).toEqual(Object.values(MASCOT_LIVE2D_MODELS).map(({ name }) => name));
+    expect(
+      cardNames(screen.getByRole('group', { name: 'Illustrated characters' })),
+    ).toEqual(Object.values(MASCOT_ILLUSTRATIONS).map(({ name }) => name));
+
+    for (const id of LEGACY_MASCOT_IDS) {
+      expect(screen.getByTestId(`settings-mascot-card-${id}`)).toBeVisible();
+    }
+  });
+
+  it('should show a packaged preview image and a description for every character', async () => {
+    await act(async () => {
+      renderWithAppContext(<MascotSettings />, {
+        updateSetting: updateSettingMock,
+      });
+    });
+
+    for (const id of Object.keys(MASCOT_MODELS) as MascotModelId[]) {
+      const card = screen.getByTestId(`settings-mascot-card-${id}`);
+      const preview = getMascotPreviewPath(id);
+
+      expect(card.querySelector('img')).toHaveAttribute('src', `../${preview}`);
+      expect(fs.existsSync(path.join(REPO_ROOT, preview))).toBe(true);
+      expect(card).toHaveAttribute('title');
+      expect(card.getAttribute('title')).not.toBe(`mascot.${id}.description`);
+    }
+  });
+
+  it.each([
+    ...LEGACY_MASCOT_IDS,
+    'bramble' as MascotModelId,
+  ])('should mark a saved %s selection in the gallery', async (id) => {
+    await act(async () => {
+      renderWithAppContext(<MascotSettings />, {
+        settings: { ...mockSettings, mascotModel: id },
+        updateSetting: updateSettingMock,
+      });
+    });
+
+    const pressed = screen
+      .getAllByRole('button', { pressed: true })
+      .map((button) => button.dataset.testid);
+
+    expect(pressed).toEqual([`settings-mascot-card-${id}`]);
   });
 
   it('should select an illustrated mascot from the preview gallery', async () => {
@@ -210,8 +303,16 @@ describe('renderer/components/settings/MascotSettings.tsx', () => {
 
       expect(screen.getByTestId('checkbox-mascotVisible')).toBeEnabled();
 
+      expect(screen.getByTestId('settings-mascot-model')).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+
+      for (const id of Object.keys(MASCOT_MODELS)) {
+        expect(screen.getByTestId(`settings-mascot-card-${id}`)).toBeDisabled();
+      }
+
       for (const testId of [
-        'settings-mascot-model',
         'settings-mascot-scale',
         'settings-mascot-scale-reset',
         'settings-mascot-badge-y',

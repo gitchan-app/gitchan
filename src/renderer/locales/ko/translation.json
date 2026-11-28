@@ -118,6 +118,8 @@
       "showMascot": "마스코트 표시",
       "showMascotDescription": "바탕화면에 GitChan 마스코트를 표시합니다. 새 알림이 오면 마스코트가 반응해요.",
       "character": "캐릭터:",
+      "live2dCharacters": "Live2D 캐릭터",
+      "illustratedCharacters": "일러스트 캐릭터",
       "size": "마스코트 크기:",
       "sizeValue": "마스코트 크기 비율",
       "resetSize": "마스코트 크기 초기화",
@@ -377,6 +379,30 @@
     "wink": {
       "name": "윙크",
       "description": "살구색 리본을 맨 연보라색 박쥐"
+    },
+    "hoot": {
+      "name": "후트",
+      "description": "동그란 안경을 쓴 회색 올빼미 리뷰어"
+    },
+    "patch": {
+      "name": "패치",
+      "description": "천 조각을 덧대어 기운 곰 인형"
+    },
+    "maple": {
+      "name": "메이플",
+      "description": "단풍잎을 든 레서판다"
+    },
+    "shelly": {
+      "name": "셸리",
+      "description": "민트색 등껍질의 작은 거북"
+    },
+    "comet": {
+      "name": "코멧",
+      "description": "꼬리가 달린 노란 별 정령"
+    },
+    "bramble": {
+      "name": "브램블",
+      "description": "도토리를 안은 고슴도치"
     },
     "messages": {
       "approval_requested": "승인 요청이 왔어요~ 확인해주세요! 📋",

@@ -16,6 +16,7 @@ import {
 } from '../shared/constants';
 import {
   EVENTS,
+  type IMascotContextMenu,
   type IMascotDrag,
   type IMascotInit,
   type IMascotModelLoaded,
@@ -26,6 +27,7 @@ import { logWarn } from '../shared/logger';
 import { isLinux } from '../shared/platform';
 
 import { onMainEvent, sendRendererEvent } from './events';
+import type { MascotMotionKind } from './mascot-motion';
 import {
   clampMascotBadgeY,
   clampMascotScale,
@@ -51,6 +53,13 @@ const MIN_VISIBLE_PX = 40;
 
 /** Position writes are debounced so dragging does not hammer the disk. */
 const SAVE_DEBOUNCE_MS = 300;
+
+/**
+ * Delay between the right click reaction and the native context menu. The
+ * menu opens at the pointer, on top of the mascot, so the reaction gets a
+ * moment to start where it can be seen before the menu covers part of it.
+ */
+export const MASCOT_CONTEXT_MENU_DELAY_MS = 180;
 
 interface IMascotChangeOptions {
   /** Notify the main window so the Settings UI stays in sync. */
@@ -84,6 +93,8 @@ let hasRecoveredFromCrash = false;
 let hasRegisteredEvents = false;
 
 let saveTimer: NodeJS.Timeout | null = null;
+
+let contextMenuTimer: NodeJS.Timeout | null = null;
 
 /**
  * The persisted state, lazily loaded so that `app.getPath` is only touched
@@ -208,7 +219,7 @@ export function sendToMascot(channel: string, ...args: unknown[]): void {
 }
 
 /** Ask the mascot page to play a reaction motion. */
-export function playMascotMotion(kind: 'tap' | 'random'): void {
+export function playMascotMotion(kind: MascotMotionKind): void {
   sendToMascot(EVENTS.MASCOT_WIN_PLAY_MOTION, kind);
 }
 
@@ -597,6 +608,34 @@ function revalidatePosition(): void {
   }
 }
 
+/**
+ * Right click on the mascot window. A click on the artwork plays the right
+ * click reaction first and opens the menu shortly after. Any other right click
+ * opens the menu right away.
+ */
+export function handleMascotContextMenu(request?: IMascotContextMenu): void {
+  if (!mascotWindow || mascotWindow.isDestroyed()) {
+    return;
+  }
+
+  if (contextMenuTimer) {
+    clearTimeout(contextMenuTimer);
+    contextMenuTimer = null;
+  }
+
+  if (request?.react !== true) {
+    openMascotContextMenu();
+    return;
+  }
+
+  playMascotMotion('rightClick');
+
+  contextMenuTimer = setTimeout(() => {
+    contextMenuTimer = null;
+    openMascotContextMenu();
+  }, MASCOT_CONTEXT_MENU_DELAY_MS);
+}
+
 function openMascotContextMenu(): void {
   if (!mascotWindow || mascotWindow.isDestroyed()) {
     return;
@@ -770,9 +809,12 @@ export function setupMascotEvents(
     applyIgnoreMouse();
   });
 
-  onMainEvent(EVENTS.MASCOT_WIN_CONTEXT_MENU, () => {
-    openMascotContextMenu();
-  });
+  onMainEvent(
+    EVENTS.MASCOT_WIN_CONTEXT_MENU,
+    (_, request?: IMascotContextMenu) => {
+      handleMascotContextMenu(request);
+    },
+  );
 
   onMainEvent(EVENTS.MASCOT_WIN_OPEN_APP, () => {
     menubarRef?.showWindow();

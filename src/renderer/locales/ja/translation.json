@@ -118,6 +118,8 @@
       "showMascot": "マスコットを表示",
       "showMascotDescription": "デスクトップに GitChan のマスコットを表示します。新しい通知に反応します。",
       "character": "キャラクター:",
+      "live2dCharacters": "Live2D キャラクター",
+      "illustratedCharacters": "イラストキャラクター",
       "size": "マスコットのサイズ:",
       "sizeValue": "マスコットのサイズ（％）",
       "resetSize": "マスコットのサイズをリセット",
@@ -377,6 +379,30 @@
     "wink": {
       "name": "ウィンク",
       "description": "杏色のリボンをつけた薄紫のコウモリ"
+    },
+    "hoot": {
+      "name": "フート",
+      "description": "丸眼鏡をかけた灰色のフクロウのレビュアー"
+    },
+    "patch": {
+      "name": "パッチ",
+      "description": "布をつぎはぎしたクマのぬいぐるみ"
+    },
+    "maple": {
+      "name": "メープル",
+      "description": "もみじの葉を持ったレッサーパンダ"
+    },
+    "shelly": {
+      "name": "シェリー",
+      "description": "ミント色の甲羅の小さなカメ"
+    },
+    "comet": {
+      "name": "コメット",
+      "description": "しっぽのある黄色い星の精"
+    },
+    "bramble": {
+      "name": "ブランブル",
+      "description": "どんぐりを抱えたハリネズミ"
     },
     "messages": {
       "approval_requested": "承認のリクエストが届きました〜確認してください！ 📋",
