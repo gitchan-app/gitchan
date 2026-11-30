@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Popover, Stack, Text } from '@primer/react';
 
@@ -21,6 +22,7 @@ export const SearchFilterSuggestions: FC<SearchFilterSuggestionsProps> = ({
   inputValue,
 }) => {
   const { settings } = useAppContext();
+  const { t } = useTranslation();
 
   if (!open) {
     return null;
@@ -45,7 +47,7 @@ export const SearchFilterSuggestions: FC<SearchFilterSuggestionsProps> = ({
                 <Stack direction="vertical" gap="none">
                   <Text className="text-xs font-semibold">{q.prefix}</Text>
                   <Text className={cn('text-xs', Opacity.HIGH)}>
-                    {q.description}
+                    {t(q.description)}
                   </Text>
                 </Stack>
               </div>
@@ -55,11 +57,11 @@ export const SearchFilterSuggestions: FC<SearchFilterSuggestionsProps> = ({
             !beginsWithKnownQualifier && (
               <div>
                 <Text className={cn('text-xs', Opacity.HIGH)}>
-                  Please use one of the supported filters [
-                  {base
-                    .map((q) => q.prefix.replace(SEARCH_DELIMITER, ''))
-                    .join(', ')}
-                  ]
+                  {t('filters.search.unsupported', {
+                    filters: base
+                      .map((q) => q.prefix.replace(SEARCH_DELIMITER, ''))
+                      .join(', '),
+                  })}
                 </Text>
               </div>
             )}

@@ -1,4 +1,5 @@
 import { type FC, type MouseEvent, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   BellIcon,
@@ -29,6 +30,7 @@ import { Title } from '../primitives/Title';
 
 export const NotificationSettings: FC = () => {
   const { settings, updateSetting } = useAppContext();
+  const { t } = useTranslation();
   const [fetchInterval, setFetchInterval] = useState<number>(
     settings.fetchInterval,
   );
@@ -39,29 +41,39 @@ export const NotificationSettings: FC = () => {
 
   return (
     <fieldset>
-      <Title icon={BellIcon}>Notifications</Title>
+      <Title icon={BellIcon}>{t('settings.notifications.title')}</Title>
 
       <Stack direction="vertical" gap="condensed">
         <RadioGroup
-          label="Group by:"
+          label={t('settings.notifications.groupBy')}
           name="groupBy"
           onChange={(evt) => {
             updateSetting('groupBy', evt.target.value as GroupBy);
           }}
           options={[
-            { label: 'Repository', value: GroupBy.REPOSITORY },
-            { label: 'Date', value: GroupBy.DATE },
+            {
+              label: t('settings.notifications.groupByRepository'),
+              value: GroupBy.REPOSITORY,
+            },
+            {
+              label: t('settings.notifications.groupByDate'),
+              value: GroupBy.DATE,
+            },
           ]}
           tooltip={
             <Stack direction="vertical" gap="condensed">
-              <Text>Choose how notifications are displayed in the list.</Text>
+              <Text>{t('settings.notifications.groupByDescription')}</Text>
               <Text>
-                <Text as="strong">Repository</Text> groups notifications by
-                their repository full name.
+                <Text as="strong">
+                  {t('settings.notifications.groupByRepository')}
+                </Text>{' '}
+                {t('settings.notifications.groupByRepositoryDescription')}
               </Text>
               <Text>
-                <Text as="strong">Date</Text> shows notifications in
-                chronological order.
+                <Text as="strong">
+                  {t('settings.notifications.groupByDate')}
+                </Text>{' '}
+                {t('settings.notifications.groupByDateDescription')}
               </Text>
             </Stack>
           }
@@ -69,26 +81,37 @@ export const NotificationSettings: FC = () => {
         />
 
         <RadioGroup
-          label="Fetch type:"
+          label={t('settings.notifications.fetchType')}
           name="fetchType"
           onChange={(evt) => {
             updateSetting('fetchType', evt.target.value as FetchType);
           }}
           options={[
-            { label: 'Interval', value: FetchType.INTERVAL },
-            { label: 'Inactivity', value: FetchType.INACTIVITY },
+            {
+              label: t('settings.notifications.fetchTypeInterval'),
+              value: FetchType.INTERVAL,
+            },
+            {
+              label: t('settings.notifications.fetchTypeInactivity'),
+              value: FetchType.INACTIVITY,
+            },
           ]}
           tooltip={
             <Stack direction="vertical" gap="condensed">
-              <Text>Controls how new notifications are fetched.</Text>
+              <Text>{t('settings.notifications.fetchTypeDescription')}</Text>
               <Text>
-                <Text as="strong">Interval</Text> will check for new
-                notifications on a regular scheduled interval.
+                <Text as="strong">
+                  {t('settings.notifications.fetchTypeInterval')}
+                </Text>{' '}
+                {t('settings.notifications.fetchTypeIntervalDescription')}
               </Text>
               <Text>
-                <Text as="strong">Inactivity</Text> will check for new
-                notifications only when there has been no user activity within{' '}
-                {APPLICATION.NAME} for a specified period of time.
+                <Text as="strong">
+                  {t('settings.notifications.fetchTypeInactivity')}
+                </Text>{' '}
+                {t('settings.notifications.fetchTypeInactivityDescription', {
+                  appName: APPLICATION.NAME,
+                })}
               </Text>
             </Stack>
           }
@@ -101,11 +124,19 @@ export const NotificationSettings: FC = () => {
           direction="horizontal"
           gap="condensed"
         >
-          <FieldLabel label="Fetch interval:" name="fetchInterval" />
+          <FieldLabel
+            id="fetchInterval-label"
+            label={t('settings.notifications.fetchInterval')}
+            name="fetchInterval"
+          />
 
-          <ButtonGroup className="ml-2">
+          <ButtonGroup
+            aria-labelledby="fetchInterval-label"
+            className="ml-2"
+            role="group"
+          >
             <IconButton
-              aria-label="Decrease fetch interval"
+              aria-label={t('settings.notifications.decreaseInterval')}
               data-testid="settings-fetch-interval-decrease"
               icon={DashIcon}
               onClick={() => {
@@ -124,14 +155,18 @@ export const NotificationSettings: FC = () => {
               unsafeDisableTooltip={true}
             />
 
-            <Button aria-label="Fetch interval" disabled size="small">
+            <Button
+              aria-label={t('settings.notifications.intervalValue')}
+              disabled
+              size="small"
+            >
               {formatDuration({
                 minutes: millisecondsToMinutes(fetchInterval),
               })}
             </Button>
 
             <IconButton
-              aria-label="Increase fetch interval"
+              aria-label={t('settings.notifications.increaseInterval')}
               data-testid="settings-fetch-interval-increase"
               icon={PlusIcon}
               onClick={() => {
@@ -151,7 +186,7 @@ export const NotificationSettings: FC = () => {
             />
 
             <IconButton
-              aria-label="Reset fetch interval"
+              aria-label={t('settings.notifications.resetInterval')}
               data-testid="settings-fetch-interval-reset"
               icon={SyncIcon}
               onClick={() => {
@@ -172,7 +207,7 @@ export const NotificationSettings: FC = () => {
 
         <Checkbox
           checked={settings.fetchAllNotifications}
-          label="Fetch all notifications"
+          label={t('settings.notifications.fetchAll')}
           name="fetchAllNotifications"
           onChange={(evt) =>
             updateSetting('fetchAllNotifications', evt.target.checked)
@@ -180,13 +215,14 @@ export const NotificationSettings: FC = () => {
           tooltip={
             <Stack direction="vertical" gap="condensed">
               <Text>
-                When <Text as="u">checked</Text>, {APPLICATION.NAME} will fetch{' '}
-                <Text as="strong">all</Text> notifications from your inbox.
+                {t('settings.notifications.fetchAllDescription', {
+                  appName: APPLICATION.NAME,
+                })}
               </Text>
               <Text>
-                When <Text as="u">unchecked</Text>, {APPLICATION.NAME} will
-                fetch the first page of notifications (max 50 records per GitHub
-                account)
+                {t('settings.notifications.fetchAllFirstPageDescription', {
+                  appName: APPLICATION.NAME,
+                })}
               </Text>
             </Stack>
           }
@@ -194,7 +230,7 @@ export const NotificationSettings: FC = () => {
 
         <Checkbox
           checked={settings.detailedNotifications}
-          label="Fetch detailed notifications"
+          label={t('settings.notifications.fetchDetailed')}
           name="detailedNotifications"
           onChange={(evt) =>
             updateSetting('detailedNotifications', evt.target.checked)
@@ -202,20 +238,15 @@ export const NotificationSettings: FC = () => {
           tooltip={
             <Stack direction="vertical" gap="condensed">
               <Text>
-                When <Text as="u">checked</Text>, {APPLICATION.NAME} will enrich
-                notifications with detailed user and state information. You may
-                also choose to display{' '}
-                <Text as="strong">notification metric pills</Text> or{' '}
-                <Text as="strong">notification reference numbers</Text>.
+                {t('settings.notifications.fetchDetailedDescription')}
               </Text>
               <Text>
-                When <Text as="u">unchecked</Text>, {APPLICATION.NAME} will only
-                fetch basic notification details.
+                {t('settings.notifications.fetchDetailedUncheckedDescription', {
+                  appName: APPLICATION.NAME,
+                })}
               </Text>
               <Text className="text-gitify-caution">
-                ⚠️ Users with a large number of unread notifications <i>may</i>{' '}
-                experience rate limiting under certain circumstances. Please
-                disable this setting if you experience this.
+                {t('settings.notifications.fetchDetailedWarning')}
               </Text>
             </Stack>
           }
@@ -225,33 +256,45 @@ export const NotificationSettings: FC = () => {
           <Stack direction="vertical" gap="condensed">
             <Checkbox
               checked={settings.showPills}
-              label="Show notification metric pills"
+              label={t('settings.notifications.showMetricPills')}
               name="showPills"
               onChange={(evt) => updateSetting('showPills', evt.target.checked)}
               tooltip={
                 <Stack direction="vertical" gap="condensed">
-                  <Text>Show notification metric pills for:</Text>
+                  <Text>
+                    {t('settings.notifications.showMetricPillsDescription')}
+                  </Text>
                   <div className="pl-2">
                     <Stack direction="vertical" gap="none">
                       <Stack direction="horizontal" gap="condensed">
                         <IssueOpenedIcon size={Size.SMALL} />
-                        linked issues
+                        {t(
+                          'settings.notifications.showMetricPillsItems.linkedIssues',
+                        )}
                       </Stack>
                       <Stack direction="horizontal" gap="condensed">
                         <CheckIcon size={Size.SMALL} />
-                        pr reviews
+                        {t(
+                          'settings.notifications.showMetricPillsItems.reviews',
+                        )}
                       </Stack>
                       <Stack direction="horizontal" gap="condensed">
                         <CommentIcon size={Size.SMALL} />
-                        comments
+                        {t(
+                          'settings.notifications.showMetricPillsItems.comments',
+                        )}
                       </Stack>
                       <Stack direction="horizontal" gap="condensed">
                         <TagIcon size={Size.SMALL} />
-                        labels
+                        {t(
+                          'settings.notifications.showMetricPillsItems.labels',
+                        )}
                       </Stack>
                       <Stack direction="horizontal" gap="condensed">
                         <MilestoneIcon size={Size.SMALL} />
-                        milestones
+                        {t(
+                          'settings.notifications.showMetricPillsItems.milestones',
+                        )}
                       </Stack>
                     </Stack>
                   </div>
@@ -261,29 +304,35 @@ export const NotificationSettings: FC = () => {
 
             <Checkbox
               checked={settings.showNumber}
-              label="Show GitHub number"
+              label={t('settings.notifications.showGitHubNumber')}
               name="showNumber"
               onChange={(evt) =>
                 updateSetting('showNumber', evt.target.checked)
               }
               tooltip={
                 <Stack direction="vertical" gap="condensed">
-                  <Text>Show GitHub number for:</Text>
+                  <Text>
+                    {t('settings.notifications.showGitHubNumberDescription')}
+                  </Text>
                   <div className="pl-2">
                     <Stack direction="vertical" gap="none">
                       <Stack direction="horizontal" gap="condensed">
                         <CommentIcon size={Size.SMALL} />
-                        Discussion
+                        {t(
+                          'settings.notifications.showGitHubNumberItems.discussion',
+                        )}
                       </Stack>
-
                       <Stack direction="horizontal" gap="condensed">
                         <IssueOpenedIcon size={Size.SMALL} />
-                        Issue
+                        {t(
+                          'settings.notifications.showGitHubNumberItems.issue',
+                        )}
                       </Stack>
-
                       <Stack direction="horizontal" gap="condensed">
                         <GitPullRequestIcon size={Size.SMALL} />
-                        Pull Request
+                        {t(
+                          'settings.notifications.showGitHubNumberItems.pullRequest',
+                        )}
                       </Stack>
                     </Stack>
                   </div>
@@ -295,81 +344,83 @@ export const NotificationSettings: FC = () => {
 
         <Checkbox
           checked={settings.participating}
-          label="Fetch only participating"
+          label={t('settings.notifications.fetchParticipating')}
           name="showOnlyParticipating"
           onChange={(evt) => updateSetting('participating', evt.target.checked)}
           tooltip={
             <Stack direction="vertical" gap="condensed">
               <Text>
-                When <Text as="u">checked</Text>, {APPLICATION.NAME} will fetch
-                only participating notifications.
+                {t('settings.notifications.fetchParticipatingDescription')}
               </Text>
               <Text>
-                When <Text as="u">unchecked</Text>, {APPLICATION.NAME} will
-                fetch participating and watching notifications.
+                {t(
+                  'settings.notifications.fetchParticipatingUncheckedDescription',
+                  { appName: APPLICATION.NAME },
+                )}
               </Text>
-              <Text>
-                See{' '}
-                <button
-                  className="text-gitify-link cursor-pointer"
-                  onClick={(event: MouseEvent<HTMLElement>) => {
-                    // Don't trigger onClick of parent element.
-                    event.stopPropagation();
-                    openGitHubParticipatingDocs();
-                  }}
-                  title="Open GitHub documentation for participating and watching notifications"
-                  type="button"
-                >
-                  official docs
-                </button>{' '}
-                for more details.
-              </Text>
+              <button
+                className="text-gitify-link cursor-pointer text-left"
+                data-testid="settings-participating-docs"
+                onClick={(event: MouseEvent<HTMLElement>) => {
+                  // Don't trigger onClick of parent element.
+                  event.stopPropagation();
+                  openGitHubParticipatingDocs();
+                }}
+                title={t('settings.notifications.officialDocsTitle')}
+                type="button"
+              >
+                {t('settings.notifications.officialDocs')}
+              </button>
             </Stack>
           }
         />
 
         <Checkbox
           checked={settings.markAsDoneOnOpen}
-          label="Mark as done on open"
+          label={t('settings.notifications.markDoneOnOpen')}
           name="markAsDoneOnOpen"
           onChange={(evt) =>
             updateSetting('markAsDoneOnOpen', evt.target.checked)
           }
           tooltip={
-            <Text>
-              <Text as="strong">Mark as done</Text> feature is supported in
-              GitHub Cloud and GitHub Enterprise Server 3.13 or later.
-            </Text>
+            <Stack direction="vertical" gap="condensed">
+              <Text>
+                {t('settings.notifications.markDoneOnOpenDescription')}
+              </Text>
+              <Text>{t('settings.notifications.markDoneSupport')}</Text>
+            </Stack>
           }
         />
 
         <Checkbox
           checked={settings.markAsDoneOnUnsubscribe}
-          label="Mark as done on unsubscribe"
+          label={t('settings.notifications.markDoneOnUnsubscribe')}
           name="markAsDoneOnUnsubscribe"
           onChange={(evt) =>
             updateSetting('markAsDoneOnUnsubscribe', evt.target.checked)
           }
           tooltip={
-            <Text>
-              <Text as="strong">Mark as done</Text> feature is supported in
-              GitHub Cloud and GitHub Enterprise Server 3.13 or later.
-            </Text>
+            <Stack direction="vertical" gap="condensed">
+              <Text>
+                {t('settings.notifications.markDoneOnUnsubscribeDescription')}
+              </Text>
+              <Text>{t('settings.notifications.markDoneSupport')}</Text>
+            </Stack>
           }
         />
 
         <Checkbox
           checked={settings.delayNotificationState}
-          label="Delay notification state"
+          label={t('settings.notifications.delayState')}
           name="delayNotificationState"
           onChange={(evt) =>
             updateSetting('delayNotificationState', evt.target.checked)
           }
           tooltip={
             <Text>
-              Keep the notification within {APPLICATION.NAME} upon interaction
-              (ie: open notification, mark as read, mark as done) until the next
-              refresh window (scheduled or user initiated).
+              {t('settings.notifications.delayStateDescription', {
+                appName: APPLICATION.NAME,
+              })}
             </Text>
           }
         />

@@ -1,4 +1,5 @@
 import { type FC, useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { BellSlashIcon, CheckIcon, ReadIcon } from '@primer/octicons-react';
 import { Stack, Text, Tooltip } from '@primer/react';
@@ -30,6 +31,7 @@ export const NotificationRow: FC<NotificationRowProps> = ({
     markNotificationsAsDone,
     unsubscribeNotification,
   } = useAppContext();
+  const { t } = useTranslation();
   const [animateExit, setAnimateExit] = useState(false);
 
   const handleNotification = useCallback(() => {
@@ -141,21 +143,21 @@ export const NotificationRow: FC<NotificationRowProps> = ({
             action={actionMarkAsDone}
             enabled={isMarkAsDoneFeatureSupported(notification.account)}
             icon={CheckIcon}
-            label="Mark as done"
+            label={t('notifications.markAsDone')}
             testid="notification-mark-as-done"
           />
 
           <HoverButton
             action={actionMarkAsRead}
             icon={ReadIcon}
-            label="Mark as read"
+            label={t('notifications.markAsRead')}
             testid="notification-mark-as-read"
           />
 
           <HoverButton
             action={actionUnsubscribeFromThread}
             icon={BellSlashIcon}
-            label="Unsubscribe from thread"
+            label={t('notifications.unsubscribe')}
             testid="notification-unsubscribe-from-thread"
           />
         </HoverGroup>

@@ -1,4 +1,5 @@
 import { type FC, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { PersonIcon, XCircleIcon } from '@primer/octicons-react';
@@ -13,6 +14,9 @@ import { Footer } from '../primitives/Footer';
 export const SettingsFooter: FC = () => {
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { t } = useTranslation();
+
+  const quitLabel = t('settings.footer.quit', { appName: APPLICATION.NAME });
 
   useEffect(() => {
     (async () => {
@@ -24,7 +28,7 @@ export const SettingsFooter: FC = () => {
   return (
     <Footer justify="space-between">
       <Stack direction="horizontal">
-        <Tooltip direction="ne" text="View release notes">
+        <Tooltip direction="ne" text={t('settings.footer.viewReleaseNotes')}>
           <Button
             data-testid="settings-release-notes"
             onClick={() => openGitifyReleaseNotes(appVersion)}
@@ -34,9 +38,9 @@ export const SettingsFooter: FC = () => {
         </Tooltip>
       </Stack>
       <Stack direction="horizontal" gap="normal">
-        <Tooltip direction="n" text="Accounts">
+        <Tooltip direction="n" text={t('settings.footer.accounts')}>
           <IconButton
-            aria-label="Accounts"
+            aria-label={t('settings.footer.accounts')}
             data-testid="settings-accounts"
             icon={PersonIcon}
             onClick={() => {
@@ -45,9 +49,9 @@ export const SettingsFooter: FC = () => {
           />
         </Tooltip>
 
-        <Tooltip direction="nw" text={`Quit ${APPLICATION.NAME}`}>
+        <Tooltip direction="nw" text={quitLabel}>
           <IconButton
-            aria-label={`Quit ${APPLICATION.NAME}`}
+            aria-label={quitLabel}
             data-testid="settings-quit"
             icon={XCircleIcon}
             onClick={() => {

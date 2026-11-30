@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import {
@@ -28,6 +29,7 @@ import { LogoIcon } from './icons/LogoIcon';
 export const Sidebar: FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
 
   const {
     fetchNotifications,
@@ -78,7 +80,7 @@ export const Sidebar: FC = () => {
         <IconButton
           aria-label={APPLICATION.NAME}
           data-testid="sidebar-home"
-          description="Home"
+          description={t('sidebar.home')}
           icon={LogoIcon}
           onClick={() => navigate('/', { replace: true })}
           size="small"
@@ -87,9 +89,11 @@ export const Sidebar: FC = () => {
         />
 
         <IconButton
-          aria-label="Notifications"
+          aria-label={t('sidebar.notifications')}
           data-testid="sidebar-notifications"
-          description={`${unreadNotificationCount} unread notifications ↗`}
+          description={t('sidebar.unreadCount', {
+            count: unreadNotificationCount,
+          })}
           icon={BellIcon}
           onClick={() => openGitHubNotifications(primaryAccountHostname)}
           size="small"
@@ -99,9 +103,9 @@ export const Sidebar: FC = () => {
 
         {isLoggedIn && (
           <IconButton
-            aria-label="Filters"
+            aria-label={t('common.filters')}
             data-testid="sidebar-filter-notifications"
-            description="Filter notifications"
+            description={t('sidebar.filterNotifications')}
             icon={FilterIcon}
             onClick={() => toggleFilters()}
             size="small"
@@ -111,7 +115,7 @@ export const Sidebar: FC = () => {
         )}
 
         <IconButton
-          aria-label="My issues ↗"
+          aria-label={t('common.myIssues')}
           data-testid="sidebar-my-issues"
           icon={IssueOpenedIcon}
           onClick={() => openGitHubIssues(primaryAccountHostname)}
@@ -121,7 +125,7 @@ export const Sidebar: FC = () => {
         />
 
         <IconButton
-          aria-label="My pull requests ↗"
+          aria-label={t('common.myPullRequests')}
           data-testid="sidebar-my-pull-requests"
           icon={GitPullRequestIcon}
           onClick={() => openGitHubPulls(primaryAccountHostname)}
@@ -140,10 +144,10 @@ export const Sidebar: FC = () => {
         {isLoggedIn && (
           <>
             <IconButton
-              aria-label="Refresh"
+              aria-label={t('sidebar.refresh')}
               className={status === 'loading' ? 'animate-spin' : ''}
               data-testid="sidebar-refresh"
-              description="Refresh notifications"
+              description={t('sidebar.refreshNotifications')}
               disabled={status === 'loading'}
               icon={SyncIcon}
               // loading={status === 'loading'}
@@ -154,7 +158,7 @@ export const Sidebar: FC = () => {
             />
 
             <IconButton
-              aria-label="Settings"
+              aria-label={t('common.settings')}
               data-testid="sidebar-settings"
               icon={GearIcon}
               onClick={() => toggleSettings()}
@@ -167,7 +171,7 @@ export const Sidebar: FC = () => {
 
         {!isLoggedIn && (
           <IconButton
-            aria-label={`Quit ${APPLICATION.NAME}`}
+            aria-label={t('common.quit', { appName: APPLICATION.NAME })}
             data-testid="sidebar-quit"
             icon={XCircleIcon}
             onClick={() => quitApp()}

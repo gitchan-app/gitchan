@@ -1,4 +1,5 @@
 import { type FC, type MouseEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { CheckIcon, ReadIcon } from '@primer/octicons-react';
 import { Button, Stack } from '@primer/react';
@@ -25,6 +26,7 @@ export const RepositoryNotifications: FC<RepositoryNotificationsProps> = ({
 }) => {
   const { settings, markNotificationsAsRead, markNotificationsAsDone } =
     useAppContext();
+  const { t } = useTranslation();
   const [animateExit, setAnimateExit] = useState(false);
   const [showRepositoryNotifications, setShowRepositoryNotifications] =
     useState(true);
@@ -77,7 +79,7 @@ export const RepositoryNotifications: FC<RepositoryNotificationsProps> = ({
             event.stopPropagation();
             openRepository(repoNotifications[0].repository);
           }}
-          title="Open repository ↗"
+          title={t('notifications.openRepository')}
           variant="invisible"
         >
           <AvatarWithFallback
@@ -97,14 +99,14 @@ export const RepositoryNotifications: FC<RepositoryNotificationsProps> = ({
                 repoNotifications[0].account,
               )}
               icon={CheckIcon}
-              label="Mark repository as done"
+              label={t('notifications.markRepositoryAsDone')}
               testid="repository-mark-as-done"
             />
 
             <HoverButton
               action={actionMarkAsRead}
               icon={ReadIcon}
-              label="Mark repository as read"
+              label={t('notifications.markRepositoryAsRead')}
               testid="repository-mark-as-read"
             />
 

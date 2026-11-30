@@ -227,8 +227,7 @@ exports[`renderer/routes/LoginWithPersonalAccessToken.tsx renders correctly 1`] 
                   <i
                     class="text-xs prc-Text-Text-9mHv3"
                   >
-                    The
-                     
+                    The 
                     <button
                       aria-describedby="_r_9_"
                       type="button"
@@ -249,8 +248,7 @@ exports[`renderer/routes/LoginWithPersonalAccessToken.tsx renders correctly 1`] 
                     >
                       read:user, notifications, repo
                     </span>
-                     
-                    will be automatically selected for you.
+                     will be automatically selected for you.
                   </i>
                 </div>
                 <div
@@ -674,8 +672,7 @@ exports[`renderer/routes/LoginWithPersonalAccessToken.tsx renders correctly 1`] 
                 <i
                   class="text-xs prc-Text-Text-9mHv3"
                 >
-                  The
-                   
+                  The 
                   <button
                     aria-describedby="_r_9_"
                     type="button"
@@ -696,8 +693,7 @@ exports[`renderer/routes/LoginWithPersonalAccessToken.tsx renders correctly 1`] 
                   >
                     read:user, notifications, repo
                   </span>
-                   
-                  will be automatically selected for you.
+                   will be automatically selected for you.
                 </i>
               </div>
               <div

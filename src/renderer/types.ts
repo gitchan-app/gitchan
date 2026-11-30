@@ -87,7 +87,8 @@ export type SettingsState = ConfigSettingsState & FilterSettingsState;
 export type ConfigSettingsState = AppearanceSettingsState &
   NotificationSettingsState &
   TraySettingsState &
-  SystemSettingsState;
+  SystemSettingsState &
+  MascotSettingsState;
 
 /**
  * Settings related to the appearance of the application.
@@ -136,6 +137,13 @@ export interface SystemSettingsState {
   playSound: boolean;
   notificationVolume: Percentage;
   openAtStartup: boolean;
+}
+
+/**
+ * Settings related to the GitChan mascot.
+ */
+export interface MascotSettingsState {
+  mascotVisible: boolean;
   mascotModel: MascotModelId;
   mascotScale: Percentage;
   mascotBadgeY: number;
@@ -221,8 +229,14 @@ export type ErrorType =
   | 'UNKNOWN';
 
 export interface TypeDetails {
+  /** English title. Stable identifier used for DOM names and sort order. */
   title: string;
+  /** English description. Stable fallback for the translated description. */
   description?: string;
+  /** Optional i18n key resolved at render time to translate {@link title}. */
+  titleKey?: string;
+  /** Optional i18n key resolved at render time to translate {@link description}. */
+  descriptionKey?: string;
 }
 
 export enum IconColor {

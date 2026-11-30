@@ -1,4 +1,5 @@
 import { type FC, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   CheckCircleFillIcon,
@@ -23,6 +24,7 @@ import { TokenSearchInput } from './TokenSearchInput';
 
 export const SearchFilter: FC = () => {
   const { updateFilter, settings } = useAppContext();
+  const { t } = useTranslation();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only run on search filter changes
   useEffect(() => {
@@ -85,7 +87,7 @@ export const SearchFilter: FC = () => {
         icon={SearchIcon}
         tooltip={
           <Stack direction="vertical" gap="condensed">
-            <Text>Filter notifications by:</Text>
+            <Text>{t('filters.search.tooltipIntro')}</Text>
             <div className="pl-4">
               <Stack direction="vertical" gap="condensed">
                 <Stack direction="horizontal" gap="condensed">
@@ -96,16 +98,16 @@ export const SearchFilter: FC = () => {
                       !settings.detailedNotifications && 'line-through',
                     )}
                   >
-                    Author (author:handle)
+                    {t('filters.search.author')}
                   </Text>
                 </Stack>
                 <Stack direction="horizontal" gap="condensed">
                   <OrganizationIcon size={Size.SMALL} />
-                  <Text>Organization (org:name)</Text>
+                  <Text>{t('filters.search.organization')}</Text>
                 </Stack>
                 <Stack direction="horizontal" gap="condensed">
                   <RepoIcon size={Size.SMALL} />
-                  <Text>Repository (repo:fullname)</Text>
+                  <Text>{t('filters.search.repository')}</Text>
                 </Stack>
               </Stack>
             </div>
@@ -113,27 +115,29 @@ export const SearchFilter: FC = () => {
           </Stack>
         }
       >
-        Search
+        {t('filters.search.title')}
       </Title>
 
       <Stack direction="vertical" gap="condensed">
         <TokenSearchInput
           icon={CheckCircleFillIcon}
           iconColorClass={IconColor.GREEN}
-          label="Include"
+          label={t('filters.search.include')}
           onAdd={addIncludeSearchToken}
           onRemove={removeIncludeSearchToken}
           showSuggestionsOnFocusIfEmpty={!hasIncludeSearchFilters(settings)}
+          title={t('filters.search.includeSearches')}
           tokens={includeSearchTokens}
         />
 
         <TokenSearchInput
           icon={NoEntryFillIcon}
           iconColorClass={IconColor.RED}
-          label="Exclude"
+          label={t('filters.search.exclude')}
           onAdd={addExcludeSearchToken}
           onRemove={removeExcludeSearchToken}
           showSuggestionsOnFocusIfEmpty={!hasExcludeSearchFilters(settings)}
+          title={t('filters.search.excludeSearches')}
           tokens={excludeSearchTokens}
         />
       </Stack>

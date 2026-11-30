@@ -1,4 +1,5 @@
 import type { FC, MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Stack } from '@primer/react';
 
@@ -18,6 +19,7 @@ export const NotificationHeader: FC<NotificationHeaderProps> = ({
   notification,
 }: NotificationHeaderProps) => {
   const { settings } = useAppContext();
+  const { t } = useTranslation();
 
   const repoSlug = notification.repository.fullName;
 
@@ -36,7 +38,7 @@ export const NotificationHeader: FC<NotificationHeaderProps> = ({
               event.stopPropagation();
               openRepository(notification.repository);
             }}
-            title="Open repository ↗"
+            title={t('notifications.openRepository')}
             type="button"
           >
             <AvatarWithFallback

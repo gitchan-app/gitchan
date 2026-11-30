@@ -1,9 +1,10 @@
-import { contextBridge, webFrame } from 'electron';
+import { contextBridge, ipcRenderer, webFrame } from 'electron';
 
 import { APPLICATION } from '../shared/constants';
-import { EVENTS } from '../shared/events';
+import { EVENTS, type IMascotSettings } from '../shared/events';
 import { logError } from '../shared/logger';
 import { isLinux, isMacOS, isWindows } from '../shared/platform';
+import type { WebhookStatus, WebhookUpdate } from '../shared/webhook';
 
 import { invokeMainEvent, onRendererEvent, sendMainEvent } from './utils';
 
@@ -49,20 +50,12 @@ export const api = {
   },
 
   mascot: {
-    notify: (type: string, message: string, count: number) => {
-      sendMainEvent(EVENTS.MASCOT_NEW_NOTIFICATION, { type, message, count });
+    notify: (type: string, message: string) => {
+      sendMainEvent(EVENTS.MASCOT_NEW_NOTIFICATION, { type, message });
     },
 
-    playSound: () => {
-      sendMainEvent(EVENTS.MASCOT_PLAY_SOUND);
-    },
-
-    toggleVisibility: () => {
-      sendMainEvent(EVENTS.MASCOT_TOGGLE_VISIBILITY);
-    },
-
-    setAnimation: (animation: string) => {
-      sendMainEvent(EVENTS.MASCOT_SET_ANIMATION, animation);
+    setVisible: (visible: boolean) => {
+      sendMainEvent(EVENTS.MASCOT_SET_VISIBLE, visible);
     },
 
     changeModel: (modelId: string) => {
@@ -79,6 +72,56 @@ export const api = {
 
     setWindowScale: (scale: number) => {
       sendMainEvent(EVENTS.MASCOT_SET_WINDOW_SCALE, scale);
+    },
+
+    setBadgeCount: (count: number) => {
+      sendMainEvent(EVENTS.MASCOT_SET_BADGE_COUNT, count);
+    },
+
+    syncSettings: (settings: IMascotSettings) => {
+      sendMainEvent(EVENTS.MASCOT_SYNC_SETTINGS, settings);
+    },
+
+    resetPosition: () => {
+      sendMainEvent(EVENTS.MASCOT_RESET_POSITION);
+    },
+
+    onVisibilityChanged: (callback: (visible: boolean) => void) => {
+      onRendererEvent(EVENTS.MASCOT_VISIBILITY_CHANGED, (_, visible) =>
+        callback(visible as boolean),
+      );
+    },
+
+    onModelChanged: (callback: (modelId: string) => void) => {
+      onRendererEvent(EVENTS.MASCOT_MODEL_CHANGED, (_, modelId) =>
+        callback(modelId as string),
+      );
+    },
+  },
+
+  webhook: {
+    get: (): Promise<WebhookStatus> =>
+      ipcRenderer.invoke(EVENTS.WEBHOOK_STATUS),
+    save: (update: WebhookUpdate): Promise<WebhookStatus> =>
+      ipcRenderer.invoke(EVENTS.WEBHOOK_SAVE, update),
+    reset: (): Promise<WebhookStatus> =>
+      ipcRenderer.invoke(EVENTS.WEBHOOK_RESET),
+    copyAddress: (kind: 'public' | 'local'): Promise<boolean> =>
+      ipcRenderer.invoke(EVENTS.WEBHOOK_COPY_ADDRESS, kind),
+    onDelivery: (callback: (at: number) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, at: number) =>
+        callback(at);
+      ipcRenderer.on(EVENTS.WEBHOOK_DELIVERY, listener);
+      return () => {
+        ipcRenderer.removeListener(EVENTS.WEBHOOK_DELIVERY, listener);
+      };
+    },
+    onRefresh: (callback: () => void) => {
+      const listener = () => callback();
+      ipcRenderer.on(EVENTS.WEBHOOK_REFRESH, listener);
+      return () => {
+        ipcRenderer.removeListener(EVENTS.WEBHOOK_REFRESH, listener);
+      };
     },
   },
 
@@ -126,11 +169,13 @@ export const api = {
   },
 
   onAuthCallback: (callback: (url: string) => void) => {
-    onRendererEvent(EVENTS.AUTH_CALLBACK, (_, url) => callback(url));
+    onRendererEvent(EVENTS.AUTH_CALLBACK, (_, url) => callback(url as string));
   },
 
   onSystemThemeUpdate: (callback: (theme: string) => void) => {
-    onRendererEvent(EVENTS.UPDATE_THEME, (_, theme) => callback(theme));
+    onRendererEvent(EVENTS.UPDATE_THEME, (_, theme) =>
+      callback(theme as string),
+    );
   },
 
   raiseNativeNotification: (title: string, body: string, url?: string) => {

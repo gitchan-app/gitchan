@@ -16,17 +16,28 @@ import {
   EVENTS,
   type IAutoLaunch,
   type IKeyboardShortcut,
-  type IMascotNotification,
   type IOpenExternal,
 } from '../shared/events';
 import { logInfo, logWarn } from '../shared/logger';
+import type { WebhookUpdate } from '../shared/webhook';
 
 import { handleMainEvent, onMainEvent, sendRendererEvent } from './events';
 import { onFirstRunMaybe } from './first-run';
 import { TrayIcons } from './icons';
-import { createMascotWindow, notifyMascot, setupMascotEvents } from './mascot';
+import {
+  createMascotWindow,
+  setMascotBadgeCount,
+  setupMascotEvents,
+} from './mascot';
 import MenuBuilder from './menu';
 import AppUpdater from './updater';
+import {
+  copyWebhookAddress,
+  getWebhookStatus,
+  resetWebhookSettings,
+  saveWebhookSettings,
+  setupWebhooks,
+} from './webhook';
 
 log.initialize();
 
@@ -81,18 +92,41 @@ let shouldUseAlternateIdleIcon = false;
 let shouldUseUnreadActiveIcon = true;
 
 app.whenReady().then(async () => {
-  preventSecondInstance();
+  if (!preventSecondInstance()) {
+    return;
+  }
 
   await onFirstRunMaybe();
 
   appUpdater.start();
+  setupWebhooks(() => mb.window?.webContents);
+
+  const fromSettingsWindow = (event: Electron.IpcMainInvokeEvent) =>
+    event.sender === mb.window?.webContents &&
+    event.senderFrame === event.sender.mainFrame;
+
+  handleMainEvent(EVENTS.WEBHOOK_STATUS, (event) =>
+    fromSettingsWindow(event) ? getWebhookStatus() : undefined,
+  );
+  handleMainEvent(EVENTS.WEBHOOK_SAVE, (event, update: WebhookUpdate) =>
+    fromSettingsWindow(event) ? saveWebhookSettings(update) : undefined,
+  );
+  handleMainEvent(EVENTS.WEBHOOK_RESET, (event) =>
+    fromSettingsWindow(event) ? resetWebhookSettings() : undefined,
+  );
+  handleMainEvent(
+    EVENTS.WEBHOOK_COPY_ADDRESS,
+    (event, kind: string) =>
+      fromSettingsWindow(event) && copyWebhookAddress(kind),
+  );
 
   mb.on('ready', () => {
     mb.app.setAppUserModelId(APPLICATION.ID);
 
-    // Initialize GitChan mascot window
+    // Initialize the GitChan mascot. IPC handlers are registered first so the
+    // MASCOT_WIN_READY handshake from the mascot page can never be missed.
+    setupMascotEvents(mb, menuBuilder);
     createMascotWindow();
-    setupMascotEvents();
 
     // Tray configuration
     mb.tray.setToolTip(APPLICATION.NAME);
@@ -153,24 +187,34 @@ app.whenReady().then(async () => {
   );
 
   onMainEvent(EVENTS.UPDATE_ICON_COLOR, (_, notificationsCount: number) => {
-    if (!mb.tray.isDestroyed()) {
-      if (!net.isOnline()) {
-        setOfflineIcon();
-        return;
-      }
+    const isOnline = net.isOnline();
 
-      if (notificationsCount < 0) {
-        setErrorIcon();
-        return;
-      }
+    // Keep the mascot badge in step with the tray: offline or error (< 0)
+    // means "no known count", which hides the badge.
+    setMascotBadgeCount(
+      isOnline && notificationsCount > 0 ? notificationsCount : 0,
+    );
 
-      if (notificationsCount > 0) {
-        setActiveIcon();
-        return;
-      }
-
-      setIdleIcon();
+    if (mb.tray.isDestroyed()) {
+      return;
     }
+
+    if (!isOnline) {
+      setOfflineIcon();
+      return;
+    }
+
+    if (notificationsCount < 0) {
+      setErrorIcon();
+      return;
+    }
+
+    if (notificationsCount > 0) {
+      setActiveIcon();
+      return;
+    }
+
+    setIdleIcon();
   });
 
   onMainEvent(EVENTS.UPDATE_ICON_TITLE, (_, title: string) => {
@@ -200,16 +244,6 @@ app.whenReady().then(async () => {
   onMainEvent(EVENTS.UPDATE_AUTO_LAUNCH, (_, settings: IAutoLaunch) => {
     app.setLoginItemSettings(settings);
   });
-
-  /**
-   * GitChan Mascot IPC events
-   */
-  onMainEvent(
-    EVENTS.MASCOT_NEW_NOTIFICATION,
-    (_, data: IMascotNotification) => {
-      notifyMascot(data.type, data.message, data.count);
-    },
-  );
 
   /**
    * Gitify custom IPC events - response expected
@@ -288,7 +322,7 @@ function preventSecondInstance() {
   if (!gotTheLock) {
     logWarn('main:gotTheLock', 'Second instance detected, quitting');
     app.quit(); // Quit the second instance
-    return;
+    return false;
   }
 
   app.on('second-instance', (_event, commandLine, _workingDirectory) => {
@@ -304,4 +338,5 @@ function preventSecondInstance() {
       handleURL(url);
     }
   });
+  return true;
 }

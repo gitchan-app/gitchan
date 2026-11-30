@@ -11,6 +11,7 @@ import { SearchFilterSuggestions } from './SearchFilterSuggestions';
 
 interface TokenSearchInputProps {
   label: string;
+  title: string;
   icon: FC<{ className?: string }>;
   iconColorClass: string;
   tokens: readonly SearchToken[]; // raw token strings
@@ -23,6 +24,7 @@ const INPUT_KEY_EVENTS: Set<string> = new Set(['Enter', 'Tab', ' ', ',']);
 
 export const TokenSearchInput: FC<TokenSearchInputProps> = ({
   label,
+  title,
   icon: Icon,
   iconColorClass,
   tokens,
@@ -108,7 +110,7 @@ export const TokenSearchInput: FC<TokenSearchInputProps> = ({
             }
           }}
           size="small"
-          title={`${label} searches`}
+          title={title}
           tokens={tokenItems}
         />
         <SearchFilterSuggestions

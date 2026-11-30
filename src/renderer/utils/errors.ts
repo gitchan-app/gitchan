@@ -1,32 +1,37 @@
 import type { AccountNotifications, ErrorType, GitifyError } from '../types';
 
+/**
+ * Error titles and descriptions are stored as i18n translation keys and are
+ * resolved at render time (see `components/Oops.tsx`).
+ */
+
 export const Errors: Record<ErrorType, GitifyError> = {
   BAD_CREDENTIALS: {
-    title: 'Bad Credentials',
-    descriptions: ['Your credentials are either invalid or expired.'],
+    title: 'errors.badCredentials.title',
+    descriptions: ['errors.badCredentials.description'],
     emojis: ['🔓'],
   },
   MISSING_SCOPES: {
-    title: 'Missing Scopes',
-    descriptions: ['Your credentials are missing a required API scope.'],
+    title: 'errors.missingScopes.title',
+    descriptions: ['errors.missingScopes.description'],
     emojis: ['🔭'],
   },
   NETWORK: {
-    title: 'Network Error',
+    title: 'errors.network.title',
     descriptions: [
-      'Unable to connect to one or more of your GitHub environments.',
-      'Please check your network connection, including whether you require a VPN, and try again.',
+      'errors.network.description1',
+      'errors.network.description2',
     ],
     emojis: ['🛜'],
   },
   RATE_LIMITED: {
-    title: 'Rate Limited',
-    descriptions: ['Please wait a while before trying again.'],
+    title: 'errors.rateLimited.title',
+    descriptions: ['errors.rateLimited.description'],
     emojis: ['😮‍💨'],
   },
   UNKNOWN: {
-    title: 'Oops! Something went wrong',
-    descriptions: ['Please try again later.'],
+    title: 'errors.unknown.title',
+    descriptions: ['errors.unknown.description'],
     emojis: ['🤔', '🥲', '😳', '🫠', '🙃', '🙈'],
   },
 };

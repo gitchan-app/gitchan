@@ -2,22 +2,26 @@ import type { GitifyNotification, SettingsState } from '../../../types';
 
 export const SEARCH_DELIMITER = ':';
 
+/**
+ * Qualifier descriptions are stored as i18n translation keys and resolved at
+ * render time (see `components/filters/SearchFilterSuggestions.tsx`).
+ */
 const SEARCH_QUALIFIERS = {
   author: {
     prefix: 'author:',
-    description: 'filter by notification author',
+    description: 'filters.search.qualifiers.author',
     requiresDetailsNotifications: true,
     extract: (n: GitifyNotification) => n.subject?.user?.login,
   },
   org: {
     prefix: 'org:',
-    description: 'filter by organization owner',
+    description: 'filters.search.qualifiers.org',
     requiresDetailsNotifications: false,
     extract: (n: GitifyNotification) => n.repository?.owner?.login,
   },
   repo: {
     prefix: 'repo:',
-    description: 'filter by repository full name',
+    description: 'filters.search.qualifiers.repo',
     requiresDetailsNotifications: false,
     extract: (n: GitifyNotification) => n.repository?.fullName,
   },

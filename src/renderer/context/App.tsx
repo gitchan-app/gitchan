@@ -5,10 +5,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
 import { useTheme } from '@primer/react';
+
+import type { MascotModelId } from '../../shared/constants';
 
 import { Constants } from '../constants';
 import { useInactivityTimer } from '../hooks/timers/useInactivityTimer';
@@ -328,6 +331,28 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
+  /**
+   * Push the mascot settings to the main process.
+   *
+   * Runs on mount so that the persisted renderer settings are applied to the
+   * mascot window on every app start, not only when the user changes them.
+   */
+  useEffect(() => {
+    window.gitify.mascot.syncSettings({
+      model: settings.mascotModel,
+      scale: settings.mascotScale,
+      badgeY: settings.mascotBadgeY,
+      windowScale: settings.mascotWindowScale,
+      visible: settings.mascotVisible,
+    });
+  }, [
+    settings.mascotModel,
+    settings.mascotScale,
+    settings.mascotBadgeY,
+    settings.mascotWindowScale,
+    settings.mascotVisible,
+  ]);
+
   const clearFilters = useCallback(() => {
     setSettings((prevSettings) => {
       const newSettings = { ...prevSettings, ...defaultFilterSettings };
@@ -353,6 +378,33 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     },
     [auth],
   );
+
+  /**
+   * Stable reference to `updateSetting` so that the mascot event subscriptions
+   * below only ever have to be registered once.
+   */
+  const updateSettingRef = useRef(updateSetting);
+
+  useEffect(() => {
+    updateSettingRef.current = updateSetting;
+  }, [updateSetting]);
+
+  /**
+   * Subscribe to mascot changes triggered outside of the settings UI
+   * (tray menu or the mascot right-click menu).
+   *
+   * The preload `onRendererEvent` helper registers a listener without handing
+   * back an unsubscribe function, so this must run exactly once.
+   */
+  useEffect(() => {
+    window.gitify.mascot.onVisibilityChanged((visible) => {
+      updateSettingRef.current('mascotVisible', visible);
+    });
+
+    window.gitify.mascot.onModelChanged((modelId) => {
+      updateSettingRef.current('mascotModel', modelId as MascotModelId);
+    });
+  }, []);
 
   const updateFilter = useCallback(
     (
@@ -458,6 +510,28 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     async () => await fetchNotifications({ auth, settings }),
     [auth, settings, fetchNotifications],
   );
+
+  const [webhookRefreshPending, setWebhookRefreshPending] = useState(false);
+
+  useEffect(
+    () => window.gitify.webhook.onRefresh(() => setWebhookRefreshPending(true)),
+    [],
+  );
+
+  useEffect(() => {
+    if (!webhookRefreshPending || status === 'loading') {
+      return;
+    }
+    setWebhookRefreshPending(false);
+    if (isLoggedIn) {
+      void fetchNotificationsWithAccounts();
+    }
+  }, [
+    webhookRefreshPending,
+    status,
+    isLoggedIn,
+    fetchNotificationsWithAccounts,
+  ]);
 
   const markNotificationsAsReadWithAccounts = useCallback(
     async (notifications: GitifyNotification[]) =>

@@ -11,13 +11,21 @@
     "confirm": "Confirm",
     "loading": "Loading...",
     "error": "Error",
-    "success": "Success"
+    "success": "Success",
+    "myIssues": "My issues ↗",
+    "myPullRequests": "My pull requests ↗",
+    "goBack": "Go Back"
   },
   "settings": {
     "title": "Settings",
     "appearance": {
       "title": "Appearance",
       "theme": "Theme:",
+      "themeGroups": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
       "themes": {
         "system": "System",
         "lightDefault": "Light default",
@@ -29,16 +37,16 @@
         "softDark": "Soft dark"
       },
       "increaseContrast": "Increase contrast",
-      "increaseContrastDescription": "Enable high contrast colors for improved legibility. Further accessibility improvements coming soon.",
+      "increaseContrastDescription": "Enable high contrast colors for improved legibility. This increases color contrast across the UI and may affect some color-specific themes.",
       "zoom": "Zoom:",
       "zoomOut": "Zoom out",
       "zoomPercentage": "Zoom percentage",
       "zoomIn": "Zoom in",
       "resetZoom": "Reset zoom",
       "showAccountHeader": "Show account header",
-      "showAccountHeaderDescription": "When enabled, displays an account header above notification list groups which links to the profile page of the account.",
+      "showAccountHeaderDescription": "When enabled, displays an account header (avatar, username and quick links) above the notifications list.",
       "showFullTitle": "Show full notification title",
-      "showFullTitleDescription": "Wrap long notification titles onto multiple lines instead of truncating them."
+      "showFullTitleDescription": "Wrap long notification titles onto multiple lines instead of truncating with an ellipsis. This shows the full title but may increase the height of the notification list."
     },
     "notifications": {
       "title": "Notifications",
@@ -54,13 +62,13 @@
       "increaseInterval": "Increase fetch interval",
       "resetInterval": "Reset fetch interval",
       "fetchAll": "Fetch all notifications",
-      "fetchAllDescription": "When enabled, fetch all unread notifications from GitHub.",
+      "fetchAllDescription": "When checked, {{appName}} will fetch all notifications from your inbox.",
       "fetchDetailed": "Fetch detailed notifications",
       "fetchDetailedDescription": "When enabled, fetch additional notification details such as labels, milestones, and reviews.",
       "showMetricPills": "Show notification metric pills",
-      "showMetricPillsDescription": "Show notification metric pills such as comments, reviews, and labels.",
+      "showMetricPillsDescription": "Show notification metric pills for:",
       "showGitHubNumber": "Show GitHub number",
-      "showGitHubNumberDescription": "Show the GitHub issue or pull request number.",
+      "showGitHubNumberDescription": "Show GitHub number for:",
       "fetchParticipating": "Fetch only participating",
       "fetchParticipatingDescription": "Only fetch notifications where you are directly participating or mentioned.",
       "markDoneOnOpen": "Mark as done on open",
@@ -68,16 +76,61 @@
       "markDoneOnUnsubscribe": "Mark as done on unsubscribe",
       "markDoneOnUnsubscribeDescription": "Mark notification as done when unsubscribed.",
       "delayState": "Delay notification state",
-      "delayStateDescription": "Delay updating notification state until the next fetch cycle."
+      "delayStateDescription": "Keep the notification within {{appName}} upon interaction (ie: open notification, mark as read, mark as done) until the next refresh window (scheduled or user initiated).",
+      "groupByDescription": "Choose how notifications are displayed in the list.",
+      "fetchTypeDescription": "Controls how new notifications are fetched.",
+      "fetchDetailedWarning": "⚠️ Users with a large number of unread notifications may experience rate limiting under certain circumstances. Please disable this setting if you experience this.",
+      "markDoneSupport": "Mark as done is supported on GitHub Cloud and GitHub Enterprise Server 3.13 or later.",
+      "officialDocs": "See the official docs for more details.",
+      "groupByRepositoryDescription": "groups notifications by their repository full name.",
+      "groupByDateDescription": "shows notifications in chronological order.",
+      "fetchTypeIntervalDescription": "will check for new notifications on a regular scheduled interval.",
+      "fetchTypeInactivityDescription": "will check for new notifications only when there has been no user activity within {{appName}} for a specified period of time.",
+      "fetchAllFirstPageDescription": "When unchecked, {{appName}} will fetch the first page of notifications (max 50 records per GitHub account).",
+      "officialDocsTitle": "Open GitHub documentation for participating and watching notifications",
+      "fetchDetailedUncheckedDescription": "When unchecked, {{appName}} will only fetch basic notification details.",
+      "fetchParticipatingUncheckedDescription": "When unchecked, {{appName}} will fetch participating and watching notifications.",
+      "showMetricPillsItems": {
+        "linkedIssues": "linked issues",
+        "reviews": "pr reviews",
+        "comments": "comments",
+        "labels": "labels",
+        "milestones": "milestones"
+      },
+      "showGitHubNumberItems": {
+        "discussion": "Discussion",
+        "issue": "Issue",
+        "pullRequest": "Pull Request"
+      }
     },
     "tray": {
       "title": "Tray",
       "showCount": "Show notification count",
-      "showCountDescription": "Display the number of unread notifications in the tray icon.",
+      "showCountDescription": "Show the unread notification count next to the tray icon. Useful for a quick glance at unread activity.",
       "highlightUnread": "Highlight unread notifications",
-      "highlightUnreadDescription": "Highlight the tray icon when there are unread notifications.",
+      "highlightUnreadDescription": "Use a green {{appName}} logo when there are unread notifications.",
       "alternateIcon": "Use alternate idle icon",
-      "alternateIconDescription": "Use an alternate idle icon for the tray."
+      "alternateIconDescription": "Use a white {{appName}} logo (instead of the default black logo) when all notifications are read.",
+      "alternateIconDarkThemeDescription": "This is particularly useful for devices which have a dark-themed menubar or taskbar."
+    },
+    "mascot": {
+      "title": "Mascot",
+      "showMascot": "Show mascot",
+      "showMascotDescription": "Show the GitChan mascot on your desktop. The mascot reacts to new notifications.",
+      "character": "Character:",
+      "live2dCharacters": "Live2D characters",
+      "illustratedCharacters": "Illustrated characters",
+      "size": "Mascot size:",
+      "sizeValue": "Mascot size percentage",
+      "resetSize": "Reset mascot size",
+      "badgePosition": "Badge position:",
+      "badgePositionValue": "Badge vertical position",
+      "resetBadgePosition": "Reset badge position",
+      "windowSize": "Window size:",
+      "windowSizeValue": "Mascot window size percentage",
+      "resetWindowSize": "Reset window size",
+      "resetPosition": "Reset position",
+      "resetPositionDescription": "Move the mascot back to the bottom-right corner of your primary display."
     },
     "system": {
       "title": "System",
@@ -91,6 +144,9 @@
       "openLinks": "Open Links:",
       "openForeground": "Foreground",
       "openBackground": "Background",
+      "openLinksDescription": "Controls how external links are opened.",
+      "openForegroundDescription": "will open the link and bring the opened window or browser to the front.",
+      "openBackgroundDescription": "opens the link without stealing focus from the current window.",
       "keyboardShortcut": "Enable keyboard shortcut",
       "keyboardShortcutDescription": "Enable the global keyboard shortcut to open GitChan.",
       "showSystemNotifications": "Show system notifications",
@@ -103,11 +159,40 @@
       "volumeUp": "Volume up",
       "resetVolume": "Reset volume",
       "openAtStartup": "Open at startup",
-      "openAtStartupDescription": "Launch GitChan when your computer starts.",
-      "mascotCharacter": "Mascot Character:",
-      "mascotSize": "Mascot Size:",
-      "badgePosition": "Badge Position:",
-      "windowSize": "Window Size:"
+      "openAtStartupDescription": "Launch GitChan when your computer starts."
+    },
+    "webhook": {
+      "title": "GitHub webhooks",
+      "description": "A verified delivery refreshes your signed-in GitHub notifications sooner. The receiver runs while GitChan is open.",
+      "enabled": "Enable webhook receiver",
+      "publicOrigin": "Public HTTPS origin",
+      "route": "Receiver path",
+      "repository": "GitHub repository",
+      "secret": "Webhook secret",
+      "keepSecret": "Leave blank to keep your saved secret",
+      "save": "Save webhook settings",
+      "listening": "Receiver listening",
+      "stopped": "Receiver stopped",
+      "localAddress": "Local forwarding address",
+      "payloadUrl": "GitHub Payload URL",
+      "githubSetup": "Forward the public HTTPS address to the local forwarding address with the same path. In the repository’s Settings → Webhooks, update Payload URL, select application/json, and use the same secret. Choose the events you want to send.",
+      "localOnly": "Add a public HTTPS origin and forward the path to this local address to receive deliveries from GitHub.",
+      "lastDelivery": "Last verified delivery: {{at}}",
+      "saved": "Webhook settings saved.",
+      "copied": "Address copied.",
+      "copyFailed": "Could not copy this address.",
+      "unavailable": "Could not load or save webhook settings.",
+      "invalidAddress": "Enter an HTTPS origin with an optional port, such as https://hooks.example.com.",
+      "invalidRoute": "Enter a path such as /hooks/my-team using letters, numbers, hyphens, or underscores in each segment.",
+      "invalidRepository": "Enter a repository as owner/repository.",
+      "invalidSecret": "Use a secret with 16 to 512 characters and no whitespace.",
+      "storage": "Could not access secure storage for webhook settings.",
+      "listener": "Could not start the local receiver on port 38147. Check whether another app is using it.",
+      "copy": {
+        "label": "Copy",
+        "local": "Copy local forwarding address",
+        "public": "Copy GitHub Payload URL"
+      }
     },
     "reset": {
       "button": "Reset Settings",
@@ -126,15 +211,29 @@
     "title": "Filters",
     "clearFilters": "Clear filters",
     "search": {
-      "include": "Include search terms",
-      "exclude": "Exclude search terms"
+      "include": "Include",
+      "exclude": "Exclude",
+      "title": "Search",
+      "tooltipIntro": "Filter notifications by:",
+      "author": "Author (author:handle)",
+      "organization": "Organization (org:name)",
+      "repository": "Repository (repo:fullname)",
+      "includeSearches": "Include searches",
+      "excludeSearches": "Exclude searches",
+      "unsupported": "Please use one of the supported filters [{{filters}}]",
+      "qualifiers": {
+        "author": "filter by notification author",
+        "org": "filter by organization owner",
+        "repo": "filter by repository full name"
+      }
     },
     "userType": {
       "title": "User Type",
       "user": "User",
       "bot": "Bot",
       "botDescription": "Bot accounts such as @dependabot, @renovate, @netlify, etc",
-      "organization": "Organization"
+      "organization": "Organization",
+      "tooltip": "Filter notifications by user type:"
     },
     "subjectType": {
       "title": "Type",
@@ -147,7 +246,8 @@
       "dependabotAlert": "Dependabot Alert",
       "invitation": "Invitation",
       "vulnerabilityAlert": "Vulnerability Alert",
-      "workflowRun": "Workflow Run"
+      "workflowRun": "Workflow Run",
+      "tooltip": "Filter notifications by type."
     },
     "state": {
       "title": "State",
@@ -158,7 +258,8 @@
       "closed": "Closed",
       "closedDescription": "Closed, completed, duplicate, resolved or not planned",
       "other": "Other",
-      "otherDescription": "Catch all for any other notification states"
+      "otherDescription": "Catch all for any other notification states",
+      "tooltip": "Filter notifications by state."
     },
     "reason": {
       "title": "Reason",
@@ -182,17 +283,22 @@
       "mentionedDescription": "You were specifically @mentioned in the content.",
       "reviewRequested": "Review Requested",
       "reviewRequestedDescription": "You, or a team you're a member of, were requested to review a pull request.",
-      "securityAdvisoryCredit": "Security Advisory Credit",
+      "securityAdvisoryCredit": "Security Advisory Credit Received",
       "securityAdvisoryCreditDescription": "You were credited for contributing to a security advisory.",
-      "securityAlert": "Security Alert",
+      "securityAlert": "Security Alert Received",
       "securityAlertDescription": "GitHub discovered a security vulnerability in your repository.",
       "stateChange": "State Changed",
       "stateChangeDescription": "You changed the thread state (for example, closing an issue or merging a pull request).",
-      "subscribed": "Subscribed",
+      "subscribed": "Updated",
       "subscribedDescription": "You're watching the repository.",
       "teamMention": "Team Mentioned",
-      "teamMentionDescription": "You were on a team that was mentioned."
-    }
+      "teamMentionDescription": "You were on a team that was mentioned.",
+      "tooltip": "Filter notifications by reason.",
+      "unknown": "Unknown",
+      "unknownDescription": "The reason for this notification is not supported by the app."
+    },
+    "clearAllFilters": "Clear all filters",
+    "requiresDetailedNotifications": "⚠️ This filter requires the <strong>Detailed Notifications</strong> setting to be enabled."
   },
   "accounts": {
     "title": "Accounts",
@@ -206,7 +312,8 @@
     "addNew": "Add new account",
     "loginGitHub": "Login with GitHub",
     "loginPAT": "Login with Personal Access Token",
-    "loginOAuth": "Login with OAuth App"
+    "loginOAuth": "Login with OAuth App",
+    "missingScopes": "This account is missing one or more required scopes: [{{recommended}}] or [{{alternate}}]"
   },
   "mascot": {
     "hiyori": {
@@ -236,6 +343,87 @@
     "wanko": {
       "name": "Wanko",
       "description": "Loyal puppy"
+    },
+    "sprout": {
+      "name": "Sprout",
+      "description": "Garden frog with a seedling satchel"
+    },
+    "ember": {
+      "name": "Ember",
+      "description": "Curled-tail fox with a night-sky scarf"
+    },
+    "mochi": {
+      "name": "Mochi",
+      "description": "Lilac octopus in a rain hat"
+    },
+    "bolt": {
+      "name": "Bolt",
+      "description": "Mint-green mail robot"
+    },
+    "orbit": {
+      "name": "Orbit",
+      "description": "Penguin space cadet"
+    },
+    "cloud": {
+      "name": "Cloud",
+      "description": "Fluffy sheep with a yellow scarf"
+    },
+    "puddle": {
+      "name": "Puddle",
+      "description": "Golden axolotl with a blue neckerchief"
+    },
+    "nibble": {
+      "name": "Nibble",
+      "description": "Harvest mouse with a spool of thread"
+    },
+    "wink": {
+      "name": "Wink",
+      "description": "Lavender bat with an apricot bow"
+    },
+    "hoot": {
+      "name": "Hoot",
+      "description": "Gray owl reviewer in round glasses"
+    },
+    "patch": {
+      "name": "Patch",
+      "description": "Patchwork teddy bear"
+    },
+    "maple": {
+      "name": "Maple",
+      "description": "Red panda holding a maple leaf"
+    },
+    "shelly": {
+      "name": "Shelly",
+      "description": "Little turtle with a mint shell"
+    },
+    "comet": {
+      "name": "Comet",
+      "description": "Yellow star sprite with a trailing tail"
+    },
+    "bramble": {
+      "name": "Bramble",
+      "description": "Hedgehog hugging an acorn"
+    },
+    "messages": {
+      "approval_requested": "An approval request came in! 📋",
+      "assign": "You've been assigned something new! 📌",
+      "author": "Your thread has an update! ✏️",
+      "ci_activity": "The CI/CD run finished! 🔧",
+      "comment": "Someone left a comment! 💬",
+      "invitation": "You got a new invitation! 💌",
+      "manual": "A thread you follow was updated! 🔔",
+      "member_feature_requested": "Someone requested a new feature! 🌟",
+      "mention": "Someone mentioned you! 👋",
+      "review_requested": "A new review request arrived! ✨",
+      "security_advisory_credit": "You were credited on a security advisory! 🛡️",
+      "security_alert": "Security alert — please take a look! 🚨",
+      "state_change": "The state just changed! 🔄",
+      "subscribed": "News from a repository you watch! 📢",
+      "team_mention": "Your team was mentioned! 👥",
+      "default": "You have a new notification! 📬",
+      "multipleFew": "You have {{count}} notifications — take a look! 💕",
+      "multipleSome": "{{count}} notifications piled up. Busy day! 😊",
+      "multipleMany": "Wow, {{count}} notifications! You're popular! ✨"
     }
   },
   "errors": {
@@ -276,33 +464,25 @@
     "validationErrors": "Validation errors"
   },
   "notifications": {
-    "single": {
-      "reviewRequested": "GitChan says~ New review request! ✨",
-      "comment": "Someone left a comment! 💬",
-      "approvalRequested": "Approval request received~ Please check! 📋",
-      "assign": "New task assigned! Let's go! 📌",
-      "author": "Update on your thread! ✏️",
-      "ciActivity": "CI/CD job completed! 🔧",
-      "invitation": "New invitation received~ Welcome! 💌",
-      "manual": "Subscribed thread updated! 🔔",
-      "memberFeatureRequested": "New feature request! 🌟",
-      "mention": "Someone mentioned you! Let's check? 👋",
-      "securityAdvisoryCredit": "Security contribution recognized! Amazing~ 🛡️",
-      "securityAlert": "Security alert! Please check~ 🚨",
-      "stateChange": "State changed! 🔄",
-      "subscribed": "News from subscribed repository! 📢",
-      "teamMention": "Your team was mentioned! Let's check together~ 👥",
-      "approved": "PR approved! Congratulations~! 🎉",
-      "changesRequested": "Changes requested~ Keep going! 💪",
-      "default": "You have a new notification~ 📬"
-    },
-    "multiple": {
-      "few": "You have {{count}} notifications~ Please check! 💕",
-      "some": "{{count}} notifications piled up! You're busy~ 😊",
-      "many": "Wow~ {{count}} notifications! You're popular~ ✨"
-    },
     "system": {
       "multipleNotifications": "You have {{count}} notifications"
+    },
+    "allRead": "No new notifications",
+    "allReadFiltered": "No new filtered notifications",
+    "markAsDone": "Mark as done",
+    "markAsRead": "Mark as read",
+    "unsubscribe": "Unsubscribe from thread",
+    "openRepository": "Open repository ↗",
+    "markRepositoryAsDone": "Mark repository as done",
+    "markRepositoryAsRead": "Mark repository as read",
+    "chevron": {
+      "types": {
+        "account": "account",
+        "repository": "repository"
+      },
+      "none": "No notifications for {{type}}",
+      "hide": "Hide {{type}} notifications",
+      "show": "Show {{type}} notifications"
     }
   },
   "login": {
@@ -318,9 +498,27 @@
     "clientSecret": "Client Secret",
     "showToken": "Show token",
     "hideToken": "Hide token",
-    "createToken": "Create a token",
-    "createOAuthApp": "Create an OAuth App",
+    "createToken": "Generate a PAT",
+    "createOAuthApp": "Create new OAuth App",
     "pasteTokenBelow": "on GitHub to paste the token below.",
-    "useCredentialsBelow": "and use your client id & secret below."
+    "useCredentialsBelow": "and use your client id & secret below.",
+    "heading": "GitHub Notifications",
+    "subheading": "on your menu bar",
+    "loginWith": "Login with",
+    "personalAccessToken": "Personal Access Token",
+    "oauthApp": "OAuth App",
+    "requiredScopesHint": "The <scopes>required scopes</scopes> will be automatically selected for you.",
+    "clientIdPlaceholder": "Your generated client id (20 characters)",
+    "clientSecretPlaceholder": "Your generated client secret (40 characters)",
+    "githubDocs": "GitHub documentation",
+    "docs": "Docs"
+  },
+  "sidebar": {
+    "home": "Home",
+    "notifications": "Notifications",
+    "unreadCount": "{{count}} unread notifications ↗",
+    "filterNotifications": "Filter notifications",
+    "refresh": "Refresh",
+    "refreshNotifications": "Refresh notifications"
   }
 }

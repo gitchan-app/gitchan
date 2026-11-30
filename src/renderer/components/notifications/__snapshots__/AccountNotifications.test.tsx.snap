@@ -3587,7 +3587,7 @@ exports[`renderer/components/notifications/AccountNotifications.tsx should rende
                 <div
                   class="text-xl font-semibold"
                 >
-                  No new  notifications
+                  No new notifications
                 </div>
               </div>
             </div>
@@ -3825,7 +3825,7 @@ exports[`renderer/components/notifications/AccountNotifications.tsx should rende
               <div
                 class="text-xl font-semibold"
               >
-                No new  notifications
+                No new notifications
               </div>
             </div>
           </div>

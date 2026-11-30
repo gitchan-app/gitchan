@@ -5,6 +5,7 @@ import {
 } from '@primer/octicons-react';
 
 import { Constants } from '../constants';
+import i18n from '../i18n';
 import type { Chevron, GitifyNotification, Hostname, Link } from '../types';
 import { getHtmlUrl } from './api/client';
 import type { PlatformType } from './auth/types';
@@ -87,22 +88,25 @@ export function getChevronDetails(
   isVisible: boolean,
   type: 'account' | 'repository',
 ): Chevron {
+  // Resolved at call time (not module load) so a language switch applies.
+  const typeLabel = i18n.t(`notifications.chevron.types.${type}`);
+
   if (!hasNotifications) {
     return {
       icon: ChevronLeftIcon,
-      label: `No notifications for ${type}`,
+      label: i18n.t('notifications.chevron.none', { type: typeLabel }),
     };
   }
 
   if (isVisible) {
     return {
       icon: ChevronDownIcon,
-      label: `Hide ${type} notifications`,
+      label: i18n.t('notifications.chevron.hide', { type: typeLabel }),
     };
   }
 
   return {
     icon: ChevronRightIcon,
-    label: `Show ${type} notifications`,
+    label: i18n.t('notifications.chevron.show', { type: typeLabel }),
   };
 }

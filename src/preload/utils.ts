@@ -29,7 +29,7 @@ export function invokeMainEvent(
  */
 export function onRendererEvent(
   event: EventType,
-  listener: (event: Electron.IpcRendererEvent, args: string) => void,
+  listener: (event: Electron.IpcRendererEvent, args: EventData) => void,
 ) {
   ipcRenderer.on(event, listener);
 }

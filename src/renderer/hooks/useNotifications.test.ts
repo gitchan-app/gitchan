@@ -22,6 +22,8 @@ describe('renderer/hooks/useNotifications.ts', () => {
 
     // Reset mock notification state between tests since it's mutated
     mockGitifyNotification.unread = true;
+
+    jest.clearAllMocks();
   });
 
   const id = mockGitifyNotification.id;
@@ -200,6 +202,93 @@ describe('renderer/hooks/useNotifications.ts', () => {
 
       expect(result.current.globalError).toBeNull();
       expect(rendererLogErrorSpy).toHaveBeenCalledTimes(4);
+    });
+  });
+
+  describe('mascot notifications', () => {
+    const mockApiNotification = {
+      id: '1',
+      unread: true,
+      updated_at: '2024-01-01T00:00:00Z',
+      reason: 'subscribed',
+      subject: {
+        title: 'This is a notification.',
+        type: 'Issue',
+        url: null,
+        latest_comment_url: null,
+      },
+      repository: {
+        name: 'test-repo',
+        full_name: 'org/test-repo',
+        html_url: 'https://github.com/org/test-repo',
+        owner: {
+          login: 'org',
+          avatar_url: 'https://avatar.url',
+          type: 'Organization',
+        },
+      },
+    };
+
+    const mockNotificationEndpoints = () => {
+      nock('https://api.github.com')
+        .get('/notifications?participating=false')
+        .reply(200, [mockApiNotification]);
+
+      nock('https://github.gitify.io/api/v3')
+        .get('/notifications?participating=false')
+        .reply(200, [mockApiNotification]);
+    };
+
+    it('should notify the mascot once with a localised message', async () => {
+      mockNotificationEndpoints();
+
+      const { result } = renderHook(() => useNotifications());
+
+      act(() => {
+        result.current.fetchNotifications({
+          auth: mockAuth,
+          settings: {
+            ...mockSettings,
+            detailedNotifications: false,
+            showNotifications: false,
+            playSound: false,
+          },
+        });
+      });
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      // One notification per account => the "multiple" bubble.
+      expect(window.gitify.mascot.notify).toHaveBeenCalledTimes(1);
+      expect(window.gitify.mascot.notify).toHaveBeenCalledWith(
+        'multiple',
+        'You have 2 notifications — take a look! 💕',
+      );
+    });
+
+    it('should not notify the mascot when it is hidden', async () => {
+      mockNotificationEndpoints();
+
+      const { result } = renderHook(() => useNotifications());
+
+      act(() => {
+        result.current.fetchNotifications({
+          auth: mockAuth,
+          settings: {
+            ...mockSettings,
+            detailedNotifications: false,
+            mascotVisible: false,
+          },
+        });
+      });
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      expect(window.gitify.mascot.notify).not.toHaveBeenCalled();
     });
   });
 

@@ -32,6 +32,9 @@ assets/live2d/README*.md
 *.swp
 *.swo
 
+# oh-my-claudecode tooling state
+.omc/
+
 # Logs
 *.log
 npm-debug.log*
@@ -40,3 +43,8 @@ pnpm-debug.log*
 # OS generated files
 Thumbs.db
 ehthumbs.db
+
+# Local agent instructions and state
+CLAUDE.md
+AGENTS.md
+.claude/

@@ -7,7 +7,7 @@ export const APPLICATION = {
 
   FIRST_RUN_FOLDER: 'gitchan-first-run',
 
-  WEBSITE: 'https://gitchan.io',
+  WEBSITE: 'https://gitchan-app.github.io/gitchan/',
 
   REPO_SLUG: 'gitchan-app/gitchan',
 
@@ -31,16 +31,64 @@ export const NOTIFICATION_SOUNDS = {
 
 export type NotificationSoundType = keyof typeof NOTIFICATION_SOUNDS;
 
-// Live2D mascot models
+/**
+ * How a mascot is drawn. Live2D models are rigged characters with their own
+ * motion groups. Illustrations are single images that the mascot window
+ * animates procedurally.
+ */
+export type MascotKind = 'live2d' | 'illustration';
+
+export const MASCOT_LIVE2D_MODELS = {
+  hiyori: { id: 'hiyori', name: 'Hiyori', kind: 'live2d' },
+  haru: { id: 'haru', name: 'Haru', kind: 'live2d' },
+  mao: { id: 'mao', name: 'Mao', kind: 'live2d' },
+  natori: { id: 'natori', name: 'Natori', kind: 'live2d' },
+  mark: { id: 'mark', name: 'Mark', kind: 'live2d' },
+  rice: { id: 'rice', name: 'Rice', kind: 'live2d' },
+  wanko: { id: 'wanko', name: 'Wanko', kind: 'live2d' },
+} as const;
+
+export const MASCOT_ILLUSTRATIONS = {
+  sprout: { id: 'sprout', name: 'Sprout', kind: 'illustration' },
+  ember: { id: 'ember', name: 'Ember', kind: 'illustration' },
+  mochi: { id: 'mochi', name: 'Mochi', kind: 'illustration' },
+  bolt: { id: 'bolt', name: 'Bolt', kind: 'illustration' },
+  orbit: { id: 'orbit', name: 'Orbit', kind: 'illustration' },
+  cloud: { id: 'cloud', name: 'Cloud', kind: 'illustration' },
+  puddle: { id: 'puddle', name: 'Puddle', kind: 'illustration' },
+  nibble: { id: 'nibble', name: 'Nibble', kind: 'illustration' },
+  wink: { id: 'wink', name: 'Wink', kind: 'illustration' },
+  hoot: { id: 'hoot', name: 'Hoot', kind: 'illustration' },
+  patch: { id: 'patch', name: 'Patch', kind: 'illustration' },
+  maple: { id: 'maple', name: 'Maple', kind: 'illustration' },
+  shelly: { id: 'shelly', name: 'Shelly', kind: 'illustration' },
+  comet: { id: 'comet', name: 'Comet', kind: 'illustration' },
+  bramble: { id: 'bramble', name: 'Bramble', kind: 'illustration' },
+} as const;
+
+/**
+ * Every selectable mascot in display order. The settings gallery, the tray
+ * menu, the mascot context menu and saved state validation all read this one
+ * roster, so a character can never be missing from one of them.
+ */
 export const MASCOT_MODELS = {
-  hiyori: { id: 'hiyori', name: 'Hiyori', description: '밝고 활발한 여학생' },
-  haru: { id: 'haru', name: 'Haru', description: '차분한 여성 캐릭터' },
-  mao: { id: 'mao', name: 'Mao', description: '신비로운 마법사' },
-  natori: { id: 'natori', name: 'Natori', description: '친근한 남성 캐릭터' },
-  mark: { id: 'mark', name: 'Mark', description: '유쾌한 남성 캐릭터' },
-  rice: { id: 'rice', name: 'Rice', description: '쿨한 마법사' },
-  wanko: { id: 'wanko', name: 'Wanko', description: '충성스러운 강아지' },
+  ...MASCOT_LIVE2D_MODELS,
+  ...MASCOT_ILLUSTRATIONS,
 } as const;
 
 export type MascotModelId = keyof typeof MASCOT_MODELS;
 export const DEFAULT_MASCOT_MODEL: MascotModelId = 'hiyori';
+
+/** Gallery sections, in display order. */
+export const MASCOT_KINDS: readonly MascotKind[] = ['live2d', 'illustration'];
+
+/**
+ * Still image shown for a mascot in the settings gallery, relative to the
+ * application root. Illustrations use their own artwork, and Live2D models use
+ * a preview captured from the rendered model.
+ */
+export function getMascotPreviewPath(id: MascotModelId): string {
+  return MASCOT_MODELS[id].kind === 'live2d'
+    ? `assets/mascots/previews/${id}.webp`
+    : `assets/mascots/${id}.webp`;
+}

@@ -8,8 +8,18 @@ const config = {
   asar: true,
   files: [
     'assets/images/*',
+    'assets/mascots/*.webp',
+    'assets/mascots/previews/*.webp',
     'assets/sounds/*',
-    'assets/live2d/**/*',
+    // Only the 7 shipped Live2D models — never package assets/live2d/kesyoban
+    // (restricted license), Demo/, or TypeScript/ even if present locally.
+    'assets/live2d/Hiyori/**/*',
+    'assets/live2d/Haru/**/*',
+    'assets/live2d/Mao/**/*',
+    'assets/live2d/Natori/**/*',
+    'assets/live2d/Mark/**/*',
+    'assets/live2d/Rice/**/*',
+    'assets/live2d/Wanko/**/*',
     'assets/lib/*',
     'build/**/*',
     'LICENSE',
@@ -26,7 +36,9 @@ const config = {
   mac: {
     category: 'public.app-category.developer-tools',
     icon: 'assets/images/app-icon.icns',
-    identity: 'Adam Setch (5KD23H9729)',
+    // Unsigned by default. CI passes -c.mac.identity=null explicitly.
+    // To sign locally, set CSC_NAME (keychain identity) or CSC_LINK (.p12 path).
+    identity: null,
     type: 'distribution',
     notarize: false, // Handle notarization in afterSign.js
     target: {

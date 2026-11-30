@@ -92,6 +92,11 @@ Output files in `dist/`:
 - `GitChan-{version}-mac.zip` - Zipped app bundle
 - `mac/GitChan.app` - Application bundle
 
+> `mac.identity` in `config/electron-builder.js` is `null` by default, so local
+> and CI builds are unsigned unless you configure signing (CI also passes
+> `-c.mac.identity=null` explicitly). To sign locally, set `CSC_NAME` to a
+> keychain identity, or `CSC_LINK`/`CSC_KEY_PASSWORD` for a `.p12` certificate.
+
 **Code Signing (Optional)**
 
 For distribution outside the Mac App Store, set environment variables:

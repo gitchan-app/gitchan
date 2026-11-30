@@ -7,6 +7,34 @@ import '@testing-library/jest-dom';
  */
 import '@primer/react/test-helpers';
 
+import i18n, { LANGUAGE_STORAGE_KEY } from '../i18n';
+import { createMascotApiMock } from './mascot-api-mock';
+
+/**
+ * Pin the locale used by every test suite.
+ *
+ * `../i18n` is initialised with an explicit `lng: 'en'` under `NODE_ENV=test`,
+ * which stops the browser language detector from running at all. These two
+ * overrides remove the remaining ways the host machine could leak in: a
+ * non-English `navigator.language` (read by `changeLanguage('system')`) and a
+ * `gitchan-language` value left behind in jsdom's `localStorage`. Without this,
+ * every snapshot would render Korean or Japanese on a non-English machine.
+ */
+Object.defineProperty(window.navigator, 'language', {
+  configurable: true,
+  value: 'en-US',
+});
+
+Object.defineProperty(window.navigator, 'languages', {
+  configurable: true,
+  value: ['en-US'],
+});
+
+beforeAll(async () => {
+  localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+  await i18n.changeLanguage('en');
+});
+
 /**
  * Gitify context bridge API
  */
@@ -36,15 +64,24 @@ window.gitify = {
     useAlternateIdleIcon: jest.fn(),
     useUnreadActiveIcon: jest.fn(),
   },
-  mascot: {
-    notify: jest.fn(),
-    playSound: jest.fn(),
-    toggleVisibility: jest.fn(),
-    setAnimation: jest.fn(),
-    changeModel: jest.fn(),
-    setScale: jest.fn(),
-    setBadgeY: jest.fn(),
-    setWindowScale: jest.fn(),
+  mascot: createMascotApiMock(),
+  webhook: {
+    get: jest.fn().mockResolvedValue({
+      settings: {
+        enabled: false,
+        publicOrigin: '',
+        route: '/webhooks/github',
+        repository: '',
+      },
+      listening: false,
+      hasSecret: false,
+      lastDeliveryAt: null,
+    }),
+    save: jest.fn(),
+    reset: jest.fn().mockResolvedValue({}),
+    copyAddress: jest.fn(),
+    onDelivery: jest.fn(() => () => {}),
+    onRefresh: jest.fn(() => () => {}),
   },
   notificationSoundPath: jest.fn(),
   notificationSoundPathByType: jest.fn(),

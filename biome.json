@@ -6,7 +6,8 @@
       "!**/generated/**/*",
       "!assets/live2d",
       "!assets/lib",
-      "!website"
+      "!website",
+      "!.omc"
     ]
   },
   "assist": {

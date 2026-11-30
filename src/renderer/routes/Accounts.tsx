@@ -1,4 +1,5 @@
 import { type FC, useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -47,6 +48,7 @@ export const AccountsRoute: FC = () => {
   const { auth, settings, loginWithGitHubApp, logoutFromAccount } =
     useAppContext();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>(
     {},
@@ -110,7 +112,7 @@ export const AccountsRoute: FC = () => {
 
   return (
     <Page testId="accounts">
-      <Header icon={PersonIcon}>Accounts</Header>
+      <Header icon={PersonIcon}>{t('accounts.title')}</Header>
 
       <Contents>
         {auth.accounts.map((account, i) => {
@@ -128,7 +130,7 @@ export const AccountsRoute: FC = () => {
                   <Button
                     data-testid="account-profile"
                     onClick={() => openAccountProfile(account)}
-                    title="Open account profile ↗"
+                    title={`${t('accounts.openProfile')} ↗`}
                   >
                     <AvatarWithFallback
                       alt={account.user.login}
@@ -163,7 +165,7 @@ export const AccountsRoute: FC = () => {
                         direction="horizontal"
                         gap="condensed"
                         onClick={() => openHost(account.hostname)}
-                        title="Open host ↗"
+                        title={`${t('accounts.openHost')} ↗`}
                       >
                         <PlatformIcon />
                         <Text>{account.hostname}</Text>
@@ -176,7 +178,7 @@ export const AccountsRoute: FC = () => {
                         direction="horizontal"
                         gap="condensed"
                         onClick={() => openDeveloperSettings(account)}
-                        title="Open developer settings ↗"
+                        title={`${t('accounts.openDeveloperSettings')} ↗`}
                       >
                         <AuthMethodIcon />
                         <Text>{account.method}</Text>
@@ -186,7 +188,10 @@ export const AccountsRoute: FC = () => {
 
                   <Stack direction="horizontal" gap="condensed">
                     <IconButton
-                      aria-label={`This account is missing one or more required scopes: [${formatRecommendedOAuthScopes()}] or [${formatAlternateOAuthScopes()}]`}
+                      aria-label={t('accounts.missingScopes', {
+                        alternate: formatAlternateOAuthScopes(),
+                        recommended: formatRecommendedOAuthScopes(),
+                      })}
                       className={
                         account.hasRequiredScopes ? 'invisible' : 'visible'
                       }
@@ -199,7 +204,9 @@ export const AccountsRoute: FC = () => {
 
                     <IconButton
                       aria-label={
-                        i === 0 ? 'Primary account' : 'Set as primary account'
+                        i === 0
+                          ? t('accounts.primaryAccount')
+                          : t('accounts.setAsPrimary')
                       }
                       data-testid="account-set-primary"
                       icon={i === 0 ? StarFillIcon : StarIcon}
@@ -209,7 +216,9 @@ export const AccountsRoute: FC = () => {
                     />
 
                     <IconButton
-                      aria-label={`Refresh ${account.user.login}`}
+                      aria-label={t('accounts.refresh', {
+                        login: account.user.login,
+                      })}
                       data-testid="account-refresh"
                       icon={SyncIcon}
                       loading={loadingStates[accountUUID] || false}
@@ -218,7 +227,9 @@ export const AccountsRoute: FC = () => {
                     />
 
                     <IconButton
-                      aria-label={`Logout ${account.user.login}`}
+                      aria-label={t('accounts.logout', {
+                        login: account.user.login,
+                      })}
                       data-testid="account-logout"
                       icon={SignOutIcon}
                       onClick={() => logoutAccount(account)}
@@ -237,7 +248,7 @@ export const AccountsRoute: FC = () => {
         <ActionMenu>
           <ActionMenu.Anchor>
             <Button data-testid="account-add-new" leadingVisual={PersonAddIcon}>
-              Add new account
+              {t('accounts.addNew')}
             </Button>
           </ActionMenu.Anchor>
 
@@ -250,7 +261,7 @@ export const AccountsRoute: FC = () => {
                 <ActionList.LeadingVisual>
                   <MarkGithubIcon />
                 </ActionList.LeadingVisual>
-                Login with GitHub
+                {t('accounts.loginGitHub')}
               </ActionList.Item>
 
               <ActionList.Item
@@ -260,7 +271,7 @@ export const AccountsRoute: FC = () => {
                 <ActionList.LeadingVisual>
                   <KeyIcon />
                 </ActionList.LeadingVisual>
-                Login with Personal Access Token
+                {t('accounts.loginPAT')}
               </ActionList.Item>
 
               <ActionList.Item
@@ -270,7 +281,7 @@ export const AccountsRoute: FC = () => {
                 <ActionList.LeadingVisual>
                   <PersonIcon />
                 </ActionList.LeadingVisual>
-                Login with OAuth App
+                {t('accounts.loginOAuth')}
               </ActionList.Item>
             </ActionList>
           </ActionMenu.Overlay>

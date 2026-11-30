@@ -1,4 +1,5 @@
 import { type FC, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { KeyIcon, MarkGithubIcon, PersonIcon } from '@primer/octicons-react';
@@ -14,6 +15,7 @@ import { rendererLogError } from '../utils/logger';
 export const LoginRoute: FC = () => {
   const navigate = useNavigate();
   const { loginWithGitHubApp, isLoggedIn } = useAppContext();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -40,12 +42,12 @@ export const LoginRoute: FC = () => {
         <LogoIcon isDark size={Size.LARGE} />
 
         <Stack align="center" gap="none">
-          <Heading as="h2">GitHub Notifications</Heading>
-          <Heading as="h3">on your menu bar</Heading>
+          <Heading as="h2">{t('login.heading')}</Heading>
+          <Heading as="h3">{t('login.subheading')}</Heading>
         </Stack>
 
         <Stack align="center" gap="condensed">
-          <Text>Login with</Text>
+          <Text>{t('login.loginWith')}</Text>
 
           <Button
             data-testid="login-github"
@@ -61,7 +63,7 @@ export const LoginRoute: FC = () => {
             leadingVisual={KeyIcon}
             onClick={() => navigate('/login-personal-access-token')}
           >
-            Personal Access Token
+            {t('login.personalAccessToken')}
           </Button>
 
           <Button
@@ -69,7 +71,7 @@ export const LoginRoute: FC = () => {
             leadingVisual={PersonIcon}
             onClick={() => navigate('/login-oauth-app')}
           >
-            OAuth App
+            {t('login.oauthApp')}
           </Button>
         </Stack>
       </Stack>

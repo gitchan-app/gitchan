@@ -65,12 +65,21 @@ Or visit the [Releases](https://github.com/gitchan-app/gitchan/releases) page fo
   - Mark - Humorous male character
   - Rice - Cool wizard
   - Wanko - Loyal puppy
-- **Real-time GitHub Notifications**: Receive desktop notifications for reviews, mentions, approvals, and more
+- **Illustrated Mascots**: Fifteen illustrated characters, including Hoot the owl, Maple the red panda, and Bramble the hedgehog. **Settings → Mascot** shows all 22 characters, Live2D and illustrated, in one preview gallery
+- **Animated Mascots**: Every character idles continuously and reacts to clicks, new notifications, right clicks, and **Play reaction**. Illustrated characters breathe, bounce, jump, and sway, and the idle motion is toned down when the system asks for reduced motion
+- **Draggable & Persistent Position**: Drag the mascot anywhere on screen; its position is remembered across restarts
+- **Click-through Transparency**: Transparent areas around the mascot never block clicks on the windows behind it
+- **Interactive Mascot**: Click for a reaction, double-click to open GitChan, right-click for a reaction and a menu (open GitChan, switch character, reset position, hide, quit)
+- **Show/Hide Anytime**: Toggle the mascot from Settings → Mascot or the tray menu; the hidden state persists
+- **Unread Badge**: The mascot's badge shows your current unread notification count and clears automatically once you read them
+- **Real-time GitHub Notifications**: Receive desktop notifications for reviews, mentions, approvals, and more, with speech-bubble messages in your app language (English / 한국어 / 日本語)
+- **GitHub Webhook Receiver**: [Set your own Payload URL](docs/WEBHOOK.md) to trigger a notification refresh when GitChan receives a signed repository event
 - **Customizable Mascot Settings**:
   - Character selection
   - Mascot size adjustment (50-150%)
   - Window size adjustment (50-200%)
   - Badge position adjustment (20-200px)
+  - One-click reset position
 - **Custom Notification Sounds**: Different sounds for different notification types
 - **Cross-platform Support**: Works on macOS, Windows, and Linux
 
@@ -191,10 +200,18 @@ Each command will:
 
 ### Mascot Controls
 
-- **Click on mascot**: Triggers a tap animation
-- **Mascot Size slider**: Adjust the character size (50-150%)
-- **Window Size slider**: Adjust the mascot window size (50-200%)
-- **Badge Position slider**: Adjust notification badge vertical position (20-200px)
+- **Drag**: Click and drag the mascot anywhere on screen — its position is remembered across restarts
+- **Click**: Triggers a reaction animation
+- **Double-click**: Opens the GitChan window
+- **Right-click**: Plays a startled reaction, then opens a menu to open GitChan, switch character, reset position, hide the mascot, or quit
+- **Click-through**: Transparent areas around the mascot never block clicks on windows behind it
+- **Settings → Mascot**:
+  - **Show mascot** toggle (also available from the tray menu; the hidden state persists)
+  - **Character** selector
+  - **Mascot Size** slider (50-150%)
+  - **Badge Position** slider (20-200px)
+  - **Window Size** slider (50-200%)
+  - **Reset position** button
 
 ---
 

@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   DependabotIcon,
@@ -13,6 +14,8 @@ import { userTypeFilter } from '../../utils/notifications/filters';
 import { FilterSection } from './FilterSection';
 
 export const UserTypeFilter: FC = () => {
+  const { t } = useTranslation();
+
   return (
     <FilterSection
       filter={userTypeFilter}
@@ -20,23 +23,23 @@ export const UserTypeFilter: FC = () => {
       icon={FeedPersonIcon}
       id="filter-user-types"
       layout="horizontal"
-      title="User Type"
+      title={t('filters.userType.title')}
       tooltip={
         <Stack direction="vertical" gap="condensed">
-          <Text>Filter notifications by user type:</Text>
+          <Text>{t('filters.userType.tooltip')}</Text>
           <div className="pl-4">
             <Stack direction="vertical" gap="condensed">
               <Stack direction="horizontal" gap="condensed">
                 <PersonIcon size={Size.SMALL} />
-                User
+                {t('filters.userType.user')}
               </Stack>
               <Stack direction="horizontal" gap="condensed">
                 <DependabotIcon size={Size.SMALL} />
-                Bot accounts such as @dependabot, @renovate, @netlify, etc
+                {t('filters.userType.botDescription')}
               </Stack>
               <Stack direction="horizontal" gap="condensed">
                 <OrganizationIcon size={Size.SMALL} />
-                Organization
+                {t('filters.userType.organization')}
               </Stack>
             </Stack>
           </div>

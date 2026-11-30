@@ -11,21 +11,29 @@ import type { Filter } from './types';
 const STATE_TYPE_DETAILS: Record<FilterStateType, TypeDetails> = {
   draft: {
     title: 'Draft',
+    titleKey: 'filters.state.draft',
   },
   open: {
     title: 'Open',
     description: 'Open or reopened',
+    titleKey: 'filters.state.open',
+    descriptionKey: 'filters.state.openDescription',
   },
   merged: {
     title: 'Merged',
+    titleKey: 'filters.state.merged',
   },
   closed: {
     title: 'Closed',
     description: 'Closed, completed, duplicate, resolved or not planned',
+    titleKey: 'filters.state.closed',
+    descriptionKey: 'filters.state.closedDescription',
   },
   other: {
     title: 'Other',
     description: 'Catch all for any other notification states',
+    titleKey: 'filters.state.other',
+    descriptionKey: 'filters.state.otherDescription',
   },
 };
 
