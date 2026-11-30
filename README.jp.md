@@ -24,9 +24,9 @@ GitChan は [Gitify](https://github.com/gitify-app/gitify) のフォークで、
 
 | プラットフォーム | ダウンロード |
 |----------|----------|
-| macOS | [GitChan-0.0.3-universal.dmg](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-0.0.3-universal.dmg) |
-| Windows | [GitChan-Setup-0.0.3.exe](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-Setup-0.0.3.exe) |
-| Linux | [GitChan-0.0.3.AppImage](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-0.0.3.AppImage) |
+| macOS | [GitChan-0.0.4-universal.dmg](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-0.0.4-universal.dmg) |
+| Windows | [GitChan-Setup-0.0.4.exe](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-Setup-0.0.4.exe) |
+| Linux | [GitChan-0.0.4.AppImage](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-0.0.4.AppImage) |
 
 すべてのバージョンは[リリースページ](https://github.com/gitchan-app/gitchan/releases)からダウンロードできます。
 
