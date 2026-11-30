@@ -24,9 +24,9 @@ GitChan은 [Gitify](https://github.com/gitify-app/gitify)를 기반으로 Live2D
 
 | 플랫폼 | 다운로드 |
 |--------|----------|
-| macOS | [GitChan-0.0.3-universal.dmg](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-0.0.3-universal.dmg) |
-| Windows | [GitChan-Setup-0.0.3.exe](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-Setup-0.0.3.exe) |
-| Linux | [GitChan-0.0.3.AppImage](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-0.0.3.AppImage) |
+| macOS | [GitChan-0.0.4-universal.dmg](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-0.0.4-universal.dmg) |
+| Windows | [GitChan-Setup-0.0.4.exe](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-Setup-0.0.4.exe) |
+| Linux | [GitChan-0.0.4.AppImage](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-0.0.4.AppImage) |
 
 모든 버전은 [Releases](https://github.com/gitchan-app/gitchan/releases) 페이지에서 확인하세요.
 

@@ -31,9 +31,9 @@ GitChan is a fork of [Gitify](https://github.com/gitify-app/gitify), enhanced wi
 
 | Platform | Download |
 |----------|----------|
-| macOS | [GitChan-0.0.3-universal.dmg](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-0.0.3-universal.dmg) |
-| Windows | [GitChan-Setup-0.0.3.exe](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-Setup-0.0.3.exe) |
-| Linux | [GitChan-0.0.3.AppImage](https://github.com/gitchan-app/gitchan/releases/download/v0.0.3/GitChan-0.0.3.AppImage) |
+| macOS | [GitChan-0.0.4-universal.dmg](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-0.0.4-universal.dmg) |
+| Windows | [GitChan-Setup-0.0.4.exe](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-Setup-0.0.4.exe) |
+| Linux | [GitChan-0.0.4.AppImage](https://github.com/gitchan-app/gitchan/releases/download/v0.0.4/GitChan-0.0.4.AppImage) |
 
 Or visit the [Releases](https://github.com/gitchan-app/gitchan/releases) page for all versions.
 
