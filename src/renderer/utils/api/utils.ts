@@ -2,27 +2,59 @@ import type { AxiosResponse } from 'axios';
 
 import { Constants } from '../../constants';
 import type { Hostname } from '../../types';
-import { isEnterpriseServerHost } from '../helpers';
+import { getGraphQLApiUrl, getRestApiBaseUrl } from '../hosts';
 
 export function getGitHubAPIBaseUrl(hostname: Hostname): URL {
-  const url = new URL(Constants.GITHUB_API_BASE_URL);
-
-  if (isEnterpriseServerHost(hostname)) {
-    url.hostname = hostname;
-    url.pathname = '/api/v3/';
-  }
-  return url;
+  return getRestApiBaseUrl(hostname);
 }
 
 export function getGitHubGraphQLUrl(hostname: Hostname): URL {
-  const url = new URL(Constants.GITHUB_API_GRAPHQL_URL);
+  return getGraphQLApiUrl(hostname);
+}
 
-  if (isEnterpriseServerHost(hostname)) {
-    url.hostname = hostname;
-    url.pathname = '/api/graphql';
+/**
+ * Read a response header without caring about its case.
+ */
+export function getResponseHeader(
+  headers: unknown,
+  name: string,
+): string | undefined {
+  if (!headers || typeof headers !== 'object') {
+    return undefined;
   }
 
-  return url;
+  const wanted = name.toLowerCase();
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === wanted && value !== undefined && value !== null) {
+      return String(value);
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Minimum polling interval the server asks for, in milliseconds.
+ *
+ * Returns null when the header is missing or not a positive number of
+ * seconds. The value is capped at the longest interval the app supports.
+ */
+export function getPollIntervalMs(headers: unknown): number | null {
+  const value = getResponseHeader(headers, 'x-poll-interval');
+
+  if (!value || !/^\d+$/.test(value.trim())) {
+    return null;
+  }
+
+  const seconds = Number(value.trim());
+  if (seconds <= 0) {
+    return null;
+  }
+
+  return Math.min(
+    seconds * 1000,
+    Constants.MAX_FETCH_NOTIFICATIONS_INTERVAL_MS,
+  );
 }
 
 export function getNextURLFromLinkHeader(

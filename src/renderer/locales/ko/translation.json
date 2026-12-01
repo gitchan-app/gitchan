@@ -444,6 +444,11 @@
       "title": "요청 제한",
       "description": "잠시 후 다시 시도해주세요."
     },
+    "ssoRequired": {
+      "title": "SAML SSO 승인 필요",
+      "description": "이 토큰을 SAML SSO 를 쓰는 조직에 승인해야 합니다.",
+      "action": "토큰 승인하기"
+    },
     "unknown": {
       "title": "앗! 문제가 발생했어요",
       "description": "나중에 다시 시도해주세요."
@@ -472,6 +477,8 @@
     "markAsDone": "완료로 표시",
     "markAsRead": "읽음으로 표시",
     "unsubscribe": "스레드 구독 취소",
+    "ssoHiddenOrganizations": "이 토큰이 SAML SSO 승인을 받지 않아 조직 {{count}}곳의 알림이 빠져 있어요.",
+    "ssoHiddenOrganizationsAction": "토큰 확인",
     "openRepository": "저장소 열기 ↗",
     "markRepositoryAsDone": "저장소를 완료로 표시",
     "markRepositoryAsRead": "저장소를 읽음으로 표시",

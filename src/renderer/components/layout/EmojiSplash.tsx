@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 import { Stack } from '@primer/react';
 
@@ -10,11 +10,13 @@ interface EmojiSplashProps {
   heading: string;
   subHeadings?: string[];
   fullHeight?: boolean;
+  children?: ReactNode;
 }
 
 export const EmojiSplash: FC<EmojiSplashProps> = ({
   fullHeight = true,
   subHeadings = [],
+  children,
   ...props
 }: EmojiSplashProps) => {
   return (
@@ -38,6 +40,8 @@ export const EmojiSplash: FC<EmojiSplashProps> = ({
             </div>
           );
         })}
+
+        {children}
       </Stack>
     </Centered>
   );

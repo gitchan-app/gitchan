@@ -411,6 +411,31 @@ describe('renderer/utils/auth/utils.ts', () => {
     it('should invalidate hostname - invalid', () => {
       expect(authUtils.isValidHostname('github' as Hostname)).toBeFalsy();
     });
+
+    it.each([
+      'github.example.internal',
+      'github.example.company',
+      'github.corp',
+      'ghe.example.com:8443',
+      '10.0.0.5',
+      '10.0.0.5:8443',
+      'acme.ghe.com',
+    ])('should validate enterprise hostname %s', (hostname) => {
+      expect(authUtils.isValidHostname(hostname as Hostname)).toBeTruthy();
+    });
+
+    it.each([
+      'https://github.com',
+      'github.com/',
+      'ghe.example.com:0',
+      'ghe.example.com:70000',
+      '999.1.1.1',
+      'ghe..example.com',
+      '-ghe.example.com',
+      'ghe.example.123',
+    ])('should invalidate hostname %s', (hostname) => {
+      expect(authUtils.isValidHostname(hostname as Hostname)).toBeFalsy();
+    });
   });
 
   describe('isValidClientId', () => {

@@ -9,6 +9,7 @@ import { mockGitHubCloudAccount } from '../../__mocks__/account-mocks';
 import { mockGitHubCloudGitifyNotifications } from '../../__mocks__/notifications-mocks';
 import { mockSettings } from '../../__mocks__/state-mocks';
 import { GroupBy } from '../../types';
+import * as comms from '../../utils/comms';
 import * as links from '../../utils/links';
 import { AccountNotifications } from './AccountNotifications';
 
@@ -174,6 +175,46 @@ describe('renderer/components/notifications/AccountNotifications.tsx', () => {
     expect(openGitHubPullsSpy).toHaveBeenCalledWith(
       mockGitHubCloudAccount.hostname,
     );
+  });
+
+  it('should show a SAML SSO notice when organizations were left out', async () => {
+    const openExternalLinkSpy = jest
+      .spyOn(comms, 'openExternalLink')
+      .mockImplementation();
+    const props = {
+      account: mockGitHubCloudAccount,
+      notifications: mockGitHubCloudGitifyNotifications,
+      showAccountHeader: true,
+      error: null,
+      ssoHiddenOrganizationCount: 2,
+    };
+
+    renderWithAppContext(<AccountNotifications {...props} />);
+
+    expect(screen.getByTestId('account-sso-notice').textContent).toContain(
+      'Notifications from 2 organization(s) are hidden',
+    );
+
+    await userEvent.click(screen.getByText('Review token'));
+
+    expect(openExternalLinkSpy).toHaveBeenCalledWith(
+      'https://github.com/settings/tokens',
+    );
+    openExternalLinkSpy.mockRestore();
+  });
+
+  it('should not show the SAML SSO notice without hidden organizations', () => {
+    const props = {
+      account: mockGitHubCloudAccount,
+      notifications: mockGitHubCloudGitifyNotifications,
+      showAccountHeader: true,
+      error: null,
+      ssoHiddenOrganizationCount: 0,
+    };
+
+    renderWithAppContext(<AccountNotifications {...props} />);
+
+    expect(screen.queryByTestId('account-sso-notice')).toBeNull();
   });
 
   it('should toggle account notifications visibility', async () => {

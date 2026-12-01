@@ -35,6 +35,7 @@ import {
   isValidToken,
 } from '../utils/auth/utils';
 import { openExternalLink } from '../utils/comms';
+import { normalizeHostname } from '../utils/hosts';
 import { rendererLogError } from '../utils/logger';
 
 export interface IFormData {
@@ -55,7 +56,7 @@ export const validateForm = (values: IFormData): IFormErrors => {
 
   if (!values.hostname) {
     errors.hostname = i18n.t('validation.hostnameRequired');
-  } else if (!isValidHostname(values.hostname)) {
+  } else if (!isValidHostname(normalizeHostname(values.hostname))) {
     errors.hostname = i18n.t('validation.hostnameInvalid');
   }
 
@@ -115,7 +116,10 @@ export const LoginWithOAuthAppRoute: FC = () => {
   const verifyLoginCredentials = useCallback(
     async (data: IFormData) => {
       try {
-        await loginWithOAuthApp(data as LoginOAuthAppOptions);
+        await loginWithOAuthApp({
+          ...data,
+          hostname: normalizeHostname(data.hostname),
+        } as LoginOAuthAppOptions);
         navigate(-1);
       } catch (err) {
         rendererLogError(

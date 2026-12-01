@@ -22,7 +22,7 @@ describe('renderer/utils/helpers.ts', () => {
       expect(getPlatformFromHostname('github.com' as Hostname)).toBe(
         'GitHub Cloud',
       );
-      expect(getPlatformFromHostname('api.github.com' as Hostname)).toBe(
+      expect(getPlatformFromHostname('acme.ghe.com' as Hostname)).toBe(
         'GitHub Cloud',
       );
     });
@@ -32,6 +32,9 @@ describe('renderer/utils/helpers.ts', () => {
         'GitHub Enterprise Server',
       );
       expect(getPlatformFromHostname('api.github.gitify.app' as Hostname)).toBe(
+        'GitHub Enterprise Server',
+      );
+      expect(getPlatformFromHostname('corp-github.com' as Hostname)).toBe(
         'GitHub Enterprise Server',
       );
     });
@@ -49,7 +52,16 @@ describe('renderer/utils/helpers.ts', () => {
 
     it('should return false for non-enterprise host', () => {
       expect(isEnterpriseServerHost('github.com' as Hostname)).toBe(false);
-      expect(isEnterpriseServerHost('api.github.com' as Hostname)).toBe(false);
+      expect(isEnterpriseServerHost('GitHub.com' as Hostname)).toBe(false);
+      expect(isEnterpriseServerHost('acme.ghe.com' as Hostname)).toBe(false);
+    });
+
+    it('should match github.com exactly, so look alike hosts stay enterprise', () => {
+      expect(isEnterpriseServerHost('corp-github.com' as Hostname)).toBe(true);
+      expect(isEnterpriseServerHost('api.github.com' as Hostname)).toBe(true);
+      expect(isEnterpriseServerHost('ghe.example.com:8443' as Hostname)).toBe(
+        true,
+      );
     });
   });
 

@@ -2,9 +2,10 @@ import { AxiosError, type AxiosResponse } from 'axios';
 
 import { EVENTS } from '../../../shared/events';
 
-import type { Link } from '../../types';
+import type { Hostname, Link } from '../../types';
 import { Errors } from '../errors';
-import { determineFailureType } from './errors';
+import { createSsoRequiredError, determineFailureType } from './errors';
+import { RateLimitBackoffError } from './rateLimit';
 import type { GitHubRESTError } from './types';
 
 describe('renderer/utils/api/errors.ts', () => {
@@ -92,6 +93,138 @@ describe('renderer/utils/api/errors.ts', () => {
       );
 
       expect(result).toBe(Errors.UNKNOWN);
+    });
+  });
+
+  describe('rate limits, SSO and bodies without a message', () => {
+    function errorWith(
+      status: number,
+      headers: Record<string, string>,
+      data: unknown,
+    ): AxiosError<GitHubRESTError> {
+      return {
+        code: AxiosError.ERR_BAD_REQUEST,
+        status,
+        response: {
+          data,
+          status,
+          statusText: '',
+          headers,
+          config: { headers: undefined },
+        },
+      } as unknown as AxiosError<GitHubRESTError>;
+    }
+
+    it('429 with Retry-After is rate limited', () => {
+      expect(
+        determineFailureType(errorWith(429, { 'retry-after': '30' }, {})),
+      ).toBe(Errors.RATE_LIMITED);
+    });
+
+    it('primary 403 without a message is rate limited', () => {
+      expect(
+        determineFailureType(
+          errorWith(
+            403,
+            { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1' },
+            undefined,
+          ),
+        ),
+      ).toBe(Errors.RATE_LIMITED);
+    });
+
+    it('secondary 403 with Retry-After is rate limited', () => {
+      expect(
+        determineFailureType(
+          errorWith(
+            403,
+            { 'retry-after': '60', 'x-ratelimit-remaining': '4000' },
+            { message: 'You have exceeded a secondary rate limit.' },
+          ),
+        ),
+      ).toBe(Errors.RATE_LIMITED);
+    });
+
+    it('a request held back by the app is rate limited', () => {
+      expect(
+        determineFailureType(new RateLimitBackoffError('secondary', 0)),
+      ).toBe(Errors.RATE_LIMITED);
+    });
+
+    it('SSO 403 offers the authorization link on the same host', () => {
+      const url =
+        'https://ghe.example.com:8443/orgs/octo/sso?authorization_request=abc';
+      const result = determineFailureType(
+        errorWith(
+          403,
+          { 'x-github-sso': `required; url=${url}` },
+          { message: 'Resource protected by organization SAML enforcement.' },
+        ),
+        'ghe.example.com:8443' as Hostname,
+      );
+
+      expect(result.title).toBe(Errors.SSO_REQUIRED.title);
+      expect(result.action).toEqual({
+        label: 'errors.ssoRequired.action',
+        url,
+      });
+    });
+
+    it('SSO 403 with a link to another host has no button', () => {
+      const result = determineFailureType(
+        errorWith(
+          403,
+          { 'X-GitHub-SSO': 'required; url=https://evil.example/sso' },
+          {},
+        ),
+        'github.com' as Hostname,
+      );
+
+      expect(result).toBe(Errors.SSO_REQUIRED);
+      expect(result.action).toBeUndefined();
+    });
+
+    it('createSsoRequiredError refuses http links', () => {
+      expect(
+        createSsoRequiredError(
+          'http://github.com/orgs/octo/sso',
+          'github.com' as Hostname,
+        ),
+      ).toBe(Errors.SSO_REQUIRED);
+    });
+
+    it.each([
+      ['no body', undefined],
+      ['null body', null],
+      ['proxy HTML page', '<html><body>Access denied</body></html>'],
+      ['empty object', {}],
+      ['non string message', { message: { text: 'x' } }],
+    ])('403 with %s does not throw and is unknown', (_name, data) => {
+      expect(() =>
+        determineFailureType(errorWith(403, {}, data)),
+      ).not.toThrow();
+      expect(determineFailureType(errorWith(403, {}, data))).toBe(
+        Errors.UNKNOWN,
+      );
+    });
+
+    it('401 without a body is bad credentials', () => {
+      expect(determineFailureType(errorWith(401, {}, undefined))).toBe(
+        Errors.BAD_CREDENTIALS,
+      );
+    });
+
+    it('bad request without a response is unknown', () => {
+      expect(
+        determineFailureType({
+          code: AxiosError.ERR_BAD_REQUEST,
+        } as AxiosError<GitHubRESTError>),
+      ).toBe(Errors.UNKNOWN);
+    });
+
+    it('non axios values are unknown', () => {
+      expect(determineFailureType(null)).toBe(Errors.UNKNOWN);
+      expect(determineFailureType(new TypeError('x'))).toBe(Errors.UNKNOWN);
     });
   });
 

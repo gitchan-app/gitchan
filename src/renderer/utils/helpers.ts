@@ -4,22 +4,22 @@ import {
   ChevronRightIcon,
 } from '@primer/octicons-react';
 
-import { Constants } from '../constants';
 import i18n from '../i18n';
 import type { Chevron, GitifyNotification, Hostname, Link } from '../types';
 import { getHtmlUrl } from './api/client';
 import type { PlatformType } from './auth/types';
+import { getHostKind } from './hosts';
 import { rendererLogError } from './logger';
 import { createNotificationHandler } from './notifications/handlers';
 
 export function getPlatformFromHostname(hostname: string): PlatformType {
-  return hostname.endsWith(Constants.DEFAULT_AUTH_OPTIONS.hostname)
-    ? 'GitHub Cloud'
-    : 'GitHub Enterprise Server';
+  return isEnterpriseServerHost(hostname as Hostname)
+    ? 'GitHub Enterprise Server'
+    : 'GitHub Cloud';
 }
 
 export function isEnterpriseServerHost(hostname: Hostname): boolean {
-  return !hostname.endsWith(Constants.DEFAULT_AUTH_OPTIONS.hostname);
+  return getHostKind(hostname) === 'enterprise-server';
 }
 
 export function generateNotificationReferrerId(

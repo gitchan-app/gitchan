@@ -150,6 +150,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const {
     status,
     globalError,
+    serverPollIntervalMs,
 
     notifications,
     notificationCount,
@@ -242,18 +243,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     settings.filterReasons,
   ]);
 
+  // Never poll faster than any server asked for.
+  const effectiveFetchInterval = Math.max(
+    settings.fetchInterval,
+    serverPollIntervalMs ?? 0,
+  );
+
   useIntervalTimer(
     () => {
       fetchNotifications({ auth, settings });
     },
-    settings.fetchType === FetchType.INTERVAL ? settings.fetchInterval : null,
+    settings.fetchType === FetchType.INTERVAL ? effectiveFetchInterval : null,
   );
 
   useInactivityTimer(
     () => {
       fetchNotifications({ auth, settings });
     },
-    settings.fetchType === FetchType.INACTIVITY ? settings.fetchInterval : null,
+    settings.fetchType === FetchType.INACTIVITY ? effectiveFetchInterval : null,
   );
 
   /**

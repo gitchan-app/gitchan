@@ -444,6 +444,11 @@
       "title": "レート制限",
       "description": "しばらく待ってから再試行してください。"
     },
+    "ssoRequired": {
+      "title": "SAML SSO の承認が必要です",
+      "description": "SAML シングルサインオンを使う組織に対して、このトークンを承認する必要があります。",
+      "action": "トークンを承認"
+    },
     "unknown": {
       "title": "エラーが発生しました",
       "description": "後でもう一度お試しください。"
@@ -472,6 +477,8 @@
     "markAsDone": "完了にする",
     "markAsRead": "既読にする",
     "unsubscribe": "スレッドの購読を解除",
+    "ssoHiddenOrganizations": "このトークンが SAML シングルサインオンで承認されていないため、{{count}} 件の組織の通知が表示されていません。",
+    "ssoHiddenOrganizationsAction": "トークンを確認",
     "openRepository": "リポジトリを開く ↗",
     "markRepositoryAsDone": "リポジトリを完了にする",
     "markRepositoryAsRead": "リポジトリを既読にする",

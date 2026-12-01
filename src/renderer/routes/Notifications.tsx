@@ -43,6 +43,9 @@ export const NotificationsRoute: FC = () => {
               showAccountHeader={
                 hasMultipleAccounts || settings.showAccountHeader
               }
+              ssoHiddenOrganizationCount={
+                accountNotification.ssoHiddenOrganizationCount
+              }
             />
           );
         })}
