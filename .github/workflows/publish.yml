@@ -11,6 +11,12 @@ jobs:
   release-macos:
     name: Publish macOS (electron-builder)
     runs-on: macos-latest
+    env:
+      # A signed release must also be notarized, or Gatekeeper still blocks it.
+      GITCHAN_REQUIRE_NOTARIZATION: 'true'
+      # Set this repository variable to true once the secrets exist, so a
+      # release without them fails instead of shipping unsigned.
+      GITCHAN_REQUIRE_SIGNING: ${{ vars.GITCHAN_REQUIRE_SIGNING }}
 
     steps:
       - name: Checkout
@@ -25,22 +31,61 @@ jobs:
           node-version: 24
           cache: 'pnpm'
 
+      # Secrets are passed only to the steps that sign, never to the whole job.
+      # Without them the build stays unsigned and the run shows a warning.
+      - name: Check signing settings
+        id: signing
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_API_KEY_P8" ]; then
+            key_path="$RUNNER_TEMP/apple-api-key.p8"
+            case "$APPLE_API_KEY_P8" in
+              -----BEGIN*) printf '%s\n' "$APPLE_API_KEY_P8" > "$key_path" ;;
+              *) printf '%s' "$APPLE_API_KEY_P8" | base64 --decode > "$key_path" ;;
+            esac
+            chmod 600 "$key_path"
+            export APPLE_API_KEY="$key_path"
+            echo "APPLE_API_KEY=$key_path" >> "$GITHUB_ENV"
+          fi
+          node scripts/release-plan.js mac
+
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
         env:
           OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
           OAUTH_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
-      # Code signing disabled - using identity=null
-      # To enable code signing, uncomment the env vars below and remove -c.mac.identity=null
-      - run: pnpm package:macos --publish onTagOrDraft -c.mac.identity=null
+      - run: pnpm package:macos --publish onTagOrDraft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # APPLE_ID_USERNAME: ${{ secrets.APPLE_ID_USERNAME }}
-          # APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-          # APPLE_ID_TEAM_ID: ${{ secrets.APPLE_ID_TEAM_ID }}
-          # CSC_LINK: ${{ secrets.CSC_LINK }}
-          # CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          # NOTARIZE: true
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Verify macOS signature
+        if: steps.signing.outputs.sign == 'true'
+        env:
+          NOTARIZED: ${{ steps.signing.outputs.notarize }}
+        run: |
+          app="dist/mac-universal/GitChan.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv --verbose=2 "$app" 2>&1 | grep -E '^(Authority|TeamIdentifier|Timestamp|Runtime Version)='
+          if [ "$NOTARIZED" = "true" ]; then
+            xcrun stapler validate "$app"
+            spctl --assess --type execute --verbose=2 "$app" \
+              || echo "::warning title=Gatekeeper check::spctl did not accept the app on this runner. Check it again on a clean Mac."
+          fi
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -66,6 +111,24 @@ jobs:
           node-version: 24
           cache: 'pnpm'
 
+      # Either a certificate file or Azure Trusted Signing, never both.
+      # Without them the installer stays unsigned and the run shows a warning.
+      - name: Check signing settings
+        id: signing
+        shell: bash
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ vars.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ vars.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+          AZURE_TRUSTED_SIGNING_PROFILE: ${{ vars.AZURE_TRUSTED_SIGNING_PROFILE }}
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+          GITCHAN_REQUIRE_SIGNING: ${{ vars.GITCHAN_REQUIRE_SIGNING }}
+        run: node scripts/release-plan.js win
+
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
         env:
@@ -74,6 +137,28 @@ jobs:
       - run: pnpm package:win --publish onTagOrDraft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ vars.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+          AZURE_TRUSTED_SIGNING_ACCOUNT: ${{ vars.AZURE_TRUSTED_SIGNING_ACCOUNT }}
+          AZURE_TRUSTED_SIGNING_PROFILE: ${{ vars.AZURE_TRUSTED_SIGNING_PROFILE }}
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+          GITCHAN_REQUIRE_SIGNING: ${{ vars.GITCHAN_REQUIRE_SIGNING }}
+
+      - name: Verify Windows signature
+        if: steps.signing.outputs.sign == 'true'
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem dist -Filter 'GitChan-Setup-*.exe'
+          if ($files.Count -eq 0) { throw 'No installer found in dist.' }
+          foreach ($file in $files) {
+            $signature = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($signature.Status), $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -ne 'Valid') { throw "Signature is not valid: $($file.Name)" }
+          }
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

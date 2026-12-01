@@ -92,21 +92,43 @@ Output files in `dist/`:
 - `GitChan-{version}-mac.zip` - Zipped app bundle
 - `mac/GitChan.app` - Application bundle
 
-> `mac.identity` in `config/electron-builder.js` is `null` by default, so local
-> and CI builds are unsigned unless you configure signing (CI also passes
-> `-c.mac.identity=null` explicitly). To sign locally, set `CSC_NAME` to a
-> keychain identity, or `CSC_LINK`/`CSC_KEY_PASSWORD` for a `.p12` certificate.
+> Signing follows `scripts/release-plan.js`. Without a certificate,
+> `mac.identity` stays `null`, so local builds are unsigned and the build log
+> says `macOS signing: off.` CI builds on pull requests are never signed. To
+> sign locally, set `CSC_NAME` to a keychain identity, or `CSC_LINK` and
+> `CSC_KEY_PASSWORD` for a `.p12` certificate. A certificate that cannot be
+> used fails the build instead of falling back to an ad hoc signature.
 
-**Code Signing (Optional)**
+**Code Signing and Notarization (Optional)**
 
-For distribution outside the Mac App Store, set environment variables:
+For distribution outside the Mac App Store, set a Developer ID Application
+certificate:
 
 ```bash
 export CSC_LINK=/path/to/certificate.p12
 export CSC_KEY_PASSWORD=your_password
+```
+
+Then set one set of notarization credentials. An App Store Connect API key is
+preferred:
+
+```bash
+export APPLE_API_KEY=/path/to/AuthKey_XXXXXXXXXX.p8
+export APPLE_API_KEY_ID=XXXXXXXXXX
+export APPLE_API_ISSUER=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+```
+
+Or an Apple ID with an app-specific password:
+
+```bash
 export APPLE_ID=your@email.com
 export APPLE_APP_SPECIFIC_PASSWORD=xxxx-xxxx-xxxx-xxxx
+export APPLE_TEAM_ID=XXXXXXXXXX
 ```
+
+electron-builder notarizes and staples the app only after it signs it. Run
+`node scripts/release-plan.js mac` to see what a build will do with the
+current environment.
 
 #### Windows
 
@@ -120,12 +142,45 @@ Output files in `dist/`:
 
 **Code Signing (Optional)**
 
-For signed Windows builds:
+For signed Windows builds, use either a `.pfx` certificate:
 
 ```bash
 export WIN_CSC_LINK=/path/to/certificate.pfx
 export WIN_CSC_KEY_PASSWORD=your_password
 ```
+
+Or Azure Trusted Signing:
+
+```bash
+export AZURE_TENANT_ID=...
+export AZURE_CLIENT_ID=...
+export AZURE_CLIENT_SECRET=...
+export AZURE_TRUSTED_SIGNING_ENDPOINT=https://weu.codesigning.azure.net
+export AZURE_TRUSTED_SIGNING_ACCOUNT=your-account
+export AZURE_TRUSTED_SIGNING_PROFILE=your-certificate-profile
+export WIN_PUBLISHER_NAME="Your Company"
+```
+
+Setting both, or only part of either, stops the build. Run
+`node scripts/release-plan.js win` to check.
+
+#### Release signing in CI
+
+The Release workflow reads the same names from GitHub Actions. Secrets:
+`CSC_LINK` (base64 of the `.p12`), `CSC_KEY_PASSWORD`, `APPLE_API_KEY_P8`
+(contents of the `.p8`, plain or base64), `APPLE_API_KEY_ID`,
+`APPLE_API_ISSUER`, or `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`,
+`APPLE_TEAM_ID`, and for Windows `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` or
+`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`. Variables:
+`AZURE_TRUSTED_SIGNING_ENDPOINT`, `AZURE_TRUSTED_SIGNING_ACCOUNT`,
+`AZURE_TRUSTED_SIGNING_PROFILE`, `WIN_PUBLISHER_NAME`, and
+`GITCHAN_REQUIRE_SIGNING`.
+
+Without secrets, the release stays unsigned and the run shows an
+"Unsigned build" warning. A signed macOS release must also be notarized, or
+the job fails. Set the repository variable `GITCHAN_REQUIRE_SIGNING` to `true`
+once the secrets exist, so a release without them fails instead of shipping
+unsigned. Update behavior is described in [UPDATES.md](./UPDATES.md).
 
 #### Linux
 

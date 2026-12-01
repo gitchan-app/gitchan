@@ -129,6 +129,7 @@ describe('main/menu.ts', () => {
         label: 'An update is available',
         enabled: false,
         visible: false,
+        click: expect.any(Function),
       });
     });
 
@@ -256,6 +257,33 @@ describe('main/menu.ts', () => {
       expect(cfg).toBeDefined();
       cfg.click();
       expect(autoUpdater.checkForUpdatesAndNotify).toHaveBeenCalled();
+    });
+
+    it('runs the handler set by the updater instead of checking directly', () => {
+      const handler = jest.fn();
+      menuBuilder.setCheckForUpdatesHandler(handler);
+
+      getMenuItemConfigByLabel('Check for updates').click();
+
+      expect(handler).toHaveBeenCalled();
+      expect(autoUpdater.checkForUpdatesAndNotify).not.toHaveBeenCalled();
+    });
+
+    it('makes "An update is available" clickable only while a handler is set', () => {
+      const cfg = getMenuItemConfigByLabel('An update is available');
+      expect(cfg.enabled).toBe(false);
+      cfg.click();
+
+      const handler = jest.fn();
+      menuBuilder.setUpdateAvailableHandler(handler);
+      expect(cfg.enabled).toBe(true);
+      cfg.click();
+      expect(handler).toHaveBeenCalledTimes(1);
+
+      menuBuilder.setUpdateAvailableHandler(undefined);
+      expect(cfg.enabled).toBe(false);
+      cfg.click();
+      expect(handler).toHaveBeenCalledTimes(1);
     });
 
     it('invokes autoUpdater.quitAndInstall when clicking "Restart to install update"', () => {

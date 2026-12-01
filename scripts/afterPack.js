@@ -2,7 +2,14 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 const builderConfig = require('../config/electron-builder');
+const {
+  describePlan,
+  macSigningPlan,
+  windowsSigningPlan,
+} = require('./release-plan');
+
 const electronLanguages = builderConfig.electronLanguages;
+const reportedPlatforms = new Set();
 
 function logAfterPackProgress(msg) {
   // biome-ignore lint/suspicious/noConsole: log notarizing progress
@@ -23,7 +30,40 @@ const afterPack = async (context) => {
     removeUnusedLocales(appOutDir, appName);
   }
 
+  reportSigningPlan(platform);
+
   logAfterPackProgress('Completed');
+};
+
+/**
+ * Prints the signing plan once per platform, just before signing, and stops
+ * the build when the signing settings are only partly set.
+ */
+const reportSigningPlan = (platform) => {
+  if (reportedPlatforms.has(platform)) {
+    return;
+  }
+  reportedPlatforms.add(platform);
+
+  let plan = null;
+  if (platform === 'darwin') {
+    plan = macSigningPlan(process.env);
+  } else if (platform === 'win32') {
+    plan = windowsSigningPlan(process.env);
+  } else {
+    logAfterPackProgress('Linux packages are not signed.');
+    return;
+  }
+
+  for (const line of describePlan(plan)) {
+    logAfterPackProgress(line);
+  }
+
+  if (plan.problems.length > 0) {
+    throw new Error(
+      `Signing settings are incomplete. ${plan.problems.join(' ')}`,
+    );
+  }
 };
 
 /**

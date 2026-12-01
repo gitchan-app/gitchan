@@ -1,3 +1,12 @@
+const {
+  macSigningPlan,
+  updatePublishConfig,
+  windowsSigningPlan,
+} = require('../scripts/release-plan');
+
+const macSigning = macSigningPlan(process.env);
+const windowsSigning = windowsSigningPlan(process.env);
+
 /**
  * @type {import('electron-builder').Configuration}
  */
@@ -36,11 +45,14 @@ const config = {
   mac: {
     category: 'public.app-category.developer-tools',
     icon: 'assets/images/app-icon.icns',
-    // Unsigned by default. CI passes -c.mac.identity=null explicitly.
-    // To sign locally, set CSC_NAME (keychain identity) or CSC_LINK (.p12 path).
-    identity: null,
+    // Signing and notarization follow the release plan. Without a certificate
+    // the identity stays null, so the build is unsigned as before. With one,
+    // a certificate that cannot be used fails the build instead of falling
+    // back to an ad hoc signature.
+    ...(macSigning.sign ? {} : { identity: null }),
+    forceCodeSigning: macSigning.sign,
     type: 'distribution',
-    notarize: false, // Handle notarization in afterSign.js
+    notarize: macSigning.notarize,
     target: {
       target: 'default',
       arch: ['universal'],
@@ -57,6 +69,10 @@ const config = {
   win: {
     target: 'nsis',
     icon: 'assets/images/app-icon.ico',
+    forceCodeSigning: windowsSigning.sign,
+    ...(windowsSigning.azureSignOptions
+      ? { azureSignOptions: windowsSigning.azureSignOptions }
+      : {}),
   },
   nsis: {
     oneClick: false,
@@ -66,12 +82,7 @@ const config = {
     category: 'Development',
     maintainer: 'GitChan',
   },
-  publish: {
-    provider: 'github',
-    owner: 'gitchan-app',
-    repo: 'gitchan',
-  },
-  afterSign: 'scripts/afterSign.js',
+  publish: updatePublishConfig(process.env),
   afterPack: 'scripts/afterPack.js',
 };
 
