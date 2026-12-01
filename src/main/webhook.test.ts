@@ -5,7 +5,7 @@ import path from 'node:path';
 import { DEFAULT_WEBHOOK_SETTINGS } from '../shared/webhook';
 
 let mockUserDataPath: string;
-const mockWriteText = jest.fn();
+const mockWriteText = jest.fn(async (_value: string) => undefined);
 const mockIsEncryptionAvailable = jest.fn(() => true);
 const mockClose = jest.fn();
 const mockCloseAllConnections = jest.fn();
@@ -62,7 +62,7 @@ describe('GitHub webhook settings', () => {
       secret: 'fixture-secret-for-webhooks',
     };
 
-    expect(copyWebhookAddress('public')).toBe(false);
+    expect(await copyWebhookAddress('public')).toBe(false);
     expect(
       (await saveWebhookSettings({ ...options, route: '/a?b' })).error,
     ).toBe('invalidRoute');
@@ -84,14 +84,16 @@ describe('GitHub webhook settings', () => {
       route: options.route,
       repository: options.repository,
     });
-    expect(copyWebhookAddress('public')).toBe(true);
+    expect(await copyWebhookAddress('public')).toBe(true);
     expect(mockWriteText).toHaveBeenLastCalledWith(
       'https://hooks.example.test:8443/team-a/notifications',
     );
-    expect(copyWebhookAddress('local')).toBe(true);
+    expect(await copyWebhookAddress('local')).toBe(true);
     expect(mockWriteText).toHaveBeenLastCalledWith(
       'http://127.0.0.1:38147/team-a/notifications',
     );
+    mockWriteText.mockRejectedValueOnce(new Error('clipboard unavailable'));
+    expect(await copyWebhookAddress('local')).toBe(false);
 
     mockIsEncryptionAvailable.mockReturnValue(false);
     expect(

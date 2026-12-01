@@ -66,7 +66,6 @@ export type EventType = (typeof EVENTS)[keyof typeof EVENTS];
 
 export interface IAutoLaunch {
   openAtLogin: boolean;
-  openAsHidden: boolean;
 }
 
 export interface IKeyboardShortcut {

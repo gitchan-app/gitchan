@@ -255,7 +255,7 @@ export function saveWebhookSettings(input: WebhookUpdate) {
   });
 }
 
-export function copyWebhookAddress(kind: string) {
+export async function copyWebhookAddress(kind: string) {
   const current = status();
   if (!current.listening) {
     return false;
@@ -269,7 +269,11 @@ export function copyWebhookAddress(kind: string) {
   if (!url) {
     return false;
   }
-  clipboard.writeText(url);
+  try {
+    await clipboard.writeText(url);
+  } catch {
+    return false;
+  }
   return true;
 }
 
