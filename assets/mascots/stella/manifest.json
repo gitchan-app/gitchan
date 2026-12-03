@@ -1,0 +1,135 @@
+{
+  "id": "stella",
+  "name": "Stella",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [512, 512],
+  "parts": [
+    {
+      "image": "braid-tip.webp",
+      "origin": [340, 139],
+      "pivot": [18, 12],
+      "order": 10,
+      "sway": 0.056,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "cape-tip.webp",
+      "origin": [131, 238],
+      "pivot": [27, 7],
+      "order": 11,
+      "sway": -0.036,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [381, 52],
+      "pivot": [32, 24],
+      "order": 30,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [444, 46],
+      "pivot": [32, 24],
+      "order": 31,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "mention": "wiggle",
+    "notification": "spinHop",
+    "pullRequest": "wiggle",
+    "startle": "startle"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "wink, raised hand and little stars",
+      "bounds": [[0, 0, 512, 320], [331, 130, 419, 227], [123, 230, 183, 340]]
+    },
+    "review": {
+      "subject": "wand and confirmation gesture",
+      "bounds": [[0, 0, 512, 326], [331, 130, 419, 227], [123, 230, 183, 340]]
+    },
+    "notification": {
+      "subject": "whole body spinning and stars",
+      "bounds": [[64, 8, 418, 487], [331, 130, 419, 227], [123, 230, 183, 340]]
+    },
+    "startle": {
+      "subject": "wand drop and recovery step",
+      "bounds": [[48, 16, 407, 487], [331, 130, 419, 227], [123, 230, 183, 340]]
+    },
+    "pullRequest": {
+      "subject": "extended wand and starlight branch",
+      "bounds": [[0, 0, 512, 345], [331, 130, 419, 227], [123, 230, 183, 340]]
+    },
+    "mention": {
+      "subject": "wink, raised hand and little stars, with separate mention indicator",
+      "bounds": [
+        [0, 0, 512, 320],
+        [331, 130, 419, 227],
+        [123, 230, 183, 340],
+        [366, 37, 460, 115]
+      ]
+    },
+    "random": {
+      "subject": "extended wand and starlight branch, with separate sparkle indicator",
+      "bounds": [
+        [0, 0, 512, 345],
+        [331, 130, 419, 227],
+        [123, 230, 183, 340],
+        [429, 31, 512, 109]
+      ]
+    }
+  }
+}

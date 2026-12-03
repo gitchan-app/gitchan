@@ -1,0 +1,155 @@
+{
+  "id": "vesper",
+  "name": "Vesper",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [512, 512],
+  "parts": [
+    {
+      "image": "lantern.webp",
+      "origin": [144, 260],
+      "pivot": [19, 5],
+      "order": 10,
+      "sway": 0.066,
+      "expressions": {
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [353, 45],
+      "pivot": [32, 24],
+      "order": 30,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [400, 43],
+      "pivot": [32, 24],
+      "order": 31,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [162, 40],
+      "pivot": [45, 22],
+      "order": 40,
+      "sway": 0.14,
+      "overFrame": true,
+      "expressions": {
+        "notification": "bat-wing-left.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [300, 44],
+      "pivot": [5, 21],
+      "order": 41,
+      "sway": -0.14,
+      "overFrame": true,
+      "expressions": {
+        "notification": "bat-wing-right.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [42, 32],
+      "pivot": [36, 63],
+      "order": 42,
+      "sway": 0,
+      "overFrame": true,
+      "expressions": {
+        "pullRequest": "lantern-glow.webp",
+        "random": "lantern-glow.webp"
+      },
+      "animations": {
+        "pullRequest": "pulse",
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "mention": "wiggle",
+    "notification": "wiggle",
+    "pullRequest": "nod",
+    "startle": "duck"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "playful expression and hand",
+      "bounds": [[0, 0, 512, 229]]
+    },
+    "review": {
+      "subject": "curtsy and lantern",
+      "bounds": [[0, 0, 512, 349], [132, 248, 189, 364]]
+    },
+    "notification": {
+      "subject": "headset wings and lantern",
+      "bounds": [
+        [0, 0, 512, 358],
+        [132, 248, 189, 364],
+        [149, 27, 226, 88],
+        [285, 29, 378, 95]
+      ]
+    },
+    "startle": {
+      "subject": "arms embracing lantern",
+      "bounds": [[0, 0, 512, 356], [132, 248, 189, 364]]
+    },
+    "pullRequest": {
+      "subject": "raised lantern and glow",
+      "bounds": [[0, 0, 512, 358], [132, 248, 189, 364], [27, 17, 118, 159]]
+    },
+    "mention": {
+      "subject": "playful expression and hand, with separate mention indicator",
+      "bounds": [[0, 0, 512, 229], [338, 30, 432, 108]]
+    },
+    "random": {
+      "subject": "raised lantern and glow, with separate sparkle indicator",
+      "bounds": [
+        [0, 0, 512, 358],
+        [132, 248, 189, 364],
+        [385, 28, 479, 106],
+        [27, 17, 118, 159]
+      ]
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "id": "kitsu",
+  "name": "Kitsu",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [441, 512],
+  "parts": [
+    {
+      "image": "ear-left.webp",
+      "origin": [80, 11],
+      "pivot": [34, 72],
+      "order": 10,
+      "sway": -0.04,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "ear-right.webp",
+      "origin": [215, 10],
+      "pivot": [41, 69],
+      "order": 11,
+      "sway": 0.044,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "tail.webp",
+      "origin": [255, 222],
+      "pivot": [10, 104],
+      "order": 12,
+      "sway": 0.056,
+      "expressions": {
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [337, 60],
+      "pivot": [32, 24],
+      "order": 50,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [373, 50],
+      "pivot": [32, 24],
+      "order": 51,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [225, 254],
+      "pivot": [9, 109],
+      "order": 40,
+      "sway": 0.142,
+      "expressions": {
+        "pullRequest": "talisman-tail.webp",
+        "random": "talisman-tail.webp"
+      },
+      "overFrame": true
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [246, 106],
+      "pivot": [16, 16],
+      "order": 41,
+      "sway": 0.105,
+      "expressions": {
+        "notification": "hair-chime.webp"
+      },
+      "overFrame": true
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "notification": "jumpShake",
+    "pullRequest": "wiggle",
+    "startle": "duck"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "folded ears and shy smile",
+      "bounds": [
+        [0, 0, 441, 214],
+        [37, 166, 271, 314],
+        [72, 3, 168, 114],
+        [205, 0, 307, 129]
+      ]
+    },
+    "review": {
+      "subject": "upright ears and offered talisman",
+      "bounds": [
+        [0, 0, 441, 220],
+        [20, 172, 276, 341],
+        [72, 3, 168, 114],
+        [205, 0, 307, 129]
+      ]
+    },
+    "notification": {
+      "subject": "hair bell, smile and jump marks",
+      "bounds": [
+        [0, 0, 441, 226],
+        [37, 174, 276, 326],
+        [135, 448, 247, 507],
+        [72, 3, 168, 114],
+        [205, 0, 307, 129],
+        [229, 89, 330, 217]
+      ]
+    },
+    "startle": {
+      "subject": "whole torso hidden by the wrapped tail",
+      "bounds": [
+        [28, 25, 342, 473],
+        [72, 3, 168, 114],
+        [205, 0, 307, 129],
+        [237, 204, 375, 426]
+      ]
+    },
+    "pullRequest": {
+      "subject": "raised talisman and swinging tail",
+      "bounds": [
+        [0, 0, 441, 433],
+        [72, 3, 168, 114],
+        [205, 0, 307, 129],
+        [237, 204, 375, 426],
+        [186, 215, 425, 473]
+      ]
+    },
+    "mention": {
+      "subject": "folded ears and shy smile, with separate mention indicator",
+      "bounds": [
+        [0, 0, 441, 214],
+        [37, 166, 271, 314],
+        [72, 3, 168, 114],
+        [205, 0, 307, 129],
+        [322, 45, 416, 123]
+      ]
+    },
+    "random": {
+      "subject": "raised talisman and swinging tail, with separate sparkle indicator",
+      "bounds": [
+        [0, 0, 441, 433],
+        [72, 3, 168, 114],
+        [205, 0, 307, 129],
+        [237, 204, 375, 426],
+        [358, 35, 441, 113],
+        [186, 215, 425, 473]
+      ]
+    }
+  }
+}

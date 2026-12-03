@@ -683,22 +683,32 @@
           return;
         }
 
-        const expression = bridge.rigExpression.sample(idleClockMs, reducedMotion, reaction);
+        const expression = bridge.rigExpression.sample(idleClockMs, reducedMotion, reaction, partRig.idleStretch);
         const blinking = expression === 'blink';
-        const frameImage = partRig.frames[expression] ?? (blinking ? partRig.frames.idle : undefined);
+        const elapsed = reaction ? idleClockMs - reaction.startedMs : Number.POSITIVE_INFINITY;
+        const intro = reducedMotion ? undefined :
+          partRig.introFrames[expression]?.find(({ untilMs }) => elapsed < untilMs);
+        const frameImage = intro?.image ?? partRig.frames[expression] ??
+          (blinking ? partRig.frames.idle : undefined);
         const changed = partRig.expression !== expression;
-        if (changed && partRig.frame) {
-          partRig.frame.visible = Boolean(frameImage);
-          if (frameImage) {
-            partRig.frame.texture = partRig.textures.get(frameImage);
+        const frameChanged = partRig.frameImage !== frameImage;
+        if (frameChanged) {
+          if (partRig.frame) {
+            partRig.frame.visible = Boolean(frameImage);
+            if (frameImage) {
+              partRig.frame.texture = partRig.textures.get(frameImage);
+            }
           }
+          partRig.frameImage = frameImage;
         }
         const wave = Math.sin(idleClockMs / 85);
-        for (const { sprite, expressions, sway, order, animations, overFrame, image, x, y } of partRig.parts) {
-          if (changed) {
+        for (const { sprite, expressions, sway, order, animations, overFrame, poseLayer, image, x, y } of partRig.parts) {
+          if (changed || (poseLayer && frameChanged)) {
             const overlayImage = expressions[expression] ?? (blinking ? expressions.idle : undefined);
-            sprite.visible = !frameImage || (overFrame && overlayImage !== undefined && overlayImage !== image);
-            sprite.texture = partRig.textures.get(overlayImage ?? expressions.idle);
+            sprite.visible = !partRig.frame || !frameImage ||
+              (overFrame && overlayImage !== undefined && overlayImage !== image);
+            const layerImage = poseLayer && frameImage ? frameImage : overlayImage ?? expressions.idle;
+            sprite.texture = partRig.textures.get(layerImage);
           }
           if (sway) {
             sprite.rotation = reducedMotion ? 0 : sway * Math.sin(idleClockMs / 430 + order);
@@ -708,9 +718,10 @@
               ? undefined
               : animations[expression] ?? (blinking && frameImage ? animations.idle : undefined);
             const pulse = animation === 'pulse';
+            const orbit = animation === 'orbit';
             sprite.position.set(
-              x + (animation === 'scan' ? 13 * wave : 0),
-              y + (animation === 'bob' ? 9 * Math.sin(idleClockMs / 420) : 0),
+              x + (animation === 'scan' ? 13 * wave : orbit ? 8 * Math.sin(idleClockMs / 110) : 0),
+              y + (animation === 'bob' ? 9 * Math.sin(idleClockMs / 420) : orbit ? 4 * Math.cos(idleClockMs / 110) : 0),
             );
             sprite.scale.set(
               pulse ? 1 + 0.1 * wave : 1,
@@ -726,8 +737,17 @@
         const [width, height] = manifest.size;
         const directory = `../assets/mascots/${manifest.id}`;
         const frames = manifest.frames ?? {};
+        const introFrames = Object.fromEntries(Object.entries(manifest.introFrames ?? {}).map(([key, intro]) => {
+          let untilMs = 0;
+          const frames = (Array.isArray(intro) ? intro : [intro]).map(({ image, durationMs }) => {
+            untilMs += durationMs;
+            return { image, untilMs };
+          });
+          return [key, frames];
+        }));
         const images = new Set([
           ...Object.values(frames),
+          ...Object.values(introFrames).flat().map(({ image }) => image),
           ...manifest.parts.flatMap((part) => [
             part.image,
             ...Object.values(part.expressions ?? {}),
@@ -753,16 +773,16 @@
           sprite.pivot.set(pivotX, pivotY);
           sprite.position.set(x, y);
           container.addChild(sprite);
-          return { sprite, expressions, sway: part.sway, order: part.order, animations: part.animations, overFrame: part.overFrame, image: part.image, x, y };
+          return { sprite, expressions, sway: part.sway, order: part.order, animations: part.animations, overFrame: part.overFrame, poseLayer: part.poseLayer, image: part.image, x, y };
         });
-        const frame = Object.keys(frames).length ? new PIXI.Sprite() : null;
+        const frame = Object.keys(frames).length && !manifest.poseRegions ? new PIXI.Sprite() : null;
         if (frame) {
           frame.position.set(-width / 2, -height / 2);
           frame.visible = false;
           container.addChild(frame);
         }
         const box = { left: -width / 2, top: -height / 2, right: width / 2, bottom: height / 2 };
-        return { container, parts, box, textures, frames, frame, expression: null };
+        return { container, parts, box, textures, frames, introFrames, frame, idleStretch: manifest.idleStretch, expression: null };
       }
 
       function animateRig() {
@@ -809,6 +829,7 @@
         if (partRig) {
           reaction = {
             expression: bridge.rigExpression.reaction(kind, data?.type, data?.subject),
+            startedMs: idleClockMs,
             untilMs: idleClockMs + (reducedMotion ? 500 : 900),
           };
           updateParts();

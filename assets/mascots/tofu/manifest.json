@@ -1,0 +1,94 @@
+{
+  "id": "tofu",
+  "name": "Tofu",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [391, 512],
+  "parts": [
+    {
+      "image": "signal-off.webp",
+      "origin": [304, 61],
+      "pivot": [32, 24],
+      "order": 50,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [323, 46],
+      "pivot": [32, 24],
+      "order": 51,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "squash",
+    "review": "nod",
+    "notification": "jumpShake",
+    "pullRequest": "nod",
+    "startle": "duck"
+  },
+  "frames": {
+    "idle": "body.webp",
+    "blink": "body-blink.webp",
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "laughing eyes and paws patting the belly",
+      "bounds": [[19, 82, 354, 398]]
+    },
+    "review": {
+      "subject": "focused face and paws pulling hoodie cords",
+      "bounds": [[18, 81, 355, 401]]
+    },
+    "notification": {
+      "subject": "whole body bouncing with a swinging bell and bounce marks, and a visible jingle note",
+      "bounds": [[32, 12, 360, 494]]
+    },
+    "startle": {
+      "subject": "hood raised to cover the face and paws holding it",
+      "bounds": [[0, 0, 391, 432]]
+    },
+    "pullRequest": {
+      "subject": "raised paws and cheering face",
+      "bounds": [[0, 0, 391, 410]]
+    },
+    "mention": {
+      "subject": "laughing eyes and paws patting the belly, with separate mention indicator",
+      "bounds": [[19, 82, 354, 398], [289, 46, 383, 124]]
+    },
+    "random": {
+      "subject": "raised paws and cheering face, with separate sparkle indicator",
+      "bounds": [[0, 0, 391, 410], [308, 31, 391, 109]]
+    }
+  }
+}

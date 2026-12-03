@@ -1,0 +1,149 @@
+{
+  "id": "penny",
+  "name": "Penny",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [443, 512],
+  "parts": [
+    {
+      "image": "signal-off.webp",
+      "origin": [349, 62],
+      "pivot": [32, 24],
+      "order": 50,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [362, 45],
+      "pivot": [32, 24],
+      "order": 51,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "wiggle",
+    "review": "nod",
+    "notification": "wiggle",
+    "pullRequest": "wiggle",
+    "startle": "duck"
+  },
+  "frames": {
+    "idle": "body.webp",
+    "blink": "body-blink.webp",
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "flapping wings and cheerful eyes",
+      "bounds": [[0, 135, 428, 425]]
+    },
+    "review": {
+      "subject": "saluting flipper, cap and offered envelope",
+      "bounds": [[0, 0, 443, 448]]
+    },
+    "notification": {
+      "subject": "alternating raised feet and outstretched flippers, then a planted stance",
+      "bounds": [[0, 13, 385, 503]]
+    },
+    "startle": {
+      "subject": "startled face, flippers and hugged satchel",
+      "bounds": [[0, 0, 428, 445]]
+    },
+    "pullRequest": {
+      "subject": "satchel side flipper reaches, withdraws and waves an envelope, with a still letter pose in reduced motion",
+      "bounds": [
+        [0, 254, 194, 446],
+        [0, 149, 173, 409],
+        [211, 48, 443, 425],
+        [115, 140, 287, 226]
+      ]
+    },
+    "mention": {
+      "subject": "flapping wings and cheerful eyes, with separate mention indicator",
+      "bounds": [[0, 135, 428, 425], [334, 47, 428, 125]]
+    },
+    "random": {
+      "subject": "raised flipper holding the letter and smiling eyes, with separate sparkle indicator",
+      "bounds": [[211, 48, 443, 425], [115, 140, 287, 226], [347, 30, 441, 108]]
+    }
+  },
+  "introFrames": {
+    "pullRequest": [
+      {
+        "image": "pose-letter-reach.webp",
+        "durationMs": 150
+      },
+      {
+        "image": "pose-letter-withdraw.webp",
+        "durationMs": 190
+      },
+      {
+        "image": "pose-letter-lift.webp",
+        "durationMs": 160
+      },
+      {
+        "image": "pose-letter-wave.webp",
+        "durationMs": 140
+      },
+      {
+        "image": "pose-letter-lift.webp",
+        "durationMs": 100
+      },
+      {
+        "image": "pose-letter-wave.webp",
+        "durationMs": 160
+      }
+    ],
+    "notification": [
+      {
+        "image": "pose-notification.webp",
+        "durationMs": 200
+      },
+      {
+        "image": "pose-walk-settle.webp",
+        "durationMs": 105
+      },
+      {
+        "image": "pose-walk-left.webp",
+        "durationMs": 220
+      },
+      {
+        "image": "pose-notification.webp",
+        "durationMs": 165
+      },
+      {
+        "image": "pose-walk-settle.webp",
+        "durationMs": 210
+      }
+    ]
+  }
+}
