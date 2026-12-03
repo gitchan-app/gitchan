@@ -24,6 +24,12 @@ export default class MenuBuilder {
 
   private readonly menubar: Menubar;
 
+  // The updater replaces these once it knows the update policy.
+  private checkForUpdatesHandler: () => void = () => {
+    autoUpdater.checkForUpdatesAndNotify();
+  };
+  private updateAvailableHandler?: () => void;
+
   constructor(menubar: Menubar) {
     this.menubar = menubar;
 
@@ -31,7 +37,7 @@ export default class MenuBuilder {
       label: 'Check for updates',
       enabled: true,
       click: () => {
-        autoUpdater.checkForUpdatesAndNotify();
+        this.checkForUpdatesHandler();
       },
     });
 
@@ -45,6 +51,9 @@ export default class MenuBuilder {
       label: 'An update is available',
       enabled: false,
       visible: false,
+      click: () => {
+        this.updateAvailableHandler?.();
+      },
     });
 
     this.updateReadyForInstallMenuItem = new MenuItem({
@@ -163,6 +172,16 @@ export default class MenuBuilder {
 
   setUpdateReadyForInstallMenuVisibility(isVisible: boolean) {
     this.updateReadyForInstallMenuItem.visible = isVisible;
+  }
+
+  setCheckForUpdatesHandler(handler: () => void) {
+    this.checkForUpdatesHandler = handler;
+  }
+
+  /** A handler makes the update available item clickable. */
+  setUpdateAvailableHandler(handler?: () => void) {
+    this.updateAvailableHandler = handler;
+    this.updateAvailableMenuItem.enabled = handler !== undefined;
   }
 
   /** Keep the tray checkbox in sync when visibility changes elsewhere. */
