@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 
-import axios, { AxiosError } from 'axios';
+import axios from 'axios';
 import nock from 'nock';
 
 import { mockGitifyNotification } from '../__mocks__/notifications-mocks';
@@ -117,33 +117,16 @@ describe('renderer/hooks/useNotifications.ts', () => {
     });
 
     it('should fetch notifications with same failures', async () => {
-      const code = AxiosError.ERR_BAD_REQUEST;
       const status = 401;
       const message = 'Bad credentials';
 
       nock('https://api.github.com/')
         .get('/notifications?participating=false')
-        .replyWithError({
-          code,
-          response: {
-            status,
-            data: {
-              message,
-            },
-          },
-        });
+        .reply(status, { message });
 
       nock('https://github.gitify.io/api/v3/')
         .get('/notifications?participating=false')
-        .replyWithError({
-          code,
-          response: {
-            status,
-            data: {
-              message,
-            },
-          },
-        });
+        .reply(status, { message });
 
       const { result } = renderHook(() => useNotifications());
 
@@ -162,31 +145,13 @@ describe('renderer/hooks/useNotifications.ts', () => {
     });
 
     it('should fetch notifications with different failures', async () => {
-      const code = AxiosError.ERR_BAD_REQUEST;
-
       nock('https://api.github.com/')
         .get('/notifications?participating=false')
-        .replyWithError({
-          code,
-          response: {
-            status: 400,
-            data: {
-              message: 'Oops! Something went wrong.',
-            },
-          },
-        });
+        .reply(400, { message: 'Oops! Something went wrong.' });
 
       nock('https://github.gitify.io/api/v3/')
         .get('/notifications?participating=false')
-        .replyWithError({
-          code,
-          response: {
-            status: 401,
-            data: {
-              message: 'Bad credentials',
-            },
-          },
-        });
+        .reply(401, { message: 'Bad credentials' });
 
       const { result } = renderHook(() => useNotifications());
 
