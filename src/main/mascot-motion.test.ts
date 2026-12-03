@@ -106,7 +106,6 @@ describe('main/mascot-motion', () => {
         hiyori: { Idle: 9, TapBody: 1 },
         haru: { Idle: 2, TapBody: 4 },
         mao: { Idle: 2, TapBody: 6 },
-        natori: { Idle: 3, TapBody: 5 },
         mark: { Idle: 6 },
         rice: { Idle: 1, TapBody: 3 },
         wanko: { Idle: 3, TapBody: 2 },

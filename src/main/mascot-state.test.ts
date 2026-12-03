@@ -50,12 +50,11 @@ import {
 
 const statePath = path.join('/User/Data', MASCOT_STATE_FILE_NAME);
 
-/** The 16 characters shipped before the roster grew to 22. */
+/** Characters from the original roster that are still available. */
 const LEGACY_MASCOT_IDS = [
   'hiyori',
   'haru',
   'mao',
-  'natori',
   'mark',
   'rice',
   'wanko',
@@ -133,14 +132,14 @@ describe('main/mascot-state', () => {
       expect(isMascotModelId('wanko')).toBe(true);
     });
 
-    it('accepts every character a previous version could save', () => {
+    it('accepts every retained character from the original roster', () => {
       for (const id of LEGACY_MASCOT_IDS) {
         expect(isMascotModelId(id)).toBe(true);
       }
     });
 
     it('accepts every character in the roster', () => {
-      expect(Object.keys(MASCOT_MODELS)).toHaveLength(22);
+      expect(Object.keys(MASCOT_MODELS)).toHaveLength(21);
 
       for (const id of Object.keys(MASCOT_MODELS)) {
         expect(isMascotModelId(id)).toBe(true);
@@ -231,6 +230,19 @@ describe('main/mascot-state', () => {
       readFileSyncMock.mockReturnValue(JSON.stringify({ model }));
 
       expect(loadMascotState().model).toBe(model);
+    });
+
+    it('loads the default character for a saved natori selection', () => {
+      existsSyncMock.mockReturnValue(true);
+      readFileSyncMock.mockReturnValue(
+        JSON.stringify({ model: 'natori', scale: 120, visible: false }),
+      );
+
+      expect(loadMascotState()).toEqual({
+        ...defaultMascotState(),
+        scale: 120,
+        visible: false,
+      });
     });
 
     it('reads and sanitizes an existing file', () => {

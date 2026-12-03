@@ -275,9 +275,9 @@ describe('preload/index', () => {
       );
 
       const listener = onRendererEventMock.mock.calls[0][1];
-      listener({}, 'natori');
+      listener({}, 'mao');
 
-      expect(callbackMock).toHaveBeenCalledWith('natori');
+      expect(callbackMock).toHaveBeenCalledWith('mao');
     });
   });
 

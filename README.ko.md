@@ -12,7 +12,7 @@
 
 ---
 
-**개인 및 비상업적 사용은 무료입니다.** 상업적 사용은 Live2D 라이선스가 필요합니다. 자세한 내용은 [라이선스](#라이선스)를 참조하세요.
+**GitChan에는 Live2D 구성 요소와 샘플 모델이 포함됩니다.** 각 이용 조건과 배포 주체에 적용되는 SDK 출시 라이선스는 [라이선스](#라이선스)를 참조하세요.
 
 GitChan은 [Gitify](https://github.com/gitify-app/gitify)를 기반으로 Live2D 캐릭터 지원을 추가하여 GitHub 알림 경험을 더욱 즐겁게 만들어주는 앱입니다.
 
@@ -50,17 +50,16 @@ GitChan은 [Gitify](https://github.com/gitify-app/gitify)를 기반으로 Live2D
 
 ## 기능
 
-- **Live2D 마스코트 캐릭터**: 7가지 Live2D 캐릭터 중 선택 가능
+- **Live2D 마스코트 캐릭터**: 6가지 Live2D 캐릭터 중 선택 가능
   - Hiyori - 밝고 활발한 여학생
   - Haru - 차분한 여성 캐릭터
   - Mao - 신비로운 마법사
-  - Natori - 친근한 남성 캐릭터
   - Mark - 유쾌한 남성 캐릭터
   - Rice - 쿨한 마법사
   - Wanko - 충성스러운 강아지
 - **자유로운 드래그 및 위치 기억**: 마스코트를 화면 어디든 드래그할 수 있으며, 위치는 재시작 후에도 유지됩니다
 - **클릭 통과 투명 영역**: 마스코트의 투명한 영역은 뒤쪽 창의 클릭을 막지 않습니다
-- **일러스트 마스코트**: 올빼미 후트, 레서판다 메이플, 고슴도치 브램블을 포함한 15가지 일러스트 캐릭터. **설정 → 마스코트** 갤러리에서 Live2D와 일러스트 22가지 캐릭터를 한 번에 미리 보고 고를 수 있습니다
+- **일러스트 마스코트**: 올빼미 후트, 레서판다 메이플, 고슴도치 브램블을 포함한 15가지 일러스트 캐릭터. **설정 → 마스코트** 갤러리에서 Live2D와 일러스트 21가지 캐릭터를 한 번에 미리 보고 고를 수 있습니다
 - **움직이는 마스코트**: 모든 캐릭터가 대기 동작을 반복하고 클릭, 새 알림, 우클릭, **Play reaction**에 반응합니다. 시스템의 동작 줄이기 설정을 켜면 대기 동작의 폭이 줄어듭니다
 - **인터랙티브 마스코트**: 클릭하면 반응 애니메이션, 더블클릭하면 GitChan 열기, 우클릭하면 반응 동작과 메뉴(열기, 캐릭터 변경, 위치 초기화, 숨기기, 종료)
 - **언제든 표시/숨기기**: 설정 → 마스코트 또는 트레이 메뉴에서 전환 가능하며, 숨긴 상태는 유지됩니다
@@ -216,7 +215,7 @@ GitChan은 Gitify에 다음과 같은 기능과 수정사항을 추가했습니�
 1. **Live2D 마스코트 시스템**
    - pixi-live2d-display를 사용한 Live2D 캐릭터 표시
    - 마스코트 표시를 위한 투명 오버레이 창
-   - 7가지 캐릭터 모델 지원
+   - Live2D 캐릭터 모델 6가지 지원
    - 알림에 따른 캐릭터 애니메이션
 
 2. **마스코트 커스터마이징**
@@ -250,7 +249,7 @@ GitChan은 Gitify에 다음과 같은 기능과 수정사항을 추가했습니�
 
 ### 추가된 에셋
 
-- `assets/live2d/` - Live2D 모델 파일 (Hiyori, Haru, Mao, Natori, Mark, Rice, Wanko)
+- `assets/live2d/` - Live2D 모델 파일 (Hiyori, Haru, Mao, Mark, Rice, Wanko)
 - `assets/lib/` - Live2D SDK 및 의존성
   - `live2dcubismcore.min.js` - Cubism 5 Core SDK
   - `pixi.v6.min.js` - PixiJS v6
@@ -326,20 +325,15 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 ```
 
-### Live2D 컴포넌트 - Live2D 독점 라이선스
+### Live2D 구성 요소
 
-Live2D Cubism SDK와 샘플 모델은 **Live2D의 독점 라이선스**가 적용됩니다:
+- **Live2D Cubism Core** · [Live2D Proprietary Software License Agreement](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html)
+- **Live2D Cubism Framework** · [Live2D Open Software License Agreement](https://www.live2d.com/eula/live2d-open-software-license-agreement_en.html)
+- **샘플 모델** · [Free Material License Agreement](https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html) · [Terms of Use for Live2D Cubism Sample Data](https://www.live2d.com/en/learn/sample/model-terms/)
 
-- **Live2D Cubism SDK**: [Live2D 독점 소프트웨어 라이선스 계약](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html) 적용
-- **샘플 모델**: [무료 소재 라이선스 계약](https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html) 적용
+This content uses sample data owned and copyrighted by Live2D Inc. The sample data are utilized in accordance with terms and conditions set by Live2D Inc. This content itself is created at the author’s sole discretion.
 
-#### 상업적 사용에 대한 중요 안내
-
-- **개인/비상업적 사용 무료**: GitChan을 개인, 교육, 비상업적 목적으로 자유롭게 사용할 수 있습니다
-- **상업적 사용은 라이선스 필요**: GitChan을 상업적으로 사용하려면(Live2D가 정한 수익 기준 초과 시) [Live2D Inc.](https://www.live2d.com/)에서 별도 라이선스를 취득해야 합니다
-- **Live2D SDK 라이선스**: 상업적 앱은 Live2D 라이선스 조건을 준수해야 합니다
-
-Live2D 라이선스에 대한 자세한 정보: <https://www.live2d.com/en/sdk/license/>
+SDK 출시 라이선스 요건은 Live2D 계약에 따라 배포 주체에 적용됩니다. 배포 방식과 면제 조건은 [SDK 출시 라이선스 안내](https://www.live2d.com/en/sdk/license/)를 참조하세요.
 
 ### 알림 사운드 - 커스텀/로열티 프리
 
@@ -369,7 +363,6 @@ Live2D 기술과 샘플 모델은 [Live2D Inc.](https://www.live2d.com/)에서 �
   - Hiyori (무료 소재)
   - Haru (무료 소재)
   - Mao (무료 소재)
-  - Natori (무료 소재)
   - Mark (무료 소재)
   - Rice (무료 소재)
   - Wanko (무료 소재)

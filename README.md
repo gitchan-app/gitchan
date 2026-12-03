@@ -17,7 +17,7 @@
 
 ---
 
-**Free for personal and non-commercial use.** Commercial use requires a Live2D license. See [License](#license) for details.
+**GitChan includes Live2D components and sample models.** See [License](#license) for their terms and the SDK Release License requirements for publishers.
 
 GitChan is a fork of [Gitify](https://github.com/gitify-app/gitify), enhanced with Live2D character support to make your GitHub notification experience more delightful.
 
@@ -57,15 +57,14 @@ Or visit the [Releases](https://github.com/gitchan-app/gitchan/releases) page fo
 
 ## Features
 
-- **Live2D Mascot Characters**: Choose from 7 different Live2D characters
+- **Live2D Mascot Characters**: Choose from 6 different Live2D characters
   - Hiyori - Cheerful schoolgirl
   - Haru - Calm female character
   - Mao - Mysterious wizard
-  - Natori - Friendly male character
   - Mark - Humorous male character
   - Rice - Cool wizard
   - Wanko - Loyal puppy
-- **Illustrated Mascots**: Fifteen illustrated characters, including Hoot the owl, Maple the red panda, and Bramble the hedgehog. **Settings → Mascot** shows all 22 characters, Live2D and illustrated, in one preview gallery
+- **Illustrated Mascots**: Fifteen illustrated characters, including Hoot the owl, Maple the red panda, and Bramble the hedgehog. **Settings → Mascot** shows all 21 characters, Live2D and illustrated, in one preview gallery
 - **Animated Mascots**: Every character idles continuously and reacts to clicks, new notifications, right clicks, and **Play reaction**. Illustrated characters breathe, bounce, jump, and sway, and the idle motion is toned down when the system asks for reduced motion
 - **Draggable & Persistent Position**: Drag the mascot anywhere on screen; its position is remembered across restarts
 - **Click-through Transparency**: Transparent areas around the mascot never block clicks on the windows behind it
@@ -224,7 +223,7 @@ GitChan extends Gitify with the following features and modifications:
 1. **Live2D Mascot System**
    - Added Live2D character display using pixi-live2d-display
    - Transparent overlay window for mascot display
-   - Support for 7 different character models
+   - Support for 6 Live2D character models
    - Character animations triggered by notifications
 
 2. **Mascot Customization**
@@ -258,7 +257,7 @@ GitChan extends Gitify with the following features and modifications:
 
 ### Added Assets
 
-- `assets/live2d/` - Live2D model files (Hiyori, Haru, Mao, Natori, Mark, Rice, Wanko)
+- `assets/live2d/` - Live2D model files (Hiyori, Haru, Mao, Mark, Rice, Wanko)
 - `assets/lib/` - Live2D SDK and dependencies
   - `live2dcubismcore.min.js` - Cubism 5 Core SDK
   - `pixi.v6.min.js` - PixiJS v6
@@ -334,20 +333,15 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 ```
 
-### Live2D Components - Live2D Proprietary License
+### Live2D Components
 
-The Live2D Cubism SDK and sample models are subject to **Live2D's proprietary licenses**:
+- **Live2D Cubism Core** · [Live2D Proprietary Software License Agreement](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html)
+- **Live2D Cubism Framework** · [Live2D Open Software License Agreement](https://www.live2d.com/eula/live2d-open-software-license-agreement_en.html)
+- **Sample Models** · [Free Material License Agreement](https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html) · [Terms of Use for Live2D Cubism Sample Data](https://www.live2d.com/en/learn/sample/model-terms/)
 
-- **Live2D Cubism SDK**: Subject to the [Live2D Proprietary Software License Agreement](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html)
-- **Sample Models**: Subject to the [Free Material License Agreement](https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html)
+This content uses sample data owned and copyrighted by Live2D Inc. The sample data are utilized in accordance with terms and conditions set by Live2D Inc. This content itself is created at the author’s sole discretion.
 
-#### Important Notes for Commercial Use
-
-- **Free for Personal/Non-commercial Use**: You can use GitChan freely for personal, educational, or non-commercial purposes
-- **Commercial Use Requires License**: If you plan to use GitChan commercially (with revenue exceeding the threshold specified by Live2D), you must obtain a separate license from [Live2D Inc.](https://www.live2d.com/)
-- **Live2D SDK License**: Commercial applications must comply with Live2D's licensing terms
-
-For more information about Live2D licensing, visit: https://www.live2d.com/en/sdk/license/
+Live2D’s SDK Release License requirements apply to publishers under Live2D’s agreements. See the [SDK Release License guidance](https://www.live2d.com/en/sdk/license/) for publication scenarios and exemptions.
 
 ### Notification Sounds - Custom/Royalty-Free
 
@@ -377,7 +371,6 @@ Live2D technology and sample models are provided by [Live2D Inc.](https://www.li
   - Hiyori (Free Material)
   - Haru (Free Material)
   - Mao (Free Material)
-  - Natori (Free Material)
   - Mark (Free Material)
   - Rice (Free Material)
   - Wanko (Free Material)

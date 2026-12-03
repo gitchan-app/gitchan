@@ -20,16 +20,16 @@ const config = {
     'assets/mascots/*.webp',
     'assets/mascots/previews/*.webp',
     'assets/sounds/*',
-    // Only the 7 shipped Live2D models — never package assets/live2d/kesyoban
-    // (restricted license), Demo/, or TypeScript/ even if present locally.
+    // Include only the six supported Live2D models.
     'assets/live2d/Hiyori/**/*',
     'assets/live2d/Haru/**/*',
     'assets/live2d/Mao/**/*',
-    'assets/live2d/Natori/**/*',
     'assets/live2d/Mark/**/*',
     'assets/live2d/Rice/**/*',
     'assets/live2d/Wanko/**/*',
-    'assets/lib/*',
+    'assets/lib/live2dcubismcore.min.js',
+    'assets/lib/pixi.v6.min.js',
+    'assets/lib/pixi-live2d-display-cubism4.min.js',
     'build/**/*',
     'LICENSE',
     'node_modules/**/*',

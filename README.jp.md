@@ -12,7 +12,7 @@
 
 ---
 
-**個人利用および非商用利用は無料です。** 商用利用には Live2D ライセンスが必要です。詳細は[ライセンス](#ライセンス)をご覧ください。
+**GitChan には Live2D コンポーネントとサンプルモデルが含まれます。** 各利用条件と公開者に適用される SDK リリースライセンスについては[ライセンス](#ライセンス)をご覧ください。
 
 GitChan は [Gitify](https://github.com/gitify-app/gitify) のフォークで、Live2D キャラクターサポートを追加し、GitHub 通知体験をより楽しくします。
 
@@ -50,7 +50,7 @@ GitChan は [Gitify](https://github.com/gitify-app/gitify) のフォークで、
 
 ## 機能
 
-- **Live2D マスコットキャラクター**: 7種類の Live2D キャラクターから選択可能
+- **Live2D マスコットキャラクター**: 6種類の Live2D キャラクターから選択可能
   - ひより - 元気な女子高生
   - はる - 落ち着いた女性キャラクター
   - マオ - 神秘的な魔法使い
@@ -60,7 +60,7 @@ GitChan は [Gitify](https://github.com/gitify-app/gitify) のフォークで、
   - わんこ - 忠実な子犬
 - **自由なドラッグ移動と位置の記憶**: マスコットは画面のどこにでもドラッグでき、位置は再起動後も保持されます
 - **クリックスルーの透明領域**: マスコット周囲の透明な部分は背後のウィンドウのクリックを妨げません
-- **イラストマスコット**: フクロウのフート、レッサーパンダのメープル、ハリネズミのブランブルを含む 15 種類のイラストキャラクター。**設定 → マスコット** のギャラリーで Live2D とイラストの全 22 キャラクターをまとめてプレビューして選べます
+- **イラストマスコット**: フクロウのフート、レッサーパンダのメープル、ハリネズミのブランブルを含む 15 種類のイラストキャラクター。**設定 → マスコット** のギャラリーで Live2D とイラストの全 21 キャラクターをまとめてプレビューして選べます
 - **動くマスコット**: すべてのキャラクターが待機モーションを繰り返し、クリック、新着通知、右クリック、**Play reaction** に反応します。システムの視差効果を減らす設定がオンのときは待機モーションの幅を抑えます
 - **インタラクティブなマスコット**: クリックでリアクション、ダブルクリックで GitChan を開く、右クリックでリアクションとメニュー（GitChan を開く、キャラクター切り替え、位置リセット、非表示、終了）
 - **いつでも表示/非表示**: 設定 → マスコット、またはトレイメニューから切り替え可能。非表示状態は保持されます
@@ -216,7 +216,7 @@ GitChan は以下の機能と変更で Gitify を拡張しています：
 1. **Live2D マスコットシステム**
    - pixi-live2d-display を使用した Live2D キャラクター表示
    - マスコット表示用の透明オーバーレイウィンドウ
-   - 7種類のキャラクターモデルをサポート
+   - 6種類の Live2D キャラクターモデルをサポート
    - 通知でトリガーされるキャラクターアニメーション
 
 2. **マスコットカスタマイズ**
@@ -250,7 +250,7 @@ GitChan は以下の機能と変更で Gitify を拡張しています：
 
 ### 追加されたアセット
 
-- `assets/live2d/` - Live2D モデルファイル（Hiyori、Haru、Mao、Natori、Mark、Rice、Wanko）
+- `assets/live2d/` - Live2D モデルファイル（Hiyori、Haru、Mao、Mark、Rice、Wanko）
 - `assets/lib/` - Live2D SDK と依存関係
   - `live2dcubismcore.min.js` - Cubism 5 Core SDK
   - `pixi.v6.min.js` - PixiJS v6
@@ -326,20 +326,15 @@ The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 ```
 
-### Live2D コンポーネント - Live2D 独自ライセンス
+### Live2D コンポーネント
 
-Live2D Cubism SDK とサンプルモデルは **Live2D の独自ライセンス** に従います：
+- **Live2D Cubism Core** · [Live2D Proprietary Software License Agreement](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html)
+- **Live2D Cubism Framework** · [Live2D Open Software License Agreement](https://www.live2d.com/eula/live2d-open-software-license-agreement_en.html)
+- **サンプルモデル** · [Free Material License Agreement](https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html) · [Terms of Use for Live2D Cubism Sample Data](https://www.live2d.com/en/learn/sample/model-terms/)
 
-- **Live2D Cubism SDK**: [Live2D Proprietary Software License Agreement](https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html) に従う
-- **サンプルモデル**: [Free Material License Agreement](https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html) に従う
+This content uses sample data owned and copyrighted by Live2D Inc. The sample data are utilized in accordance with terms and conditions set by Live2D Inc. This content itself is created at the author’s sole discretion.
 
-#### 商用利用に関する重要な注意事項
-
-- **個人/非商用利用は無料**: 個人、教育、または非商用目的で GitChan を自由に使用できます
-- **商用利用にはライセンスが必要**: GitChan を商用で使用する場合（Live2D が指定するしきい値を超える収益がある場合）、[Live2D Inc.](https://www.live2d.com/) から別途ライセンスを取得する必要があります
-- **Live2D SDK ライセンス**: 商用アプリケーションは Live2D のライセンス条項に準拠する必要があります
-
-Live2D ライセンスの詳細については、https://www.live2d.com/en/sdk/license/ をご覧ください。
+SDK リリースライセンスの要件は Live2D の契約に基づいて公開者に適用されます。公開形態と免除条件は [SDK リリースライセンスの案内](https://www.live2d.com/en/sdk/license/)をご覧ください。
 
 ### 通知サウンド - カスタム/ロイヤリティフリー
 
@@ -369,7 +364,6 @@ Live2D 技術とサンプルモデルは [Live2D Inc.](https://www.live2d.com/) 
   - Hiyori（フリー素材）
   - Haru（フリー素材）
   - Mao（フリー素材）
-  - Natori（フリー素材）
   - Mark（フリー素材）
   - Rice（フリー素材）
   - Wanko（フリー素材）
