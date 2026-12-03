@@ -83,7 +83,7 @@ export const MascotSettings: FC = () => {
               </span>
 
               <div className="grid grid-cols-4 gap-2">
-                {models.map(({ id }) => (
+                {models.map(({ id, name }) => (
                   <button
                     aria-pressed={settings.mascotModel === id}
                     className={GALLERY_CARD_CLASS}
@@ -91,7 +91,9 @@ export const MascotSettings: FC = () => {
                     disabled={disabled}
                     key={id}
                     onClick={() => updateSetting('mascotModel', id)}
-                    title={t(`mascot.${id}.description`)}
+                    title={t(`mascot.${id}.description`, {
+                      defaultValue: name,
+                    })}
                     type="button"
                   >
                     <img
@@ -100,7 +102,7 @@ export const MascotSettings: FC = () => {
                       draggable={false}
                       src={`../${getMascotPreviewPath(id)}`}
                     />
-                    {t(`mascot.${id}.name`)}
+                    {t(`mascot.${id}.name`, { defaultValue: name })}
                   </button>
                 ))}
               </div>

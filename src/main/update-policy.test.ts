@@ -14,6 +14,7 @@ import {
   type PolicyFileRead,
   parseCodesignDetails,
   readPolicyFile,
+  resolveCompanyUpdatePolicy,
   resolveUpdatePolicy,
   type UpdatePolicy,
 } from './update-policy';
@@ -52,6 +53,91 @@ const basePolicy: UpdatePolicy = {
 };
 
 describe('main/update-policy.ts', () => {
+  describe('company mirror policy', () => {
+    const mirror = 'https://updates.example.com/company/';
+
+    it('stays off without a feed even if policy enables updates', () => {
+      const policy = resolve(undefined, ok(USER, { autoUpdate: true }));
+      expect(resolveCompanyUpdatePolicy(policy, {}, undefined).enabled).toBe(
+        false,
+      );
+    });
+
+    it('uses the build feed, with runtime environment and policy taking precedence', () => {
+      const runtimeFeed = 'https://runtime.example.com/company/';
+      const env = { GITCHAN_UPDATE_FEED_URL: runtimeFeed };
+      const managed = resolve(ok(MANAGED, { feedUrl: mirror }));
+      expect(resolveCompanyUpdatePolicy(basePolicy, {}, mirror)).toMatchObject({
+        enabled: true,
+        feedUrl: mirror,
+        downloadPageUrl: mirror,
+      });
+      expect(resolveCompanyUpdatePolicy(basePolicy, env, mirror).feedUrl).toBe(
+        runtimeFeed,
+      );
+      expect(
+        resolveCompanyUpdatePolicy(managed, env, runtimeFeed).feedUrl,
+      ).toBe(mirror);
+    });
+
+    it('keeps a configured mirror off when updates are disabled', () => {
+      const env = { [DISABLE_UPDATES_ENV]: 'yes' };
+      const policy = resolve(undefined, ok(USER, { feedUrl: mirror }), env);
+      expect(resolveCompanyUpdatePolicy(policy, env, mirror)).toEqual(policy);
+    });
+
+    const rejectedFeeds = [
+      'https://github.com/gitchan-app/gitchan/releases/latest/download/',
+      'https://GitHub.COM.:8443/gitchan-app/gitchan/releases/',
+      'https://api.github.com/repos/gitchan-app/gitchan/releases/',
+      'https://Objects.GitHubUserContent.COM.:9443/releases/',
+      'https://githubusercontent.com/',
+      'https://gitchan-app.github.io/',
+      'https://github.io/',
+      'https://192.0.2.1/updates/',
+      'https://0x7f000001/updates/',
+      'https://[2001:db8::1]/updates/',
+      'http://updates.example.com/company/',
+      'https://user:secret@updates.example.com/company/',
+    ];
+
+    describe.each(['policy', 'environment'] as const)('%s feed', (source) => {
+      function resolveFeed(feedUrl: string) {
+        const env =
+          source === 'environment' ? { GITCHAN_UPDATE_FEED_URL: feedUrl } : {};
+        const policy =
+          source === 'policy'
+            ? resolve(undefined, ok(USER, { feedUrl }))
+            : basePolicy;
+        return resolveCompanyUpdatePolicy(policy, env, mirror);
+      }
+
+      it.each(rejectedFeeds)('stays off for %s', (url) => {
+        expect(resolveFeed(url).enabled).toBe(false);
+      });
+
+      it('accepts a company HTTPS mirror with a port', () => {
+        const feedUrl = 'https://updates.example.com:8443/company/';
+        expect(resolveFeed(feedUrl)).toMatchObject({ enabled: true, feedUrl });
+      });
+    });
+
+    it('rejects a blocked build feed and does not fall back after a blocked override', () => {
+      expect(
+        resolveCompanyUpdatePolicy(basePolicy, {}, rejectedFeeds[0]),
+      ).toMatchObject({ enabled: false, feedUrl: null });
+      const env = { GITCHAN_UPDATE_FEED_URL: mirror };
+      const policy = resolve(
+        undefined,
+        ok(USER, { feedUrl: rejectedFeeds[0] }),
+      );
+      expect(resolveCompanyUpdatePolicy(policy, env, mirror)).toMatchObject({
+        enabled: false,
+        feedUrl: null,
+      });
+    });
+  });
+
   describe('resolveUpdatePolicy', () => {
     it('turns updates on with the stable channel and GitHub feed by default', () => {
       expect(resolve()).toEqual(basePolicy);

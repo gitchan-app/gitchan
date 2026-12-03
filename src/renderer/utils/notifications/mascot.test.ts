@@ -35,6 +35,22 @@ describe('renderer/utils/notifications/mascot.ts', () => {
     );
   });
 
+  it('preserves the reason and adds the subject for a pull request', () => {
+    const [notification] = mockSingleAccountNotifications[0].notifications;
+    notifyMascot([
+      {
+        ...notification,
+        subject: { ...notification.subject, type: 'PullRequest' },
+      },
+    ]);
+
+    expect(window.gitify.mascot.notify).toHaveBeenCalledWith(
+      notification.reason.code,
+      expect.any(String),
+      'PullRequest',
+    );
+  });
+
   it('should notify with a translated message for every known reason', () => {
     const [notification] = mockSingleAccountNotifications[0].notifications;
 

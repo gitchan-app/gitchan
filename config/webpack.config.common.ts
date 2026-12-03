@@ -1,6 +1,16 @@
-import type webpack from 'webpack';
+import webpack from 'webpack';
+
+import { loadRigs, readEdition } from './mascot-edition';
+
+const edition = readEdition();
 
 const configuration: webpack.Configuration = {
+  plugins: [
+    new webpack.DefinePlugin({
+      __GITCHAN_EDITION__: JSON.stringify(edition),
+      __GITCHAN_RIGS__: JSON.stringify(loadRigs(edition)),
+    }),
+  ],
   module: {
     rules: [
       {

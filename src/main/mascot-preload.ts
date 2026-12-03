@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
-import { MASCOT_ILLUSTRATIONS } from '../shared/constants';
+import { MASCOT_ILLUSTRATIONS, MASCOT_MODELS } from '../shared/constants';
 import type {
   IMascotContextMenu,
   IMascotInit,
@@ -8,6 +8,11 @@ import type {
   IMascotResize,
 } from '../shared/events';
 import { EVENTS } from '../shared/events';
+import {
+  MASCOT_RIGS,
+  reactionExpression,
+  sampleRigExpression,
+} from '../shared/mascot-rigs';
 
 import {
   ARTWORK_MARGIN_PX,
@@ -28,6 +33,11 @@ import {
 } from './mascot-motion';
 
 contextBridge.exposeInMainWorld('gitchanMascot', {
+  live2dModels: Object.values(MASCOT_MODELS)
+    .filter(({ kind }) => kind === 'live2d')
+    .map(({ id, name }) => ({ id, name })),
+  rigs: MASCOT_RIGS,
+  rigExpression: { reaction: reactionExpression, sample: sampleRigExpression },
   illustratedModels: Object.keys(MASCOT_ILLUSTRATIONS),
 
   /** Pure motion helpers. The page calls them every frame to pose the mascot. */

@@ -1,6 +1,9 @@
 const path = require('node:path');
 const fs = require('node:fs');
 
+const { checkMascotPackage } = require('./check-mascot-package');
+const { readEdition } = require('../config/mascot-edition');
+
 const builderConfig = require('../config/electron-builder');
 const {
   describePlan,
@@ -31,6 +34,17 @@ const afterPack = async (context) => {
   }
 
   reportSigningPlan(platform);
+  const resources =
+    platform === 'darwin'
+      ? path.join(appOutDir, `${appName}.app`, 'Contents', 'Resources')
+      : path.join(appOutDir, 'resources');
+  const { edition, rigFiles } = checkMascotPackage(
+    path.join(resources, 'app.asar'),
+    readEdition(),
+  );
+  logAfterPackProgress(
+    `Verified ${edition} mascot assets. ${rigFiles} rig files.`,
+  );
 
   logAfterPackProgress('Completed');
 };

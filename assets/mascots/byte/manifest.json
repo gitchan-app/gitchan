@@ -1,0 +1,94 @@
+{
+  "id": "byte",
+  "name": "Byte",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [470, 757],
+  "parts": [
+    {
+      "image": "accessory-0.webp",
+      "origin": [198, 8],
+      "pivot": [21, 102],
+      "order": 10,
+      "sway": 0.08,
+      "expressions": {
+        "pullRequest": "accessory-pullrequest.webp",
+        "review": "accessory-review.webp",
+        "notification": "accessory-notification.webp",
+        "mention": "accessory-mention.webp"
+      },
+      "animations": {
+        "notification": "pulse"
+      }
+    },
+    {
+      "image": "left-eye.webp",
+      "origin": [135, 250],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "left-eye-blink.webp",
+        "tap": "left-eye-tap.webp",
+        "mention": "left-eye-mention.webp",
+        "notification": "left-eye-notification.webp",
+        "random": "left-eye-random.webp",
+        "startle": "left-eye-startle.webp"
+      },
+      "animations": {
+        "review": "scan"
+      }
+    },
+    {
+      "image": "right-eye.webp",
+      "origin": [271, 250],
+      "pivot": [0, 0],
+      "order": 21,
+      "expressions": {
+        "blink": "right-eye-blink.webp",
+        "tap": "right-eye-tap.webp",
+        "mention": "right-eye-mention.webp",
+        "notification": "right-eye-notification.webp",
+        "random": "right-eye-random.webp",
+        "startle": "right-eye-startle.webp"
+      },
+      "animations": {
+        "review": "scan"
+      }
+    },
+    {
+      "image": "mouth.webp",
+      "origin": [183, 316],
+      "pivot": [0, 0],
+      "order": 22,
+      "expressions": {
+        "blink": "mouth-blink.webp",
+        "tap": "mouth-tap.webp",
+        "review": "mouth-review.webp",
+        "mention": "mouth-mention.webp",
+        "notification": "mouth-notification.webp",
+        "random": "mouth-random.webp",
+        "startle": "mouth-startle.webp"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 0
+    },
+    {
+      "image": "screen-check-off.webp",
+      "origin": [195, 232],
+      "pivot": [38, 24],
+      "order": 29,
+      "expressions": {
+        "pullRequest": "screen-check.webp"
+      }
+    }
+  ],
+  "motions": {
+    "review": "wiggle",
+    "startle": "startle"
+  }
+}

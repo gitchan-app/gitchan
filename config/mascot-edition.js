@@ -1,0 +1,125 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '../assets/mascots');
+const editions = ['personal', 'company'];
+const licenses = ['L1', 'L2-draft', 'L3', 'L4', 'live2d-sample'];
+const expressions = [
+  'idle',
+  'blink',
+  'tap',
+  'pullRequest',
+  'review',
+  'mention',
+  'notification',
+  'random',
+  'startle',
+];
+const effects = [
+  'duck',
+  'squash',
+  'jumpShake',
+  'wiggle',
+  'spinHop',
+  'nod',
+  'startle',
+];
+const animations = ['bob', 'pulse', 'scan', 'twitch'];
+const isImage = (value) =>
+  typeof value === 'string' && /^[a-z0-9-]+\.webp$/.test(value);
+const isPoint = (value) =>
+  Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+
+function manifestFiles(manifest) {
+  return [
+    'manifest.json',
+    ...new Set([
+      manifest.preview,
+      ...Object.values(manifest.frames ?? {}),
+      ...manifest.parts.flatMap((part) => [
+        part.image,
+        ...Object.values(part.expressions ?? {}),
+      ]),
+    ]),
+  ];
+}
+
+function loadManifest(directory) {
+  const id = path.basename(directory);
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(directory, 'manifest.json'), 'utf8'),
+  );
+  const valid =
+    /^[a-z][a-z0-9-]*$/.test(id) &&
+    manifest.id === id &&
+    typeof manifest.name === 'string' &&
+    licenses.includes(manifest.license) &&
+    Array.isArray(manifest.builds) &&
+    manifest.builds.length > 0 &&
+    new Set(manifest.builds).size === manifest.builds.length &&
+    manifest.builds.every((edition) => editions.includes(edition)) &&
+    !(
+      manifest.builds.includes('company') &&
+      ['L2-draft', 'live2d-sample'].includes(manifest.license)
+    ) &&
+    Object.entries(manifest.motions ?? {}).every(
+      ([key, effect]) => expressions.includes(key) && effects.includes(effect),
+    ) &&
+    Object.entries(manifest.frames ?? {}).every(
+      ([key, file]) => expressions.includes(key) && isImage(file),
+    ) &&
+    isImage(manifest.preview) &&
+    isPoint(manifest.size) &&
+    manifest.size.every((value) => value > 0) &&
+    Array.isArray(manifest.parts) &&
+    manifest.parts.length > 0 &&
+    manifest.parts.every(
+      (part) =>
+        isImage(part.image) &&
+        isPoint(part.origin) &&
+        isPoint(part.pivot) &&
+        Number.isFinite(part.order) &&
+        (part.overFrame === undefined || typeof part.overFrame === 'boolean') &&
+        (part.sway === undefined ||
+          (Number.isFinite(part.sway) && Math.abs(part.sway) <= 0.2)) &&
+        Object.entries(part.animations ?? {}).every(
+          ([key, animation]) =>
+            expressions.includes(key) && animations.includes(animation),
+        ) &&
+        Object.entries(part.expressions ?? {}).every(
+          ([key, value]) => expressions.includes(key) && isImage(value),
+        ),
+    ) &&
+    new Set(manifest.parts.map((part) => part.order)).size ===
+      manifest.parts.length;
+
+  if (!valid) {
+    throw new Error(`Invalid mascot manifest: ${id}`);
+  }
+  for (const file of manifestFiles(manifest)) {
+    if (!fs.statSync(path.join(directory, file)).isFile()) {
+      throw new Error(`Invalid mascot asset: ${id}/${file}`);
+    }
+  }
+  return manifest;
+}
+
+function readEdition(value = process.env.GITCHAN_EDITION ?? 'personal') {
+  if (!editions.includes(value)) {
+    throw new Error(`Unknown GitChan edition: ${value}`);
+  }
+  return value;
+}
+
+function loadRigs(edition) {
+  return Object.fromEntries(
+    fs
+      .readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name !== 'previews')
+      .map((entry) => loadManifest(path.join(root, entry.name)))
+      .filter((manifest) => manifest.builds.includes(edition))
+      .map((manifest) => [manifest.id, manifest]),
+  );
+}
+
+module.exports = { loadManifest, loadRigs, manifestFiles, readEdition };

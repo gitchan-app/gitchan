@@ -14,7 +14,12 @@ export function notifyMascot(notifications: GitifyNotification[]): void {
 
   if (notifications.length === 1) {
     const reason = notifications[0].reason.code;
-    window.gitify.mascot.notify(reason, getMascotMessage(reason));
+    const message = getMascotMessage(reason);
+    if (notifications[0].subject?.type === 'PullRequest') {
+      window.gitify.mascot.notify(reason, message, 'PullRequest');
+    } else {
+      window.gitify.mascot.notify(reason, message);
+    }
     return;
   }
 

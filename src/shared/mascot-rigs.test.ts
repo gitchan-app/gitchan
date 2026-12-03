@@ -1,0 +1,162 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { resolveMascotModel, rosterForEdition } from './constants';
+import {
+  MASCOT_RIGS,
+  reactionExpression,
+  sampleRigExpression,
+} from './mascot-rigs';
+
+const {
+  loadManifest,
+  loadRigs,
+  manifestFiles,
+  readEdition,
+} = require('../../config/mascot-edition');
+
+describe('mascot rig manifests', () => {
+  it('loads the six personal rigs from their local manifests', () => {
+    expect(Object.keys(loadRigs('personal'))).toEqual([
+      'byte',
+      'dot',
+      'frost',
+      'lumi',
+      'nugget',
+      'sunny',
+    ]);
+    const manifest = loadManifest(path.resolve('assets/mascots/lumi'));
+    expect(manifest).toEqual(MASCOT_RIGS.lumi);
+    expect(manifest.parts.filter((part) => part.sway)).toHaveLength(2);
+    expect(manifest.frames).toMatchObject({ review: 'pose-review.webp' });
+    expect(manifestFiles(manifest)).toContain('pose-review.webp');
+    const sunny = loadRigs('personal').sunny;
+    expect(sunny.frames).toMatchObject({
+      idle: 'pose-idle.webp',
+      blink: 'pose-blink.webp',
+    });
+    expect(manifestFiles(sunny)).toContain('pose-blink.webp');
+    expect(sunny.parts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          overFrame: true,
+          animations: { idle: 'bob' },
+        }),
+      ]),
+    );
+  });
+
+  it('accepts baked full frame variants and rejects unapproved company art', () => {
+    const temp = fs.mkdtempSync(
+      path.join(os.tmpdir(), 'gitchan-rig-manifest-'),
+    );
+    const model = path.join(temp, 'baked');
+    try {
+      fs.mkdirSync(model);
+      const files = ['neutral.webp', 'blink.webp'];
+      for (const file of files) {
+        fs.copyFileSync(
+          path.resolve('assets/mascots/dot/body.webp'),
+          path.join(model, file),
+        );
+      }
+      const manifest = {
+        id: 'baked',
+        name: 'Baked',
+        license: 'L3',
+        builds: ['company'],
+        preview: 'neutral.webp',
+        size: [600, 900],
+        parts: [
+          {
+            image: 'neutral.webp',
+            origin: [0, 0],
+            pivot: [300, 450],
+            order: 0,
+            expressions: { blink: 'blink.webp' },
+          },
+        ],
+      };
+      const write = () =>
+        fs.writeFileSync(
+          path.join(model, 'manifest.json'),
+          JSON.stringify(manifest),
+        );
+      write();
+      expect(loadManifest(model)).toEqual(manifest);
+      manifest.license = 'L2-draft';
+      write();
+      expect(() => loadManifest(model)).toThrow(
+        'Invalid mascot manifest: baked',
+      );
+      manifest.license = 'L3';
+      const unsafeFrame = { ...manifest, frames: { tap: '../neutral.webp' } };
+      fs.writeFileSync(
+        path.join(model, 'manifest.json'),
+        JSON.stringify(unsafeFrame),
+      );
+      expect(() => loadManifest(model)).toThrow(
+        'Invalid mascot manifest: baked',
+      );
+      manifest.parts[0].image = '../neutral.webp';
+      write();
+      expect(() => loadManifest(model)).toThrow(
+        'Invalid mascot manifest: baked',
+      );
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  });
+
+  it('filters personal art and supplies the appropriate fallback', () => {
+    expect(Object.keys(loadRigs('company'))).toEqual([]);
+    expect(Object.keys(rosterForEdition('company'))).toHaveLength(15);
+    expect(rosterForEdition('company').sprout.license).toBe('unverified');
+    expect(resolveMascotModel('lumi', 'personal')).toBe('lumi');
+    expect(resolveMascotModel('lumi', 'company')).toBe('hoot');
+    expect(resolveMascotModel('hiyori', 'company')).toBe('hoot');
+    expect(resolveMascotModel('hoot', 'company')).toBe('hoot');
+    expect(resolveMascotModel('__proto__', 'personal')).toBe('hiyori');
+    expect(() => readEdition('typo')).toThrow('Unknown GitChan edition');
+  });
+});
+
+describe('mascot rig expressions', () => {
+  it('prioritizes the reason over the pull request subject', () => {
+    expect(
+      reactionExpression('notification', 'review_requested', 'PullRequest'),
+    ).toBe('review');
+    expect(reactionExpression('notification', 'mention', 'PullRequest')).toBe(
+      'mention',
+    );
+    expect(reactionExpression('notification', 'team_mention')).toBe('mention');
+    expect(
+      reactionExpression('notification', 'subscribed', 'PullRequest'),
+    ).toBe('pullRequest');
+    expect(reactionExpression('notification', 'multiple')).toBe('notification');
+    expect(reactionExpression('notification', '__proto__')).toBe(
+      'notification',
+    );
+    expect(reactionExpression('rightClick')).toBe('startle');
+    expect(reactionExpression('tap')).toBe('tap');
+    expect(reactionExpression('random')).toBe('random');
+  });
+
+  it('blinks for 140 ms every 4.2 s and suppresses idle blinks with reduced motion', () => {
+    expect(sampleRigExpression(4059, false)).toBe('idle');
+    expect(sampleRigExpression(4060, false)).toBe('blink');
+    expect(sampleRigExpression(4199, false)).toBe('blink');
+    expect(sampleRigExpression(4200, false)).toBe('idle');
+    expect(sampleRigExpression(8260, false)).toBe('blink');
+    expect(sampleRigExpression(8260, true)).toBe('idle');
+  });
+
+  it('holds a reaction over an idle blink until the timer expires', () => {
+    const reaction = { expression: 'tap', untilMs: 4100 } as const;
+    expect(sampleRigExpression(4099, false, reaction)).toBe('tap');
+    expect(sampleRigExpression(4099, true, reaction)).toBe('tap');
+    expect(sampleRigExpression(4100, false, reaction)).toBe('blink');
+    expect(sampleRigExpression(4100, true, reaction)).toBe('idle');
+  });
+});

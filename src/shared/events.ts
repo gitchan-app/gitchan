@@ -80,6 +80,7 @@ export interface IOpenExternal {
 
 export interface IMascotNotification {
   type: string;
+  subject?: string;
   message: string;
 }
 
