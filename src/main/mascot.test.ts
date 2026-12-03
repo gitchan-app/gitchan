@@ -875,11 +875,17 @@ describe('main/mascot', () => {
           'Comet',
           'Bramble',
           'Byte',
+          'Coral',
           'Dot',
           'Frost',
           'Lumi',
+          'Nova',
           'Nugget',
+          'Rook',
+          'Stella',
           'Sunny',
+          'Vesper',
+          'Yuzu',
         ]);
         expect(submenu.every((item) => item.type === 'radio')).toBe(true);
         expect(submenu.find((item) => item.checked).label).toBe('Hiyori');

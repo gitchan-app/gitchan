@@ -485,6 +485,21 @@ exports[`renderer/components/settings/MascotSettings.tsx should render itself & 
                 <button
                   aria-pressed="false"
                   class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-coral"
+                  title="Coral"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/coral/preview.webp"
+                  />
+                  Coral
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
                   data-testid="settings-mascot-card-dot"
                   title="Dot"
                   type="button"
@@ -530,6 +545,21 @@ exports[`renderer/components/settings/MascotSettings.tsx should render itself & 
                 <button
                   aria-pressed="false"
                   class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-nova"
+                  title="Nova"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/nova/preview.webp"
+                  />
+                  Nova
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
                   data-testid="settings-mascot-card-nugget"
                   title="Nugget"
                   type="button"
@@ -545,6 +575,36 @@ exports[`renderer/components/settings/MascotSettings.tsx should render itself & 
                 <button
                   aria-pressed="false"
                   class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-rook"
+                  title="Rook"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/rook/preview.webp"
+                  />
+                  Rook
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-stella"
+                  title="Stella"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/stella/preview.webp"
+                  />
+                  Stella
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
                   data-testid="settings-mascot-card-sunny"
                   title="Sunny"
                   type="button"
@@ -556,6 +616,36 @@ exports[`renderer/components/settings/MascotSettings.tsx should render itself & 
                     src="../assets/mascots/sunny/preview.webp"
                   />
                   Sunny
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-vesper"
+                  title="Vesper"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/vesper/preview.webp"
+                  />
+                  Vesper
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-yuzu"
+                  title="Yuzu"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/yuzu/preview.webp"
+                  />
+                  Yuzu
                 </button>
               </div>
             </div>

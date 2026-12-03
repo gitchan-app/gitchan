@@ -17,14 +17,20 @@ const {
 } = require('../../config/mascot-edition');
 
 describe('mascot rig manifests', () => {
-  it('loads the six personal rigs from their local manifests', () => {
+  it('loads the twelve personal rigs from their local manifests', () => {
     expect(Object.keys(loadRigs('personal'))).toEqual([
       'byte',
+      'coral',
       'dot',
       'frost',
       'lumi',
+      'nova',
       'nugget',
+      'rook',
+      'stella',
       'sunny',
+      'vesper',
+      'yuzu',
     ]);
     const manifest = loadManifest(path.resolve('assets/mascots/lumi'));
     expect(manifest).toEqual(MASCOT_RIGS.lumi);
@@ -44,6 +50,71 @@ describe('mascot rig manifests', () => {
           animations: { idle: 'bob' },
         }),
       ]),
+    );
+  });
+
+  it.each([
+    'coral',
+    'nova',
+    'rook',
+    'stella',
+    'vesper',
+    'yuzu',
+  ])('ships %s with personal-only art and all catalog reactions', (id) => {
+    const manifest = loadManifest(path.resolve('assets/mascots', id));
+    const roster = rosterForEdition('personal');
+    expect(Object.keys(roster)).toHaveLength(33);
+    expect(manifest).toMatchObject({
+      license: 'L2-draft',
+      builds: ['personal'],
+      frames: {
+        tap: 'pose-tap.webp',
+        mention: 'pose-tap.webp',
+        review: 'pose-review.webp',
+        pullRequest: 'pose-pull-request.webp',
+        random: 'pose-pull-request.webp',
+        notification: 'pose-notification.webp',
+        startle: 'pose-startle.webp',
+      },
+    });
+    expect(Object.keys(manifest.poseRegions).sort()).toEqual(
+      Object.keys(manifest.frames).sort(),
+    );
+    const tapBottom = Math.max(
+      ...manifest.poseRegions.tap.bounds.map((box) => box[3]),
+    );
+    expect(tapBottom).toBeLessThan(manifest.size[1] * 0.75);
+    expect(manifest.parts.filter((part) => part.poseLayer)).toHaveLength(1);
+    expect(manifest.parts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          image: 'body.webp',
+          expressions: { blink: 'body-blink.webp' },
+        }),
+        expect.objectContaining({
+          overFrame: true,
+          expressions: { mention: 'signal-mention.webp' },
+        }),
+        expect.objectContaining({
+          overFrame: true,
+          expressions: { random: 'signal-random.webp' },
+        }),
+      ]),
+    );
+    expect(resolveMascotModel(id, 'personal')).toBe(id);
+    expect(resolveMascotModel(id, 'company')).toBe('hoot');
+  });
+
+  it('keeps Nova’s star orbit active for both frames that show it', () => {
+    expect(MASCOT_RIGS.nova.parts).toContainEqual(
+      expect.objectContaining({
+        overFrame: true,
+        expressions: {
+          pullRequest: 'orbiting-star.webp',
+          random: 'orbiting-star.webp',
+        },
+        animations: { pullRequest: 'orbit', random: 'orbit' },
+      }),
     );
   });
 

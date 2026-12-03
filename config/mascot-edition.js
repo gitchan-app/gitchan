@@ -24,7 +24,7 @@ const effects = [
   'nod',
   'startle',
 ];
-const animations = ['bob', 'pulse', 'scan', 'twitch'];
+const animations = ['bob', 'orbit', 'pulse', 'scan', 'twitch'];
 const isImage = (value) =>
   typeof value === 'string' && /^[a-z0-9-]+\.webp$/.test(value);
 const isPoint = (value) =>
@@ -42,6 +42,45 @@ function manifestFiles(manifest) {
       ]),
     ]),
   ];
+}
+
+function validPoseRegions({ poseRegions, frames, parts, size }) {
+  const poseLayers = parts.filter((part) => part.poseLayer);
+  if (!poseRegions) {
+    return poseLayers.length === 0;
+  }
+  const [layer] = poseLayers;
+  const events = expressions.filter((key) => key !== 'idle' && key !== 'blink');
+  return (
+    poseLayers.length === 1 &&
+    layer.origin.every((value) => value === 0) &&
+    layer.pivot.every((value) => value === 0) &&
+    !layer.sway &&
+    Object.keys(layer.animations ?? {}).length === 0 &&
+    Object.keys(poseRegions).length === events.length &&
+    events.every((key) => {
+      const region = poseRegions[key];
+      return (
+        isImage(frames?.[key]) &&
+        typeof region?.subject === 'string' &&
+        region.subject.trim().length > 0 &&
+        Array.isArray(region.bounds) &&
+        region.bounds.length > 0 &&
+        region.bounds.every(
+          (box) =>
+            Array.isArray(box) &&
+            box.length === 4 &&
+            box.every(Number.isInteger) &&
+            box[0] >= 0 &&
+            box[1] >= 0 &&
+            box[0] < box[2] &&
+            box[1] < box[3] &&
+            box[2] <= size[0] &&
+            box[3] <= size[1],
+        )
+      );
+    })
+  );
 }
 
 function loadManifest(directory) {
@@ -79,6 +118,7 @@ function loadManifest(directory) {
         isPoint(part.origin) &&
         isPoint(part.pivot) &&
         Number.isFinite(part.order) &&
+        (part.poseLayer === undefined || typeof part.poseLayer === 'boolean') &&
         (part.overFrame === undefined || typeof part.overFrame === 'boolean') &&
         (part.sway === undefined ||
           (Number.isFinite(part.sway) && Math.abs(part.sway) <= 0.2)) &&
@@ -91,7 +131,8 @@ function loadManifest(directory) {
         ),
     ) &&
     new Set(manifest.parts.map((part) => part.order)).size ===
-      manifest.parts.length;
+      manifest.parts.length &&
+    validPoseRegions(manifest);
 
   if (!valid) {
     throw new Error(`Invalid mascot manifest: ${id}`);

@@ -18,8 +18,9 @@ export interface IRigPart {
   order: number;
   sway?: number;
   overFrame?: boolean;
+  poseLayer?: boolean;
   animations?: Partial<
-    Record<RigExpression, 'bob' | 'pulse' | 'scan' | 'twitch'>
+    Record<RigExpression, 'bob' | 'orbit' | 'pulse' | 'scan' | 'twitch'>
   >;
   expressions?: Partial<Record<RigExpression, string>>;
 }
@@ -33,6 +34,12 @@ export interface IRigManifest {
   size: [number, number];
   parts: IRigPart[];
   frames?: Partial<Record<RigExpression, string>>;
+  poseRegions?: Partial<
+    Record<
+      RigExpression,
+      { subject: string; bounds: [number, number, number, number][] }
+    >
+  >;
   motions?: Partial<
     Record<
       RigExpression,

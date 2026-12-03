@@ -1,0 +1,176 @@
+{
+  "id": "nova",
+  "name": "Nova",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [512, 512],
+  "parts": [
+    {
+      "image": "ponytail-tip.webp",
+      "origin": [328, 131],
+      "pivot": [12, 6],
+      "order": 10,
+      "sway": 0.034,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "cape-hem.webp",
+      "origin": [185, 150],
+      "pivot": [27, 5],
+      "order": 11,
+      "sway": -0.028,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [364, 46],
+      "pivot": [32, 24],
+      "order": 30,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [363, 45],
+      "pivot": [32, 24],
+      "order": 31,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [110, 50],
+      "pivot": [38, 32],
+      "order": 40,
+      "sway": 0,
+      "overFrame": true,
+      "expressions": {
+        "pullRequest": "orbiting-star.webp",
+        "random": "orbiting-star.webp"
+      },
+      "animations": {
+        "pullRequest": "orbit",
+        "random": "orbit"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [415, 40],
+      "pivot": [37, 37],
+      "order": 41,
+      "sway": 0,
+      "overFrame": true,
+      "expressions": {
+        "notification": "ponytail-sparks.webp"
+      },
+      "animations": {
+        "notification": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "mention": "wiggle",
+    "notification": "wiggle",
+    "pullRequest": "nod",
+    "startle": "duck"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "wink and finger star",
+      "bounds": [[0, 0, 512, 270], [320, 123, 391, 236], [181, 146, 224, 191]]
+    },
+    "review": {
+      "subject": "bow and cape spread",
+      "bounds": [[0, 0, 512, 308], [320, 123, 391, 236], [181, 146, 224, 191]]
+    },
+    "notification": {
+      "subject": "ponytail and stars",
+      "bounds": [
+        [0, 0, 512, 277],
+        [320, 123, 391, 236],
+        [181, 146, 224, 191],
+        [400, 25, 486, 139]
+      ]
+    },
+    "startle": {
+      "subject": "cape at the face",
+      "bounds": [[0, 0, 512, 275], [320, 123, 391, 236], [181, 146, 224, 191]]
+    },
+    "pullRequest": {
+      "subject": "palm and orbiting star",
+      "bounds": [
+        [0, 0, 512, 272],
+        [320, 123, 391, 236],
+        [181, 146, 224, 191],
+        [95, 35, 203, 120]
+      ]
+    },
+    "mention": {
+      "subject": "wink and finger star, with separate mention indicator",
+      "bounds": [
+        [0, 0, 512, 270],
+        [320, 123, 391, 236],
+        [181, 146, 224, 191],
+        [349, 31, 443, 109]
+      ]
+    },
+    "random": {
+      "subject": "palm and orbiting star, with separate sparkle indicator",
+      "bounds": [
+        [0, 0, 512, 272],
+        [320, 123, 391, 236],
+        [181, 146, 224, 191],
+        [348, 30, 442, 108],
+        [95, 35, 203, 120]
+      ]
+    }
+  }
+}

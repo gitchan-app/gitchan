@@ -1,0 +1,123 @@
+{
+  "id": "coral",
+  "name": "Coral",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [512, 512],
+  "parts": [
+    {
+      "image": "dance-marks.webp",
+      "origin": [174, 37],
+      "pivot": [7, 24],
+      "order": 10,
+      "sway": 0.035,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [340, 49],
+      "pivot": [32, 24],
+      "order": 30,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [334, 36],
+      "pivot": [32, 24],
+      "order": 31,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [344, 55],
+      "pivot": [5, 26],
+      "order": 40,
+      "sway": 0,
+      "overFrame": true,
+      "expressions": {
+        "notification": "headphone-rays.webp"
+      },
+      "animations": {
+        "notification": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "mention": "wiggle",
+    "notification": "wiggle",
+    "pullRequest": "jumpShake",
+    "startle": "startle"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "thumb and smile",
+      "bounds": [[0, 0, 512, 233], [169, 32, 205, 82]]
+    },
+    "review": {
+      "subject": "headphones and lean",
+      "bounds": [[0, 0, 512, 320], [169, 32, 205, 82]]
+    },
+    "notification": {
+      "subject": "headphone light and step",
+      "bounds": [[149, 13, 398, 479], [169, 32, 205, 82], [329, 40, 382, 108]]
+    },
+    "startle": {
+      "subject": "startled backward step",
+      "bounds": [[111, 13, 381, 479], [169, 32, 205, 82]]
+    },
+    "pullRequest": {
+      "subject": "pointing arm",
+      "bounds": [[0, 0, 512, 237], [169, 32, 205, 82]]
+    },
+    "mention": {
+      "subject": "thumb and smile, with separate mention indicator",
+      "bounds": [[0, 0, 512, 233], [169, 32, 205, 82], [325, 34, 419, 112]]
+    },
+    "random": {
+      "subject": "pointing arm, with separate sparkle indicator",
+      "bounds": [[0, 0, 512, 237], [169, 32, 205, 82], [319, 21, 413, 99]]
+    }
+  }
+}

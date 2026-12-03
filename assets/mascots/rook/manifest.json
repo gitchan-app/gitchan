@@ -1,0 +1,118 @@
+{
+  "id": "rook",
+  "name": "Rook",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [512, 512],
+  "parts": [
+    {
+      "image": "ribbon-tip.webp",
+      "origin": [228, 280],
+      "pivot": [18, 7],
+      "order": 10,
+      "sway": -0.038,
+      "expressions": {
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [316, 46],
+      "pivot": [32, 24],
+      "order": 30,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [363, 43],
+      "pivot": [32, 24],
+      "order": 31,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [328, 48],
+      "pivot": [-1, 23],
+      "order": 40,
+      "sway": 0,
+      "overFrame": true,
+      "expressions": {
+        "notification": "led-rays.webp"
+      },
+      "animations": {
+        "notification": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "wiggle",
+    "review": "nod",
+    "mention": "wiggle",
+    "notification": "jumpShake",
+    "pullRequest": "nod",
+    "startle": "startle"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "wave and quick smile",
+      "bounds": [[0, 0, 512, 284]]
+    },
+    "review": {
+      "subject": "headset and nod",
+      "bounds": [[0, 0, 512, 291]]
+    },
+    "notification": {
+      "subject": "jump and earring light",
+      "bounds": [[185, 7, 367, 491], [222, 274, 254, 334], [313, 33, 360, 92]]
+    },
+    "startle": {
+      "subject": "step back and raised hand",
+      "bounds": [[144, 10, 343, 493], [222, 274, 254, 334]]
+    },
+    "pullRequest": {
+      "subject": "pointing arm and torso",
+      "bounds": [[0, 0, 512, 292]]
+    },
+    "mention": {
+      "subject": "wave and quick smile, with separate mention indicator",
+      "bounds": [[0, 0, 512, 284], [301, 31, 395, 109]]
+    },
+    "random": {
+      "subject": "pointing arm and torso, with separate sparkle indicator",
+      "bounds": [[0, 0, 512, 292], [348, 28, 442, 106]]
+    }
+  }
+}

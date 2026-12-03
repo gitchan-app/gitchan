@@ -1,0 +1,167 @@
+{
+  "id": "yuzu",
+  "name": "Yuzu",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [512, 512],
+  "parts": [
+    {
+      "image": "orange-pom.webp",
+      "origin": [114, 223],
+      "pivot": [63, 25],
+      "order": 10,
+      "sway": 0.073,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "lime-pom.webp",
+      "origin": [323, 230],
+      "pivot": [30, 19],
+      "order": 11,
+      "sway": -0.072,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [376, 44],
+      "pivot": [32, 24],
+      "order": 30,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [399, 45],
+      "pivot": [32, 24],
+      "order": 31,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [89, 9],
+      "pivot": [60, 66],
+      "order": 40,
+      "sway": 0.085,
+      "overFrame": true,
+      "expressions": {
+        "pullRequest": "cheer-orange.webp",
+        "random": "cheer-orange.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [331, 13],
+      "pivot": [14, 62],
+      "order": 41,
+      "sway": -0.085,
+      "overFrame": true,
+      "expressions": {
+        "pullRequest": "cheer-lime.webp",
+        "random": "cheer-lime.webp"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "wiggle",
+    "review": "nod",
+    "mention": "jumpShake",
+    "notification": "jumpShake",
+    "pullRequest": "jumpShake",
+    "startle": "duck"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "peace sign and wink",
+      "bounds": [[0, 0, 512, 348], [101, 210, 222, 332], [310, 217, 432, 336]]
+    },
+    "review": {
+      "subject": "megaphone and arm",
+      "bounds": [[0, 0, 512, 346], [101, 210, 222, 332], [310, 217, 432, 336]]
+    },
+    "notification": {
+      "subject": "high kick and pom poms",
+      "bounds": [[81, 9, 449, 494], [101, 210, 222, 332], [310, 217, 432, 336]]
+    },
+    "startle": {
+      "subject": "pom poms against face",
+      "bounds": [[0, 0, 512, 242], [101, 210, 222, 332], [310, 217, 432, 336]]
+    },
+    "pullRequest": {
+      "subject": "raised pom poms and arms",
+      "bounds": [
+        [0, 0, 512, 346],
+        [101, 210, 222, 332],
+        [310, 217, 432, 336],
+        [74, 0, 208, 118],
+        [317, 0, 437, 121]
+      ]
+    },
+    "mention": {
+      "subject": "peace sign and wink, with separate mention indicator",
+      "bounds": [
+        [0, 0, 512, 348],
+        [101, 210, 222, 332],
+        [310, 217, 432, 336],
+        [361, 29, 455, 107]
+      ]
+    },
+    "random": {
+      "subject": "raised pom poms and arms, with separate sparkle indicator",
+      "bounds": [
+        [0, 0, 512, 346],
+        [101, 210, 222, 332],
+        [310, 217, 432, 336],
+        [384, 30, 478, 108],
+        [74, 0, 208, 118],
+        [317, 0, 437, 121]
+      ]
+    }
+  }
+}
