@@ -620,6 +620,21 @@ exports[`renderer/components/settings/MascotSettings.tsx should render itself & 
                 <button
                   aria-pressed="false"
                   class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-mira"
+                  title="Mira"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/mira/preview.webp"
+                  />
+                  Mira
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
                   data-testid="settings-mascot-card-nova"
                   title="Nova"
                   type="button"
@@ -646,6 +661,21 @@ exports[`renderer/components/settings/MascotSettings.tsx should render itself & 
                     src="../assets/mascots/nugget/preview.webp"
                   />
                   Nugget
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-penny"
+                  title="Penny"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/penny/preview.webp"
+                  />
+                  Penny
                 </button>
                 <button
                   aria-pressed="false"
@@ -691,6 +721,21 @@ exports[`renderer/components/settings/MascotSettings.tsx should render itself & 
                     src="../assets/mascots/sunny/preview.webp"
                   />
                   Sunny
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-tofu"
+                  title="Tofu"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/tofu/preview.webp"
+                  />
+                  Tofu
                 </button>
                 <button
                   aria-pressed="false"

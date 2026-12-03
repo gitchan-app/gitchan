@@ -30,13 +30,29 @@ const isImage = (value) =>
 const isPoint = (value) =>
   Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 
+function validIntroFrames(intro) {
+  const frames = Array.isArray(intro) ? intro : [intro];
+  return (
+    frames.length > 0 &&
+    frames.every(
+      (frame) =>
+        isImage(frame?.image) &&
+        Number.isInteger(frame.durationMs) &&
+        frame.durationMs > 0,
+    ) &&
+    frames.reduce((duration, frame) => duration + frame.durationMs, 0) <= 900
+  );
+}
+
 function manifestFiles(manifest) {
   return [
     'manifest.json',
     ...new Set([
       manifest.preview,
       ...Object.values(manifest.frames ?? {}),
-      ...Object.values(manifest.introFrames ?? {}).map(({ image }) => image),
+      ...Object.values(manifest.introFrames ?? {})
+        .flat()
+        .map(({ image }) => image),
       ...manifest.parts.flatMap((part) => [
         part.image,
         ...Object.values(part.expressions ?? {}),
@@ -52,6 +68,9 @@ function validPoseRegions({ poseRegions, frames, parts, size }) {
   }
   const [layer] = poseLayers;
   const events = expressions.filter((key) => key !== 'idle' && key !== 'blink');
+  if (frames?.idleStretch) {
+    events.push('idleStretch');
+  }
   return (
     poseLayers.length === 1 &&
     layer.origin.every((value) => value === 0) &&
@@ -105,19 +124,21 @@ function loadManifest(directory) {
     Object.entries(manifest.motions ?? {}).every(
       ([key, effect]) => expressions.includes(key) && effects.includes(effect),
     ) &&
+    (manifest.idleStretch === undefined
+      ? manifest.frames?.idleStretch === undefined
+      : manifest.idleStretch === true &&
+        Boolean(manifest.poseRegions) &&
+        isImage(manifest.frames?.idleStretch)) &&
     Object.entries(manifest.frames ?? {}).every(
-      ([key, file]) => expressions.includes(key) && isImage(file),
+      ([key, file]) =>
+        (expressions.includes(key) || key === 'idleStretch') && isImage(file),
     ) &&
     Object.entries(manifest.introFrames ?? {}).every(
       ([key, intro]) =>
         key !== 'idle' &&
         key !== 'blink' &&
         isImage(manifest.frames?.[key]) &&
-        intro &&
-        isImage(intro.image) &&
-        Number.isInteger(intro.durationMs) &&
-        intro.durationMs > 0 &&
-        intro.durationMs < 900,
+        validIntroFrames(intro),
     ) &&
     isImage(manifest.preview) &&
     isPoint(manifest.size) &&

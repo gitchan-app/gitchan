@@ -1,0 +1,100 @@
+{
+  "id": "mira",
+  "name": "Mira",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [223, 512],
+  "parts": [
+    {
+      "image": "signal-off.webp",
+      "origin": [155, 50],
+      "pivot": [32, 24],
+      "order": 50,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [126, 44],
+      "pivot": [32, 24],
+      "order": 51,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "notification": "nod",
+    "pullRequest": "nod",
+    "startle": "duck"
+  },
+  "frames": {
+    "idle": "body.webp",
+    "blink": "body-blink.webp",
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp",
+    "idleStretch": "pose-idle-stretch.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "waving hand, sleeve and greeting",
+      "bounds": [[0, 0, 223, 264], [0, 0, 55, 320]]
+    },
+    "review": {
+      "subject": "glasses, downward gaze and open laptop",
+      "bounds": [[0, 0, 223, 270], [0, 0, 55, 320]]
+    },
+    "notification": {
+      "subject": "perked hood ears and surprised face",
+      "bounds": [[0, 0, 197, 128]]
+    },
+    "startle": {
+      "subject": "startled face and hands holding the hood",
+      "bounds": [[0, 0, 223, 270], [0, 0, 55, 320]]
+    },
+    "pullRequest": {
+      "subject": "arms, smiling face and open laptop screen",
+      "bounds": [[0, 0, 223, 270], [0, 0, 55, 320]]
+    },
+    "mention": {
+      "subject": "waving hand, sleeve and greeting, with separate mention indicator",
+      "bounds": [[0, 0, 223, 264], [0, 0, 55, 320], [140, 35, 223, 113]]
+    },
+    "random": {
+      "subject": "arms, smiling face and open laptop screen, with separate sparkle indicator",
+      "bounds": [[0, 0, 223, 270], [0, 0, 55, 320], [111, 29, 205, 107]]
+    },
+    "idleStretch": {
+      "subject": "one arm and sleeve stretch overhead, with lower pose retained",
+      "bounds": [[0, 0, 128, 151], [0, 151, 84, 319]]
+    }
+  },
+  "idleStretch": true
+}

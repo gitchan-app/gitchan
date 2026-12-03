@@ -139,7 +139,7 @@ describe('main/mascot-state', () => {
     });
 
     it('accepts every character in the roster', () => {
-      expect(Object.keys(MASCOT_MODELS)).toHaveLength(38);
+      expect(Object.keys(MASCOT_MODELS)).toHaveLength(41);
 
       for (const id of Object.keys(MASCOT_MODELS)) {
         expect(isMascotModelId(id)).toBe(true);

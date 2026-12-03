@@ -3,6 +3,7 @@ export type MascotEdition = 'personal' | 'company';
 export type RigExpression =
   | 'idle'
   | 'blink'
+  | 'idleStretch'
   | 'tap'
   | 'pullRequest'
   | 'review'
@@ -25,6 +26,11 @@ export interface IRigPart {
   expressions?: Partial<Record<RigExpression, string>>;
 }
 
+interface IRigIntroFrame {
+  image: string;
+  durationMs: number;
+}
+
 export interface IRigManifest {
   id: string;
   name: string;
@@ -34,8 +40,9 @@ export interface IRigManifest {
   size: [number, number];
   parts: IRigPart[];
   frames?: Partial<Record<RigExpression, string>>;
+  idleStretch?: boolean;
   introFrames?: Partial<
-    Record<RigExpression, { image: string; durationMs: number }>
+    Record<RigExpression, IRigIntroFrame | IRigIntroFrame[]>
   >;
   poseRegions?: Partial<
     Record<
@@ -89,9 +96,19 @@ export function sampleRigExpression(
   nowMs: number,
   reducedMotion: boolean,
   reaction?: { expression: RigExpression; untilMs: number },
+  idleStretch = false,
 ): RigExpression {
   if (reaction && nowMs < reaction.untilMs) {
     return reaction.expression;
   }
-  return !reducedMotion && nowMs % 4200 >= 4060 ? 'blink' : 'idle';
+  if (reducedMotion) {
+    return 'idle';
+  }
+  if (nowMs % 4200 >= 4060) {
+    return 'blink';
+  }
+  const stretchPhase = nowMs % 21000;
+  return idleStretch && stretchPhase >= 18000 && stretchPhase < 19200
+    ? 'idleStretch'
+    : 'idle';
 }

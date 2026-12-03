@@ -17,7 +17,7 @@ const {
 } = require('../../config/mascot-edition');
 
 describe('mascot rig manifests', () => {
-  it('loads the seventeen personal rigs from their local manifests', () => {
+  it('loads the twenty personal rigs from their local manifests', () => {
     expect(Object.keys(loadRigs('personal'))).toEqual([
       'aria',
       'biscuit',
@@ -29,11 +29,14 @@ describe('mascot rig manifests', () => {
       'frost',
       'kitsu',
       'lumi',
+      'mira',
       'nova',
       'nugget',
+      'penny',
       'rook',
       'stella',
       'sunny',
+      'tofu',
       'vesper',
       'yuzu',
     ]);
@@ -68,7 +71,7 @@ describe('mascot rig manifests', () => {
   ])('ships %s with personal-only art and all catalog reactions', (id) => {
     const manifest = loadManifest(path.resolve('assets/mascots', id));
     const roster = rosterForEdition('personal');
-    expect(Object.keys(roster)).toHaveLength(38);
+    expect(Object.keys(roster)).toHaveLength(41);
     expect(manifest).toMatchObject({
       license: 'L2-draft',
       builds: ['personal'],
@@ -147,6 +150,43 @@ describe('mascot rig manifests', () => {
     expect(resolveMascotModel(id, 'company')).toBe('hoot');
   });
 
+  it.each([
+    'mira',
+    'penny',
+    'tofu',
+  ])('packages the registered baked frames for %s in the personal edition', (id) => {
+    const manifest = loadManifest(path.resolve('assets/mascots', id));
+    expect(manifest).toMatchObject({
+      builds: ['personal'],
+      license: 'L2-draft',
+      frames: {
+        idle: 'body.webp',
+        blink: 'body-blink.webp',
+        tap: 'pose-tap.webp',
+        review: 'pose-review.webp',
+        notification: 'pose-notification.webp',
+        startle: 'pose-startle.webp',
+        pullRequest: 'pose-pull-request.webp',
+        mention: 'pose-tap.webp',
+        random: 'pose-pull-request.webp',
+      },
+    });
+    expect(Object.keys(manifest.poseRegions)).toHaveLength(
+      id === 'mira' ? 8 : 7,
+    );
+    if (id === 'mira') {
+      expect(manifest).toMatchObject({
+        idleStretch: true,
+        frames: { idleStretch: 'pose-idle-stretch.webp' },
+      });
+    }
+    expect(
+      manifest.parts.filter((part: { poseLayer?: boolean }) => part.poseLayer),
+    ).toHaveLength(1);
+    expect(resolveMascotModel(id, 'personal')).toBe(id);
+    expect(resolveMascotModel(id, 'company')).toBe('hoot');
+  });
+
   it('packages the short yawn and fold frames and Aria’s registered blink', () => {
     const personal = loadRigs('personal');
     expect(personal.fluffle.introFrames.tap).toEqual({
@@ -163,6 +203,38 @@ describe('mascot rig manifests', () => {
       idle: 'body.webp',
       blink: 'body-blink.webp',
     });
+  });
+
+  it('packages Penny’s registered letter and walking sequences', () => {
+    const personal = loadRigs('personal');
+    const penny = personal.penny;
+    const letter = penny.introFrames.pullRequest;
+    const walk = penny.introFrames.notification;
+    expect(letter.map(({ image }) => image)).toEqual([
+      'pose-letter-reach.webp',
+      'pose-letter-withdraw.webp',
+      'pose-letter-lift.webp',
+      'pose-letter-wave.webp',
+      'pose-letter-lift.webp',
+      'pose-letter-wave.webp',
+    ]);
+    expect(walk.map(({ image }) => image)).toEqual([
+      'pose-notification.webp',
+      'pose-walk-settle.webp',
+      'pose-walk-left.webp',
+      'pose-notification.webp',
+      'pose-walk-settle.webp',
+    ]);
+    const files = manifestFiles(penny);
+    for (const frames of [letter, walk]) {
+      expect(frames.reduce((ms, { durationMs }) => ms + durationMs, 0)).toBe(
+        900,
+      );
+      for (const { image } of frames) {
+        expect(files).toContain(image);
+      }
+    }
+    expect(loadRigs('company').penny).toBeUndefined();
   });
 
   it('keeps Nova’s star orbit active for both frames that show it', () => {
@@ -281,6 +353,27 @@ describe('mascot rig expressions', () => {
     expect(sampleRigExpression(4200, false)).toBe('idle');
     expect(sampleRigExpression(8260, false)).toBe('blink');
     expect(sampleRigExpression(8260, true)).toBe('idle');
+  });
+
+  it('samples a periodic idle stretch on rigs that opt in', () => {
+    expect(sampleRigExpression(17999, false, undefined, true)).toBe('idle');
+    expect(sampleRigExpression(18000, false, undefined, true)).toBe(
+      'idleStretch',
+    );
+    expect(sampleRigExpression(19199, false, undefined, true)).toBe(
+      'idleStretch',
+    );
+    expect(sampleRigExpression(19200, false, undefined, true)).toBe('idle');
+    expect(sampleRigExpression(39000, false, undefined, true)).toBe(
+      'idleStretch',
+    );
+    expect(sampleRigExpression(18000, true, undefined, true)).toBe('idle');
+    expect(sampleRigExpression(18000, false)).toBe('idle');
+    const reaction = { expression: 'tap', untilMs: 18100 } as const;
+    expect(sampleRigExpression(18000, false, reaction, true)).toBe('tap');
+    expect(sampleRigExpression(18100, false, reaction, true)).toBe(
+      'idleStretch',
+    );
   });
 
   it('holds a reaction over an idle blink until the timer expires', () => {
