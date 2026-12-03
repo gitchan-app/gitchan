@@ -685,7 +685,12 @@
 
         const expression = bridge.rigExpression.sample(idleClockMs, reducedMotion, reaction);
         const blinking = expression === 'blink';
-        const frameImage = partRig.frames[expression] ?? (blinking ? partRig.frames.idle : undefined);
+        const intro = partRig.introFrames[expression];
+        const showIntro = !reducedMotion && intro && reaction &&
+          idleClockMs - reaction.startedMs < intro.durationMs;
+        const frameImage = showIntro
+          ? intro.image
+          : partRig.frames[expression] ?? (blinking ? partRig.frames.idle : undefined);
         const changed = partRig.expression !== expression;
         const frameChanged = partRig.frameImage !== frameImage;
         if (frameChanged) {
@@ -733,8 +738,10 @@
         const [width, height] = manifest.size;
         const directory = `../assets/mascots/${manifest.id}`;
         const frames = manifest.frames ?? {};
+        const introFrames = manifest.introFrames ?? {};
         const images = new Set([
           ...Object.values(frames),
+          ...Object.values(introFrames).map(({ image }) => image),
           ...manifest.parts.flatMap((part) => [
             part.image,
             ...Object.values(part.expressions ?? {}),
@@ -769,7 +776,7 @@
           container.addChild(frame);
         }
         const box = { left: -width / 2, top: -height / 2, right: width / 2, bottom: height / 2 };
-        return { container, parts, box, textures, frames, frame, expression: null };
+        return { container, parts, box, textures, frames, introFrames, frame, expression: null };
       }
 
       function animateRig() {
@@ -816,6 +823,7 @@
         if (partRig) {
           reaction = {
             expression: bridge.rigExpression.reaction(kind, data?.type, data?.subject),
+            startedMs: idleClockMs,
             untilMs: idleClockMs + (reducedMotion ? 500 : 900),
           };
           updateParts();

@@ -87,7 +87,7 @@ describe('renderer/components/settings/MascotSettings.tsx', () => {
     expect(updateSettingMock).toHaveBeenCalledWith('mascotModel', 'haru');
   });
 
-  it('should list all 33 characters in one gallery, grouped by kind', async () => {
+  it('should list all 38 characters in one gallery, grouped by kind', async () => {
     await act(async () => {
       renderWithAppContext(<MascotSettings />, {
         updateSetting: updateSettingMock,
@@ -95,7 +95,7 @@ describe('renderer/components/settings/MascotSettings.tsx', () => {
     });
 
     const gallery = screen.getByRole('group', { name: 'Character:' });
-    expect(within(gallery).getAllByRole('button')).toHaveLength(33);
+    expect(within(gallery).getAllByRole('button')).toHaveLength(38);
 
     expect(
       cardNames(screen.getByRole('group', { name: 'Live2D characters' })),

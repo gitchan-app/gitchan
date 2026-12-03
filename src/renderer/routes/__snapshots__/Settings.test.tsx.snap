@@ -1909,6 +1909,36 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
                 <button
                   aria-pressed="false"
                   class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-aria"
+                  title="Aria"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/aria/preview.webp"
+                  />
+                  Aria
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-biscuit"
+                  title="Biscuit"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/biscuit/preview.webp"
+                  />
+                  Biscuit
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
                   data-testid="settings-mascot-card-byte"
                   title="Byte"
                   type="button"
@@ -1954,6 +1984,36 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
                 <button
                   aria-pressed="false"
                   class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-fluffle"
+                  title="Fluffle"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/fluffle/preview.webp"
+                  />
+                  Fluffle
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-fold"
+                  title="Fold"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/fold/preview.webp"
+                  />
+                  Fold
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
                   data-testid="settings-mascot-card-frost"
                   title="Frost"
                   type="button"
@@ -1965,6 +2025,21 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
                     src="../assets/mascots/frost/preview.webp"
                   />
                   Frost
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-kitsu"
+                  title="Kitsu"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/kitsu/preview.webp"
+                  />
+                  Kitsu
                 </button>
                 <button
                   aria-pressed="false"

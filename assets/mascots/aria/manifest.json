@@ -1,0 +1,119 @@
+{
+  "id": "aria",
+  "name": "Aria",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [254, 512],
+  "parts": [
+    {
+      "image": "signal-off.webp",
+      "origin": [186, 46],
+      "pivot": [32, 24],
+      "order": 50,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [184, 44],
+      "pivot": [32, 24],
+      "order": 51,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [161, 86],
+      "pivot": [12, 48],
+      "order": 30,
+      "sway": 0.051,
+      "overFrame": true,
+      "expressions": {
+        "idle": "mug-steam.webp",
+        "tap": "mug-steam.webp",
+        "mention": "mug-steam.webp",
+        "notification": "mug-steam.webp",
+        "review": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "random": "signal-off.webp"
+      },
+      "animations": {
+        "idle": "bob",
+        "blink": "bob",
+        "tap": "bob",
+        "mention": "bob",
+        "notification": "bob"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "notification": "nod",
+    "pullRequest": "nod",
+    "startle": "startle"
+  },
+  "frames": {
+    "idle": "body.webp",
+    "blink": "body-blink.webp",
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "soft smile and mug",
+      "bounds": [[29, 8, 197, 215], [142, 67, 211, 161]]
+    },
+    "review": {
+      "subject": "face, glasses, hands and memo",
+      "bounds": [[8, 8, 201, 257], [142, 67, 211, 161]]
+    },
+    "notification": {
+      "subject": "lifted gaze and mug",
+      "bounds": [[23, 8, 206, 211], [142, 67, 211, 161]]
+    },
+    "startle": {
+      "subject": "startled face and hands clutching mug",
+      "bounds": [[11, 8, 208, 246], [142, 67, 211, 161]]
+    },
+    "pullRequest": {
+      "subject": "raised mug, hands and smile",
+      "bounds": [[3, 8, 228, 246], [142, 67, 211, 161]]
+    },
+    "mention": {
+      "subject": "soft smile and mug, with separate mention indicator",
+      "bounds": [[29, 8, 197, 215], [171, 31, 254, 109], [142, 67, 211, 161]]
+    },
+    "random": {
+      "subject": "raised mug, hands and smile, with separate sparkle indicator",
+      "bounds": [[3, 8, 228, 246], [169, 29, 254, 107], [142, 67, 211, 161]]
+    }
+  }
+}

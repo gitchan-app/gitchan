@@ -1,0 +1,115 @@
+{
+  "id": "fold",
+  "name": "Fold",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [465, 512],
+  "parts": [
+    {
+      "image": "paper-tail.webp",
+      "origin": [275, 225],
+      "pivot": [23, 135],
+      "order": 10,
+      "sway": 0.064,
+      "expressions": {
+        "pullRequest": "signal-off.webp",
+        "random": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [357, 96],
+      "pivot": [32, 24],
+      "order": 50,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [397, 98],
+      "pivot": [32, 24],
+      "order": 51,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "notification": "squash",
+    "pullRequest": "nod",
+    "startle": "duck"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "closed eye smile",
+      "bounds": [[128, 172, 282, 239]]
+    },
+    "review": {
+      "subject": "upright ears and tilted head",
+      "bounds": [[32, 17, 331, 293]]
+    },
+    "notification": {
+      "subject": "paper body folding and unfolding with opening frame",
+      "bounds": [[56, 60, 423, 455], [252, 202, 398, 471]]
+    },
+    "startle": {
+      "subject": "paper body flattened into a packet",
+      "bounds": [[31, 60, 375, 455], [252, 202, 398, 471]]
+    },
+    "pullRequest": {
+      "subject": "tail folded into an open paper fan",
+      "bounds": [[251, 149, 444, 462], [252, 202, 398, 471]]
+    },
+    "mention": {
+      "subject": "closed eye smile, with separate mention indicator",
+      "bounds": [[128, 172, 282, 239], [342, 81, 436, 159]]
+    },
+    "random": {
+      "subject": "tail folded into an open paper fan, with separate sparkle indicator",
+      "bounds": [
+        [251, 149, 444, 462],
+        [252, 202, 398, 471],
+        [382, 83, 465, 161]
+      ]
+    }
+  },
+  "introFrames": {
+    "notification": {
+      "image": "pose-folding.webp",
+      "durationMs": 250
+    }
+  }
+}

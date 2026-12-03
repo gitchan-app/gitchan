@@ -1,0 +1,185 @@
+{
+  "id": "biscuit",
+  "name": "Biscuit",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [488, 512],
+  "parts": [
+    {
+      "image": "ear-left.webp",
+      "origin": [63, 49],
+      "pivot": [49, 82],
+      "order": 10,
+      "sway": -0.044,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "ear-right.webp",
+      "origin": [200, 32],
+      "pivot": [35, 87],
+      "order": 11,
+      "sway": 0.042,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "review": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "tail.webp",
+      "origin": [326, 143],
+      "pivot": [15, 105],
+      "order": 12,
+      "sway": 0.08,
+      "expressions": {
+        "tap": "signal-off.webp",
+        "mention": "signal-off.webp",
+        "notification": "signal-off.webp",
+        "startle": "signal-off.webp",
+        "pullRequest": "signal-off.webp",
+        "random": "signal-off.webp"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [415, 114],
+      "pivot": [32, 24],
+      "order": 50,
+      "overFrame": true,
+      "expressions": {
+        "mention": "signal-mention.webp"
+      },
+      "animations": {
+        "mention": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [420, 60],
+      "pivot": [32, 24],
+      "order": 51,
+      "overFrame": true,
+      "expressions": {
+        "random": "signal-random.webp"
+      },
+      "animations": {
+        "random": "pulse"
+      }
+    },
+    {
+      "image": "signal-off.webp",
+      "origin": [321, 252],
+      "pivot": [13, 103],
+      "order": 40,
+      "sway": 0.15,
+      "expressions": {
+        "pullRequest": "seated-tail.webp",
+        "random": "seated-tail.webp"
+      },
+      "overFrame": true
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "body-blink.webp"
+      },
+      "poseLayer": true
+    }
+  ],
+  "motions": {
+    "tap": "wiggle",
+    "review": "nod",
+    "notification": "jumpShake",
+    "pullRequest": "wiggle",
+    "startle": "startle"
+  },
+  "frames": {
+    "tap": "pose-tap.webp",
+    "review": "pose-review.webp",
+    "notification": "pose-notification.webp",
+    "startle": "pose-startle.webp",
+    "pullRequest": "pose-pull-request.webp",
+    "mention": "pose-tap.webp",
+    "random": "pose-pull-request.webp"
+  },
+  "poseRegions": {
+    "tap": {
+      "subject": "whole body rolling over",
+      "bounds": [
+        [20, 76, 428, 468],
+        [54, 40, 156, 155],
+        [191, 23, 291, 144],
+        [307, 124, 437, 309]
+      ]
+    },
+    "review": {
+      "subject": "head tilt and upright ears",
+      "bounds": [[18, 9, 284, 280], [54, 40, 156, 155], [191, 23, 291, 144]]
+    },
+    "notification": {
+      "subject": "open mouth and full-body hop",
+      "bounds": [
+        [60, 24, 400, 468],
+        [54, 40, 156, 155],
+        [191, 23, 291, 144],
+        [307, 124, 437, 309]
+      ]
+    },
+    "startle": {
+      "subject": "ears pinned and full-body retreat",
+      "bounds": [
+        [4, 76, 425, 468],
+        [54, 40, 156, 155],
+        [191, 23, 291, 144],
+        [307, 124, 437, 309]
+      ]
+    },
+    "pullRequest": {
+      "subject": "sitting with tail wag",
+      "bounds": [
+        [60, 24, 398, 468],
+        [54, 40, 156, 155],
+        [191, 23, 291, 144],
+        [307, 124, 437, 309],
+        [286, 217, 477, 439]
+      ]
+    },
+    "mention": {
+      "subject": "whole body rolling over, with separate mention indicator",
+      "bounds": [
+        [20, 76, 428, 468],
+        [54, 40, 156, 155],
+        [191, 23, 291, 144],
+        [307, 124, 437, 309],
+        [400, 99, 488, 177]
+      ]
+    },
+    "random": {
+      "subject": "sitting with tail wag, with separate sparkle indicator",
+      "bounds": [
+        [60, 24, 398, 468],
+        [54, 40, 156, 155],
+        [191, 23, 291, 144],
+        [307, 124, 437, 309],
+        [405, 45, 488, 123],
+        [286, 217, 477, 439]
+      ]
+    }
+  }
+}

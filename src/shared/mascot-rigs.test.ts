@@ -17,12 +17,17 @@ const {
 } = require('../../config/mascot-edition');
 
 describe('mascot rig manifests', () => {
-  it('loads the twelve personal rigs from their local manifests', () => {
+  it('loads the seventeen personal rigs from their local manifests', () => {
     expect(Object.keys(loadRigs('personal'))).toEqual([
+      'aria',
+      'biscuit',
       'byte',
       'coral',
       'dot',
+      'fluffle',
+      'fold',
       'frost',
+      'kitsu',
       'lumi',
       'nova',
       'nugget',
@@ -63,7 +68,7 @@ describe('mascot rig manifests', () => {
   ])('ships %s with personal-only art and all catalog reactions', (id) => {
     const manifest = loadManifest(path.resolve('assets/mascots', id));
     const roster = rosterForEdition('personal');
-    expect(Object.keys(roster)).toHaveLength(33);
+    expect(Object.keys(roster)).toHaveLength(38);
     expect(manifest).toMatchObject({
       license: 'L2-draft',
       builds: ['personal'],
@@ -103,6 +108,61 @@ describe('mascot rig manifests', () => {
     );
     expect(resolveMascotModel(id, 'personal')).toBe(id);
     expect(resolveMascotModel(id, 'company')).toBe('hoot');
+  });
+
+  it.each([
+    'aria',
+    'biscuit',
+    'fluffle',
+    'fold',
+    'kitsu',
+  ])('includes %s only in the personal edition', (id) => {
+    const manifest = loadManifest(path.resolve('assets/mascots', id));
+    expect(manifest).toMatchObject({
+      license: 'L2-draft',
+      builds: ['personal'],
+      frames: {
+        tap: 'pose-tap.webp',
+        mention: 'pose-tap.webp',
+        review: 'pose-review.webp',
+        pullRequest: 'pose-pull-request.webp',
+        random: 'pose-pull-request.webp',
+        notification: 'pose-notification.webp',
+        startle: 'pose-startle.webp',
+      },
+    });
+    expect(Object.keys(manifest.poseRegions).sort()).toEqual([
+      'mention',
+      'notification',
+      'pullRequest',
+      'random',
+      'review',
+      'startle',
+      'tap',
+    ]);
+    expect(
+      manifest.parts.filter((part: { poseLayer?: boolean }) => part.poseLayer),
+    ).toHaveLength(1);
+    expect(resolveMascotModel(id, 'personal')).toBe(id);
+    expect(resolveMascotModel(id, 'company')).toBe('hoot');
+  });
+
+  it('packages the short yawn and fold frames and Aria’s registered blink', () => {
+    const personal = loadRigs('personal');
+    expect(personal.fluffle.introFrames.tap).toEqual({
+      image: 'pose-yawn.webp',
+      durationMs: 260,
+    });
+    expect(personal.fold.introFrames.notification).toEqual({
+      image: 'pose-folding.webp',
+      durationMs: 250,
+    });
+    expect(manifestFiles(personal.fluffle)).toContain('pose-yawn.webp');
+    expect(manifestFiles(personal.fold)).toContain('pose-folding.webp');
+    expect(personal.aria.frames).toMatchObject({
+      idle: 'body.webp',
+      blink: 'body-blink.webp',
+    });
   });
 
   it('keeps Nova’s star orbit active for both frames that show it', () => {

@@ -36,6 +36,7 @@ function manifestFiles(manifest) {
     ...new Set([
       manifest.preview,
       ...Object.values(manifest.frames ?? {}),
+      ...Object.values(manifest.introFrames ?? {}).map(({ image }) => image),
       ...manifest.parts.flatMap((part) => [
         part.image,
         ...Object.values(part.expressions ?? {}),
@@ -106,6 +107,17 @@ function loadManifest(directory) {
     ) &&
     Object.entries(manifest.frames ?? {}).every(
       ([key, file]) => expressions.includes(key) && isImage(file),
+    ) &&
+    Object.entries(manifest.introFrames ?? {}).every(
+      ([key, intro]) =>
+        key !== 'idle' &&
+        key !== 'blink' &&
+        isImage(manifest.frames?.[key]) &&
+        intro &&
+        isImage(intro.image) &&
+        Number.isInteger(intro.durationMs) &&
+        intro.durationMs > 0 &&
+        intro.durationMs < 900,
     ) &&
     isImage(manifest.preview) &&
     isPoint(manifest.size) &&

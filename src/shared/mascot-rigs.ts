@@ -34,6 +34,9 @@ export interface IRigManifest {
   size: [number, number];
   parts: IRigPart[];
   frames?: Partial<Record<RigExpression, string>>;
+  introFrames?: Partial<
+    Record<RigExpression, { image: string; durationMs: number }>
+  >;
   poseRegions?: Partial<
     Record<
       RigExpression,
