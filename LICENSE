@@ -1,10 +1,10 @@
 # GitChan License
 
-This project uses a dual-license structure.
+The application and bundled components use the licenses listed below.
 
 ## Application Code - MIT License
 
-The GitChan application code (excluding Live2D components in `assets/lib/` and `assets/live2d/`) is licensed under the MIT License.
+The GitChan application code (excluding third-party components in `assets/lib/` and `assets/live2d/`) is licensed under the MIT License.
 
 ```
 The MIT License (MIT)
@@ -31,27 +31,29 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Live2D Components - Live2D Proprietary License
+## Live2D Components
 
-The following components are subject to Live2D's proprietary licenses:
-
-### Live2D Cubism SDK (`assets/lib/live2dcubismcore.min.js`)
+### Live2D Cubism Core (`assets/lib/live2dcubismcore.min.js`)
 
 Subject to the Live2D Proprietary Software License Agreement:
 https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html
 
+### Live2D Cubism Framework (in `assets/lib/pixi-live2d-display-cubism4.min.js`)
+
+The bundled Live2D Cubism Framework code is subject to the Live2D Open Software License Agreement:
+https://www.live2d.com/eula/live2d-open-software-license-agreement_en.html
+
 ### Live2D Sample Models (`assets/live2d/`)
 
-The sample models (Hiyori, Haru, Mao, Natori, Mark, Rice, Wanko) are subject to the Live2D Free Material License Agreement:
+Hiyori, Haru, Mao, Mark, Rice, and Wanko are subject to the Live2D Free Material License Agreement and the Terms of Use for Live2D Cubism Sample Data:
 https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html
+https://www.live2d.com/en/learn/sample/model-terms/
 
-### Important Notes for Commercial Use
+This content uses sample data owned and copyrighted by Live2D Inc. The sample data are utilized in accordance with terms and conditions set by Live2D Inc. This content itself is created at the author’s sole discretion.
 
-- **Free for Personal/Non-commercial Use**: You can use GitChan freely for personal, educational, or non-commercial purposes.
-- **Commercial Use Requires License**: If you plan to use GitChan commercially (with revenue exceeding the threshold specified by Live2D), you must obtain a separate license from Live2D Inc. (https://www.live2d.com/)
-- **Live2D SDK License**: Commercial applications must comply with Live2D's licensing terms.
+### Publication of Applications with Live2D
 
-For more information about Live2D licensing:
+Live2D's SDK Release License requirements apply to publishers under Live2D's agreements. See the Live2D guidance for publication scenarios and exemptions:
 https://www.live2d.com/en/sdk/license/
 
 ## Notification Sounds - Custom/Royalty-Free
@@ -62,7 +64,7 @@ All notification sound files in `assets/sounds/` are custom-created and royalty-
 
 This project also uses the following third-party libraries under their respective licenses:
 
-- **pixi-live2d-display**: MIT License (https://github.com/guansss/pixi-live2d-display)
+- **pixi-live2d-display**: MIT License for the plugin code (https://github.com/guansss/pixi-live2d-display). See the Cubism Framework section above for the bundled Framework code.
 - **PixiJS**: MIT License (https://github.com/pixijs/pixijs)
 - **Electron**: MIT License (https://github.com/electron/electron)
 - **React**: MIT License (https://github.com/facebook/react)

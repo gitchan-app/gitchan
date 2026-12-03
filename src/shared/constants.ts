@@ -42,7 +42,6 @@ export const MASCOT_LIVE2D_MODELS = {
   hiyori: { id: 'hiyori', name: 'Hiyori', kind: 'live2d' },
   haru: { id: 'haru', name: 'Haru', kind: 'live2d' },
   mao: { id: 'mao', name: 'Mao', kind: 'live2d' },
-  natori: { id: 'natori', name: 'Natori', kind: 'live2d' },
   mark: { id: 'mark', name: 'Mark', kind: 'live2d' },
   rice: { id: 'rice', name: 'Rice', kind: 'live2d' },
   wanko: { id: 'wanko', name: 'Wanko', kind: 'live2d' },

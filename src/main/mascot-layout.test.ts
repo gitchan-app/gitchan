@@ -37,10 +37,6 @@ const LIVE2D_ARTWORK = {
     box: { left: -2850, top: -3598, right: 1507, bottom: 4012 },
     scale: 0.15,
   },
-  natori: {
-    box: { left: -1288, top: -3059, right: 1684, bottom: 3180 },
-    scale: 0.15,
-  },
   mark: {
     box: { left: -522, top: -911, right: 515, bottom: 825 },
     scale: 0.15,

@@ -711,14 +711,14 @@ describe('main/mascot', () => {
     describe('sync settings', () => {
       it('applies every setting at once', () => {
         emit(EVENTS.MASCOT_SYNC_SETTINGS, {
-          model: 'natori',
+          model: 'mao',
           scale: 130,
           badgeY: 120,
           windowScale: 150,
           visible: false,
         });
 
-        expect(lastSent(EVENTS.MASCOT_WIN_SET_MODEL)).toBe('natori');
+        expect(lastSent(EVENTS.MASCOT_WIN_SET_MODEL)).toBe('mao');
         expect(lastSent(EVENTS.MASCOT_WIN_SET_SCALE)).toBe(130);
         expect(lastSent(EVENTS.MASCOT_WIN_SET_BADGE_Y)).toBe(120);
         expect(lastSent(EVENTS.MASCOT_WIN_RESIZE)).toEqual({
@@ -856,7 +856,6 @@ describe('main/mascot', () => {
           'Hiyori',
           'Haru',
           'Mao',
-          'Natori',
           'Mark',
           'Rice',
           'Wanko',
