@@ -206,6 +206,10 @@ export interface AccountNotifications {
   account: Account;
   notifications: GitifyNotification[];
   error: GitifyError | null;
+  /** Organizations left out of the list until the token is authorized for SAML SSO. */
+  ssoHiddenOrganizationCount?: number;
+  /** Minimum polling interval the server asked for, in milliseconds. */
+  pollIntervalMs?: number | null;
 }
 
 export interface GitifyUser {
@@ -215,10 +219,17 @@ export interface GitifyUser {
   id: string;
 }
 
+export interface GitifyErrorAction {
+  /** Translation key for the button label. */
+  label: string;
+  url: Link;
+}
+
 export interface GitifyError {
   title: string;
   descriptions: string[];
   emojis: string[];
+  action?: GitifyErrorAction;
 }
 
 export type ErrorType =
@@ -226,6 +237,7 @@ export type ErrorType =
   | 'MISSING_SCOPES'
   | 'NETWORK'
   | 'RATE_LIMITED'
+  | 'SSO_REQUIRED'
   | 'UNKNOWN';
 
 export interface TypeDetails {

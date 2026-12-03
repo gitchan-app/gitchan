@@ -5,6 +5,8 @@ import nock from 'nock';
 
 import { mockGitifyNotification } from '../__mocks__/notifications-mocks';
 import { mockAuth, mockSettings, mockState } from '../__mocks__/state-mocks';
+import { resetRateLimitState } from '../utils/api/rateLimit';
+import { clearConditionalRequestCache } from '../utils/api/request';
 import { Errors } from '../utils/errors';
 import * as logger from '../utils/logger';
 import { useNotifications } from './useNotifications';
@@ -24,6 +26,11 @@ describe('renderer/hooks/useNotifications.ts', () => {
     mockGitifyNotification.unread = true;
 
     jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    clearConditionalRequestCache();
+    resetRateLimitState();
   });
 
   const id = mockGitifyNotification.id;
@@ -432,6 +439,40 @@ describe('renderer/hooks/useNotifications.ts', () => {
 
       expect(result.current.notifications.length).toBe(0);
       expect(rendererLogErrorSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('serverPollIntervalMs', () => {
+    it('should report the longest X-Poll-Interval across accounts', async () => {
+      const mockState = {
+        auth: mockAuth,
+        settings: {
+          ...mockSettings,
+          detailedNotifications: false,
+        },
+      };
+
+      nock('https://api.github.com')
+        .get('/notifications?participating=false')
+        .reply(200, [], { 'X-Poll-Interval': '120' });
+
+      nock('https://github.gitify.io/api/v3')
+        .get('/notifications?participating=false')
+        .reply(200, [], { 'X-Poll-Interval': '300' });
+
+      const { result } = renderHook(() => useNotifications());
+
+      expect(result.current.serverPollIntervalMs).toBe(0);
+
+      act(() => {
+        result.current.fetchNotifications(mockState);
+      });
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      expect(result.current.serverPollIntervalMs).toBe(300_000);
     });
   });
 });

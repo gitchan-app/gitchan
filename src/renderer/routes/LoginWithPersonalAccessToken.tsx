@@ -35,6 +35,7 @@ import {
   isValidToken,
 } from '../utils/auth/utils';
 import { openExternalLink } from '../utils/comms';
+import { normalizeHostname } from '../utils/hosts';
 import { rendererLogError } from '../utils/logger';
 
 const RequiredScopesLink: FC<{ children?: ReactNode }> = ({ children }) => (
@@ -61,7 +62,7 @@ export const validateForm = (values: IFormData): IFormErrors => {
 
   if (!values.hostname) {
     errors.hostname = i18n.t('validation.hostnameRequired');
-  } else if (!isValidHostname(values.hostname)) {
+  } else if (!isValidHostname(normalizeHostname(values.hostname))) {
     errors.hostname = i18n.t('validation.hostnameInvalid');
   }
 
@@ -113,9 +114,10 @@ export const LoginWithPersonalAccessTokenRoute: FC = () => {
   const verifyLoginCredentials = useCallback(
     async (data: IFormData) => {
       try {
-        await loginWithPersonalAccessToken(
-          data as LoginPersonalAccessTokenOptions,
-        );
+        await loginWithPersonalAccessToken({
+          ...data,
+          hostname: normalizeHostname(data.hostname),
+        } as LoginPersonalAccessTokenOptions);
         navigate(-1);
       } catch (err) {
         rendererLogError(

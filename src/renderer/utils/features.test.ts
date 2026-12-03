@@ -31,6 +31,16 @@ describe('renderer/utils/features.ts', () => {
       expect(isMarkAsDoneFeatureSupported(account)).toBe(true);
     });
 
+    it('should return false for GitHub Enterprise Server when the version header was unreadable', () => {
+      const account = {
+        ...mockGitHubEnterpriseServerAccount,
+        version: 'latest',
+      };
+
+      expect(isMarkAsDoneFeatureSupported(account)).toBe(false);
+      expect(isAnsweredDiscussionFeatureSupported(account)).toBe(false);
+    });
+
     it('should return false for GitHub Enterprise Server when no version available', () => {
       const account = {
         ...mockGitHubEnterpriseServerAccount,

@@ -1,43 +1,83 @@
 import { AxiosError } from 'axios';
 
-import type { GitifyError } from '../../types';
+import type { GitifyError, Hostname } from '../../types';
 import { Errors } from '../errors';
+import {
+  getErrorMessage,
+  getRateLimitInfo,
+  isRateLimitBackoffError,
+} from './rateLimit';
+import { getGitHubSsoHeader, getSafeSsoAuthorizationUrl } from './sso';
 import type { GitHubRESTError } from './types';
 
-export function determineFailureType(
-  err: AxiosError<GitHubRESTError>,
+/**
+ * Build the SAML SSO error, with an authorization button only when the link
+ * from the server points at the same GitHub host over https.
+ */
+export function createSsoRequiredError(
+  url: string | null,
+  hostname?: Hostname,
 ): GitifyError {
-  const code = err.code;
+  const safeUrl = getSafeSsoAuthorizationUrl(
+    { type: 'required', url },
+    hostname,
+  );
+
+  if (!safeUrl) {
+    return Errors.SSO_REQUIRED;
+  }
+
+  return {
+    ...Errors.SSO_REQUIRED,
+    action: { label: 'errors.ssoRequired.action', url: safeUrl },
+  };
+}
+
+export function determineFailureType(
+  err: AxiosError<GitHubRESTError> | unknown,
+  hostname?: Hostname,
+): GitifyError {
+  if (isRateLimitBackoffError(err)) {
+    return Errors.RATE_LIMITED;
+  }
+
+  const axiosError = err as Partial<AxiosError<GitHubRESTError>> | null;
+  const code = axiosError?.code;
 
   if (code === AxiosError.ERR_NETWORK) {
     return Errors.NETWORK;
   }
 
-  if (err.message?.includes('safeStorage')) {
+  if (
+    typeof axiosError?.message === 'string' &&
+    axiosError.message.includes('safeStorage')
+  ) {
     return Errors.BAD_CREDENTIALS;
   }
 
-  if (code !== AxiosError.ERR_BAD_REQUEST) {
+  if (code !== AxiosError.ERR_BAD_REQUEST || !axiosError?.response) {
     return Errors.UNKNOWN;
   }
 
-  const status = err.response.status;
-  const message = err.response.data.message;
+  const { status, headers, data } = axiosError.response;
+  const message = getErrorMessage(data);
 
   if (status === 401) {
     return Errors.BAD_CREDENTIALS;
   }
 
+  if (getRateLimitInfo(status, headers, message)) {
+    return Errors.RATE_LIMITED;
+  }
+
   if (status === 403) {
-    if (message.includes("Missing the 'notifications' scope")) {
-      return Errors.MISSING_SCOPES;
+    const sso = getGitHubSsoHeader(headers);
+    if (sso?.type === 'required') {
+      return createSsoRequiredError(sso.url, hostname);
     }
 
-    if (
-      message.includes('API rate limit exceeded') ||
-      message.includes('You have exceeded a secondary rate limit')
-    ) {
-      return Errors.RATE_LIMITED;
+    if (message.includes("Missing the 'notifications' scope")) {
+      return Errors.MISSING_SCOPES;
     }
   }
 

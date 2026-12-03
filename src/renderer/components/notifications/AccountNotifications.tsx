@@ -11,8 +11,10 @@ import {
   type GitifyNotification,
   Size,
 } from '../../types';
+import { getTokenAuthorizationSettingsUrl } from '../../utils/api/sso';
 import { hasMultipleAccounts } from '../../utils/auth/utils';
 import { cn } from '../../utils/cn';
+import { openExternalLink } from '../../utils/comms';
 import { getChevronDetails } from '../../utils/helpers';
 import {
   openAccountProfile,
@@ -36,6 +38,7 @@ interface AccountNotificationsProps {
   notifications: GitifyNotification[];
   error: GitifyError | null;
   showAccountHeader: boolean;
+  ssoHiddenOrganizationCount?: number;
 }
 
 export const AccountNotifications: FC<AccountNotificationsProps> = (
@@ -133,6 +136,30 @@ export const AccountNotifications: FC<AccountNotificationsProps> = (
 
       {showAccountNotifications && (
         <>
+          {!props.error && (props.ssoHiddenOrganizationCount ?? 0) > 0 && (
+            <Stack
+              align="center"
+              className="px-3 py-1 text-xs"
+              data-testid="account-sso-notice"
+              direction="horizontal"
+              justify="space-between"
+            >
+              <span>
+                {t('notifications.ssoHiddenOrganizations', {
+                  count: props.ssoHiddenOrganizationCount,
+                })}
+              </span>
+              <Button
+                onClick={() =>
+                  openExternalLink(getTokenAuthorizationSettingsUrl(account))
+                }
+                size="small"
+              >
+                {t('notifications.ssoHiddenOrganizationsAction')}
+              </Button>
+            </Stack>
+          )}
+
           {props.error && (
             <Oops error={props.error} fullHeight={!hasMultipleAccounts(auth)} />
           )}

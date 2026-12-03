@@ -9,10 +9,7 @@ import { mockToken } from '../../__mocks__/state-mocks';
 import { Constants } from '../../constants';
 import type { Hostname, Link, SettingsState, Token } from '../../types';
 import * as logger from '../../utils/logger';
-import {
-  mockAuthHeaders,
-  mockNonCachedAuthHeaders,
-} from './__mocks__/request-mocks';
+import { mockAuthHeaders } from './__mocks__/request-mocks';
 import {
   fetchAuthenticatedUserDetails,
   fetchDiscussionByNumber,
@@ -54,7 +51,7 @@ describe('renderer/utils/api/client.ts', () => {
 
     expect(axios).toHaveBeenCalledWith({
       url: 'https://api.github.com/notifications',
-      headers: mockNonCachedAuthHeaders,
+      headers: mockAuthHeaders,
       method: 'HEAD',
       data: {},
     });
@@ -73,9 +70,10 @@ describe('renderer/utils/api/client.ts', () => {
 
       expect(axios).toHaveBeenCalledWith({
         url: 'https://api.github.com/notifications?participating=true',
-        headers: mockNonCachedAuthHeaders,
+        headers: mockAuthHeaders,
         method: 'GET',
         data: {},
+        validateStatus: expect.any(Function),
       });
     });
 
@@ -91,9 +89,10 @@ describe('renderer/utils/api/client.ts', () => {
 
       expect(axios).toHaveBeenCalledWith({
         url: 'https://api.github.com/notifications?participating=false',
-        headers: mockNonCachedAuthHeaders,
+        headers: mockAuthHeaders,
         method: 'GET',
         data: {},
+        validateStatus: expect.any(Function),
       });
     });
   });

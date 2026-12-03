@@ -1,5 +1,5 @@
 import { mockAccountWithError } from '../__mocks__/account-mocks';
-import type { AccountNotifications } from '../types';
+import type { AccountNotifications, Link } from '../types';
 import {
   areAllAccountErrorsSame,
   doesAllAccountsHaveErrors,
@@ -62,6 +62,27 @@ describe('renderer/utils/errors.ts', () => {
       ];
 
       expect(areAllAccountErrorsSame(items)).toBe(false);
+    });
+
+    it('returns true for SSO errors that carry different links', () => {
+      const items: AccountNotifications[] = [
+        mockAccountWithError({
+          ...Errors.SSO_REQUIRED,
+          action: {
+            label: 'errors.ssoRequired.action',
+            url: 'https://github.com/orgs/a/sso' as Link,
+          },
+        }),
+        mockAccountWithError({
+          ...Errors.SSO_REQUIRED,
+          action: {
+            label: 'errors.ssoRequired.action',
+            url: 'https://github.com/orgs/b/sso' as Link,
+          },
+        }),
+      ];
+
+      expect(areAllAccountErrorsSame(items)).toBe(true);
     });
   });
 });

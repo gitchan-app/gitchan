@@ -17,6 +17,7 @@ import { fetchAuthenticatedUserDetails } from '../api/client';
 import { apiRequest } from '../api/request';
 import { encryptValue, openExternalLink } from '../comms';
 import { getPlatformFromHostname } from '../helpers';
+import { isValidHostname as isValidGitHubHostname } from '../hosts';
 import { rendererLogError, rendererLogInfo, rendererLogWarn } from '../logger';
 import type { AuthMethod, AuthResponse, AuthTokenResponse } from './types';
 
@@ -252,7 +253,7 @@ export function getNewOAuthAppURL(hostname: Hostname): Link {
 }
 
 export function isValidHostname(hostname: Hostname) {
-  return /^([A-Z0-9]([A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,6}$/i.test(hostname);
+  return isValidGitHubHostname(hostname);
 }
 
 export function isValidClientId(clientId: ClientID) {

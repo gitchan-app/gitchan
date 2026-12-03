@@ -121,6 +121,37 @@ describe('renderer/context/App.tsx', () => {
       expect(mockFetchNotifications).toHaveBeenCalledTimes(4);
     });
 
+    it('polls no faster than the server X-Poll-Interval', async () => {
+      (useNotifications as jest.Mock).mockReturnValue({
+        fetchNotifications: mockFetchNotifications,
+        markNotificationsAsRead: markNotificationsAsReadMock,
+        markNotificationsAsDone: markNotificationsAsDoneMock,
+        unsubscribeNotification: unsubscribeNotificationMock,
+        serverPollIntervalMs:
+          3 * Constants.DEFAULT_FETCH_NOTIFICATIONS_INTERVAL_MS,
+      });
+
+      renderWithAppContext(<AppProvider>{null}</AppProvider>);
+
+      await waitFor(() =>
+        expect(mockFetchNotifications).toHaveBeenCalledTimes(1),
+      );
+
+      act(() => {
+        jest.advanceTimersByTime(
+          2 * Constants.DEFAULT_FETCH_NOTIFICATIONS_INTERVAL_MS,
+        );
+      });
+      expect(mockFetchNotifications).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        jest.advanceTimersByTime(
+          Constants.DEFAULT_FETCH_NOTIFICATIONS_INTERVAL_MS,
+        );
+      });
+      expect(mockFetchNotifications).toHaveBeenCalledTimes(2);
+    });
+
     it('should call fetchNotifications', async () => {
       const { button } = renderContextButton('fetchNotifications');
 

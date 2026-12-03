@@ -28,6 +28,7 @@ import { MergeQueryBuilder } from './graphql/MergeQueryBuilder';
 import {
   apiRequestAuth,
   type ExecutionResultWithHeaders,
+  forgetCachedNotificationThread,
   performGraphQLRequest,
   performGraphQLRequestString,
 } from './request';
@@ -78,6 +79,7 @@ export function listNotificationsForAuthenticatedUser(
     account.token,
     {},
     settings.fetchAllNotifications,
+    { conditional: true },
   );
 }
 
@@ -95,7 +97,12 @@ export function markNotificationThreadAsRead(
   const url = getGitHubAPIBaseUrl(hostname);
   url.pathname += `notifications/threads/${threadId}`;
 
-  return apiRequestAuth(url.toString() as Link, 'PATCH', token, {});
+  return apiRequestAuth(url.toString() as Link, 'PATCH', token, {}).then(
+    (response) => {
+      forgetCachedNotificationThread(token, threadId);
+      return response;
+    },
+  );
 }
 
 /**
@@ -114,7 +121,12 @@ export function markNotificationThreadAsDone(
   const url = getGitHubAPIBaseUrl(hostname);
   url.pathname += `notifications/threads/${threadId}`;
 
-  return apiRequestAuth(url.toString() as Link, 'DELETE', token, {});
+  return apiRequestAuth(url.toString() as Link, 'DELETE', token, {}).then(
+    (response) => {
+      forgetCachedNotificationThread(token, threadId);
+      return response;
+    },
+  );
 }
 
 /**

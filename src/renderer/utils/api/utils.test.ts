@@ -5,6 +5,8 @@ import {
   getGitHubAPIBaseUrl,
   getGitHubGraphQLUrl,
   getNextURLFromLinkHeader,
+  getPollIntervalMs,
+  getResponseHeader,
 } from './utils';
 
 describe('renderer/utils/api/utils.ts', () => {
@@ -18,6 +20,16 @@ describe('renderer/utils/api/utils.ts', () => {
       const result = getGitHubAPIBaseUrl('github.gitify.io' as Hostname);
       expect(result.toString()).toBe('https://github.gitify.io/api/v3/');
     });
+
+    it('should keep the port of an enterprise host', () => {
+      const result = getGitHubAPIBaseUrl('ghe.example.com:8443' as Hostname);
+      expect(result.toString()).toBe('https://ghe.example.com:8443/api/v3/');
+    });
+
+    it('should use the api subdomain for GHE.com', () => {
+      const result = getGitHubAPIBaseUrl('acme.ghe.com' as Hostname);
+      expect(result.toString()).toBe('https://api.acme.ghe.com/');
+    });
   });
 
   describe('getGitHubGraphQLUrl', () => {
@@ -29,6 +41,37 @@ describe('renderer/utils/api/utils.ts', () => {
     it('should generate a GitHub GraphQL url - enterprise', () => {
       const result = getGitHubGraphQLUrl('github.gitify.io' as Hostname);
       expect(result.toString()).toBe('https://github.gitify.io/api/graphql');
+    });
+
+    it('should use the api subdomain for GHE.com', () => {
+      const result = getGitHubGraphQLUrl('acme.ghe.com' as Hostname);
+      expect(result.toString()).toBe('https://api.acme.ghe.com/graphql');
+    });
+  });
+
+  describe('getResponseHeader', () => {
+    it('should read headers in any case', () => {
+      expect(
+        getResponseHeader({ 'X-Poll-Interval': '60' }, 'x-poll-interval'),
+      ).toBe('60');
+      expect(getResponseHeader({ 'retry-after': 5 }, 'Retry-After')).toBe('5');
+      expect(getResponseHeader(undefined, 'link')).toBeUndefined();
+      expect(getResponseHeader({ link: null }, 'link')).toBeUndefined();
+    });
+  });
+
+  describe('getPollIntervalMs', () => {
+    it.each([
+      [{ 'x-poll-interval': '60' }, 60_000],
+      [{ 'X-Poll-Interval': ' 120 ' }, 120_000],
+      [{ 'x-poll-interval': '86400' }, 3_600_000],
+      [{ 'x-poll-interval': '0' }, null],
+      [{ 'x-poll-interval': '-5' }, null],
+      [{ 'x-poll-interval': 'soon' }, null],
+      [{}, null],
+      [undefined, null],
+    ])('%p gives %p', (headers, expected) => {
+      expect(getPollIntervalMs(headers)).toBe(expected);
     });
   });
 

@@ -1,4 +1,5 @@
 import type {
+  Account,
   AccountNotifications,
   GitifyNotification,
   GitifyState,
@@ -11,7 +12,10 @@ import {
 } from '../api/client';
 import { determineFailureType } from '../api/errors';
 import type { FetchMergedDetailsTemplateQuery } from '../api/graphql/generated/graphql';
+import { getGitHubSsoHeader } from '../api/sso';
 import { transformNotification } from '../api/transform';
+import type { RawGitHubNotification } from '../api/types';
+import { getPollIntervalMs } from '../api/utils';
 import { rendererLogError, rendererLogWarn } from '../logger';
 import {
   filterBaseNotifications,
@@ -51,6 +55,56 @@ export function getUnreadNotificationCount(
   );
 }
 
+/**
+ * Tracks whether any detail lookup failed while enriching a list.
+ */
+export interface EnrichmentReport {
+  failed: boolean;
+}
+
+interface EnrichedListEntry {
+  key: string;
+  notifications: GitifyNotification[];
+}
+
+/**
+ * Last enriched list per account. A 304 answer with the same list and the
+ * same settings reuses it, so an unchanged poll sends no detail requests.
+ */
+const enrichedListCache = new Map<string, EnrichedListEntry>();
+
+function getEnrichedListAccountKey(account: Account): string {
+  return `${account.hostname}\n${account.token}`;
+}
+
+function getEnrichedListKey(
+  rawNotifications: RawGitHubNotification[],
+  account: Account,
+  settings: SettingsState,
+): string {
+  return JSON.stringify([
+    settings,
+    account.version ?? null,
+    rawNotifications.map((raw) => [
+      raw.id,
+      raw.updated_at,
+      raw.unread,
+      raw.last_read_at ?? null,
+    ]),
+  ]);
+}
+
+function copyNotifications(
+  notifications: GitifyNotification[],
+  account: Account,
+): GitifyNotification[] {
+  return notifications.map((notification) => ({ ...notification, account }));
+}
+
+export function clearEnrichedNotificationCache(): void {
+  enrichedListCache.clear();
+}
+
 function getNotifications(state: GitifyState) {
   return state.auth.accounts.map((account) => {
     return {
@@ -77,21 +131,61 @@ export async function getAllNotifications(
       .filter((response) => !!response)
       .map(async (accountNotifications) => {
         try {
-          const rawNotifications = (await accountNotifications.notifications)
-            .data;
-          let notifications = rawNotifications.map((raw) =>
-            transformNotification(raw, accountNotifications.account),
-          );
+          const response = await accountNotifications.notifications;
+          const rawNotifications = response.data;
+          const pollIntervalMs = getPollIntervalMs(response.headers);
+          const sso = getGitHubSsoHeader(response.headers);
+          const ssoHiddenOrganizationCount =
+            sso?.type === 'partial-results'
+              ? Math.max(sso.organizationIds.length, 1)
+              : 0;
 
-          notifications = filterBaseNotifications(
-            notifications,
+          if (ssoHiddenOrganizationCount > 0) {
+            rendererLogWarn(
+              'getAllNotifications',
+              `notifications from ${ssoHiddenOrganizationCount} organization(s) were left out until the token is authorized for SAML SSO`,
+            );
+          }
+
+          const { account } = accountNotifications;
+          const accountKey = getEnrichedListAccountKey(account);
+          const listKey = getEnrichedListKey(
+            rawNotifications,
+            account,
             state.settings,
           );
+          const previous = enrichedListCache.get(accountKey);
 
-          notifications = await enrichNotifications(
-            notifications,
-            state.settings,
-          );
+          let notifications: GitifyNotification[];
+
+          if (response.status === 304 && previous?.key === listKey) {
+            notifications = copyNotifications(previous.notifications, account);
+          } else {
+            notifications = rawNotifications.map((raw) =>
+              transformNotification(raw, account),
+            );
+
+            notifications = filterBaseNotifications(
+              notifications,
+              state.settings,
+            );
+
+            const report: EnrichmentReport = { failed: false };
+            notifications = await enrichNotifications(
+              notifications,
+              state.settings,
+              report,
+            );
+
+            if (report.failed) {
+              enrichedListCache.delete(accountKey);
+            } else {
+              enrichedListCache.set(accountKey, {
+                key: listKey,
+                notifications: copyNotifications(notifications, account),
+              });
+            }
+          }
 
           notifications = filterDetailedNotifications(
             notifications,
@@ -102,6 +196,8 @@ export async function getAllNotifications(
             account: accountNotifications.account,
             notifications: notifications,
             error: null,
+            ssoHiddenOrganizationCount,
+            pollIntervalMs,
           };
         } catch (err) {
           rendererLogError(
@@ -113,7 +209,10 @@ export async function getAllNotifications(
           return {
             account: accountNotifications.account,
             notifications: [],
-            error: determineFailureType(err),
+            error: determineFailureType(
+              err,
+              accountNotifications.account.hostname,
+            ),
           };
         }
       }),
@@ -128,6 +227,7 @@ export async function getAllNotifications(
 export async function enrichNotifications(
   notifications: GitifyNotification[],
   settings: SettingsState,
+  report?: EnrichmentReport,
 ): Promise<GitifyNotification[]> {
   if (!settings.detailedNotifications) {
     return notifications;
@@ -141,6 +241,9 @@ export async function enrichNotifications(
   try {
     mergedResults = await fetchNotificationDetailsForList(notifications);
   } catch (err) {
+    if (report) {
+      report.failed = true;
+    }
     rendererLogError(
       'enrichNotifications',
       'Failed to fetch merged notification details',
@@ -152,7 +255,7 @@ export async function enrichNotifications(
     notifications.map(async (notification: GitifyNotification) => {
       const fragment = mergedResults.get(notification);
 
-      return enrichNotification(notification, settings, fragment);
+      return enrichNotification(notification, settings, fragment, report);
     }),
   );
   return enrichedNotifications;
@@ -169,6 +272,7 @@ export async function enrichNotification(
   notification: GitifyNotification,
   settings: SettingsState,
   fetchedData?: unknown,
+  report?: EnrichmentReport,
 ): Promise<GitifyNotification> {
   let additionalSubjectDetails: Partial<GitifySubject> = {};
 
@@ -180,6 +284,9 @@ export async function enrichNotification(
       fetchedData,
     );
   } catch (err) {
+    if (report) {
+      report.failed = true;
+    }
     rendererLogError(
       'enrichNotification',
       'failed to enrich notification details for',

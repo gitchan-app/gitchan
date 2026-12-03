@@ -444,6 +444,11 @@
       "title": "Rate Limited",
       "description": "Please wait a while before trying again."
     },
+    "ssoRequired": {
+      "title": "SAML SSO authorization required",
+      "description": "Your token must be authorized for an organization that uses SAML single sign-on.",
+      "action": "Authorize token"
+    },
     "unknown": {
       "title": "Oops! Something went wrong",
       "description": "Please try again later."
@@ -472,6 +477,8 @@
     "markAsDone": "Mark as done",
     "markAsRead": "Mark as read",
     "unsubscribe": "Unsubscribe from thread",
+    "ssoHiddenOrganizations": "Notifications from {{count}} organization(s) are hidden until this token is authorized for SAML single sign-on.",
+    "ssoHiddenOrganizationsAction": "Review token",
     "openRepository": "Open repository ↗",
     "markRepositoryAsDone": "Mark repository as done",
     "markRepositoryAsRead": "Mark repository as read",

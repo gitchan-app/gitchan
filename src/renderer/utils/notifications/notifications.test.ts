@@ -80,7 +80,10 @@ describe('renderer/utils/notifications/notifications.ts', () => {
 
     nock('https://api.github.com').post('/graphql').replyWithError(mockError);
 
-    await enrichNotification(mockNotification, mockSettings);
+    const report = { failed: false };
+    await enrichNotification(mockNotification, mockSettings, undefined, report);
+
+    expect(report.failed).toBe(true);
 
     expect(rendererLogErrorSpy).toHaveBeenCalledWith(
       'enrichNotification',

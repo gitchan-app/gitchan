@@ -29,6 +29,11 @@ export const Errors: Record<ErrorType, GitifyError> = {
     descriptions: ['errors.rateLimited.description'],
     emojis: ['😮‍💨'],
   },
+  SSO_REQUIRED: {
+    title: 'errors.ssoRequired.title',
+    descriptions: ['errors.ssoRequired.description'],
+    emojis: ['🔐'],
+  },
   UNKNOWN: {
     title: 'errors.unknown.title',
     descriptions: ['errors.unknown.description'],
@@ -58,6 +63,9 @@ export function areAllAccountErrorsSame(
     return true;
   }
 
-  const firstError = accountNotifications[0].error;
-  return accountNotifications.every((account) => account.error === firstError);
+  // Errors that carry a link are copies, so compare the kind of error.
+  const firstTitle = accountNotifications[0].error?.title ?? null;
+  return accountNotifications.every(
+    (account) => (account.error?.title ?? null) === firstTitle,
+  );
 }

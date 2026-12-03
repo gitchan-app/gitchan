@@ -33,6 +33,8 @@ import { getNewNotifications } from '../utils/notifications/utils';
 interface NotificationsState {
   status: Status;
   globalError: GitifyError;
+  /** Longest polling interval any server asked for, or zero. */
+  serverPollIntervalMs: number;
 
   notifications: AccountNotifications[];
   notificationCount: number;
@@ -60,6 +62,7 @@ interface NotificationsState {
 export const useNotifications = (): NotificationsState => {
   const [status, setStatus] = useState<Status>('success');
   const [globalError, setGlobalError] = useState<GitifyError>();
+  const [serverPollIntervalMs, setServerPollIntervalMs] = useState(0);
 
   const [notifications, setNotifications] = useState<AccountNotifications[]>(
     [],
@@ -102,6 +105,12 @@ export const useNotifications = (): NotificationsState => {
       const previousNotifications = notifications;
       const fetchedNotifications = await getAllNotifications(state);
       setNotifications(fetchedNotifications);
+      setServerPollIntervalMs(
+        fetchedNotifications.reduce(
+          (longest, account) => Math.max(longest, account.pollIntervalMs ?? 0),
+          0,
+        ),
+      );
 
       // Set Global Error if all accounts have the same error
       const allAccountsHaveErrors =
@@ -256,6 +265,7 @@ export const useNotifications = (): NotificationsState => {
   return {
     status,
     globalError,
+    serverPollIntervalMs,
 
     notifications,
     notificationCount,
