@@ -1,0 +1,104 @@
+{
+  "id": "frost",
+  "name": "Frost",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [420, 900],
+  "parts": [
+    {
+      "image": "accessory-0.webp",
+      "origin": [290, 247],
+      "pivot": [28, 15],
+      "order": 10,
+      "sway": 0.045
+    },
+    {
+      "image": "left-eye.webp",
+      "origin": [156, 92],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "left-eye-blink.webp",
+        "tap": "left-eye-tap.webp",
+        "pullRequest": "left-eye-pullrequest.webp",
+        "review": "left-eye-review.webp",
+        "mention": "left-eye-mention.webp",
+        "notification": "left-eye-notification.webp",
+        "random": "left-eye-random.webp",
+        "startle": "left-eye-startle.webp"
+      }
+    },
+    {
+      "image": "right-eye.webp",
+      "origin": [200, 78],
+      "pivot": [0, 0],
+      "order": 21,
+      "expressions": {
+        "blink": "right-eye-blink.webp",
+        "tap": "right-eye-tap.webp",
+        "pullRequest": "right-eye-pullrequest.webp",
+        "review": "right-eye-review.webp",
+        "mention": "right-eye-mention.webp",
+        "notification": "right-eye-notification.webp",
+        "random": "right-eye-random.webp",
+        "startle": "right-eye-startle.webp"
+      }
+    },
+    {
+      "image": "mouth.webp",
+      "origin": [190, 120],
+      "pivot": [0, 0],
+      "order": 22,
+      "expressions": {
+        "blink": "mouth-blink.webp",
+        "tap": "mouth-tap.webp",
+        "pullRequest": "mouth-pullrequest.webp",
+        "review": "mouth-review.webp",
+        "mention": "mouth-mention.webp",
+        "notification": "mouth-notification.webp",
+        "random": "mouth-random.webp",
+        "startle": "mouth-startle.webp"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 0
+    },
+    {
+      "image": "accent.webp",
+      "origin": [41, 186],
+      "pivot": [0, 0],
+      "order": 30,
+      "expressions": {
+        "pullRequest": "accent-pullrequest.webp",
+        "mention": "accent-mention.webp",
+        "notification": "accent-notification.webp"
+      },
+      "overFrame": true
+    },
+    {
+      "image": "palm-flake-off.webp",
+      "origin": [156, 166],
+      "pivot": [54, 54],
+      "order": 29,
+      "expressions": {
+        "pullRequest": "palm-flake.webp"
+      },
+      "animations": {
+        "pullRequest": "pulse"
+      }
+    }
+  ],
+  "motions": {
+    "tap": "nod",
+    "review": "nod",
+    "startle": "squash"
+  },
+  "frames": {
+    "review": "pose-review.webp",
+    "startle": "pose-startle.webp"
+  }
+}

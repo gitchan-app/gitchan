@@ -93,6 +93,16 @@ export const MASCOT_EFFECTS = {
       { at: 1, pose: {} },
     ],
   },
+  duck: {
+    durationMs: 560,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.16, pose: { scaleX: 1.24, scaleY: 0.68, y: 2 } },
+      { at: 0.38, pose: { scaleX: 1.18, scaleY: 0.74, y: 2 } },
+      { at: 0.72, pose: { scaleX: 0.99, scaleY: 1.04 } },
+      { at: 1, pose: {} },
+    ],
+  },
   /** Notification. Crouch, jump, shake side to side in the air and land. */
   jumpShake: {
     durationMs: 1150,

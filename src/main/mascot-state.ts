@@ -145,7 +145,12 @@ export function loadMascotState(): IMascotState {
       return defaultMascotState();
     }
 
-    return sanitizeMascotState(JSON.parse(fs.readFileSync(filePath, 'utf8')));
+    const stored = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const state = sanitizeMascotState(stored);
+    if (typeof stored?.model === 'string' && stored.model !== state.model) {
+      saveMascotState(state);
+    }
+    return state;
   } catch (error) {
     logWarn(
       'mascot-state:loadMascotState',

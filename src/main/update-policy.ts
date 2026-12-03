@@ -4,6 +4,8 @@ import path from 'node:path';
 
 import { APPLICATION } from '../shared/constants';
 
+import { companyUpdateFeed } from '../../scripts/company-update-feed.cjs';
+
 /**
  * Update policy.
  *
@@ -255,16 +257,57 @@ export function resolveUpdatePolicy(sources: {
   return policy;
 }
 
+export function resolveCompanyUpdatePolicy(
+  policy: UpdatePolicy,
+  env: NodeJS.ProcessEnv,
+  packagedFeedUrl: unknown,
+): UpdatePolicy {
+  if (!policy.enabled) {
+    return policy;
+  }
+
+  const configuredFeed =
+    policy.feedUrl ?? (env.GITCHAN_UPDATE_FEED_URL?.trim() || packagedFeedUrl);
+  const feed = companyUpdateFeed(configuredFeed);
+  if (!feed) {
+    return {
+      ...policy,
+      enabled: false,
+      feedUrl: null,
+      decidedBy: configuredFeed
+        ? 'company update feed rejected (requires an HTTPS mirror hostname outside public GitHub)'
+        : 'company edition has no update mirror configured',
+    };
+  }
+
+  return {
+    ...policy,
+    feedUrl: feed.href,
+    downloadPageUrl:
+      policy.downloadPageUrl === DEFAULT_DOWNLOAD_PAGE_URL
+        ? feed.href
+        : policy.downloadPageUrl,
+  };
+}
+
 export function loadUpdatePolicy(options: {
   platform: NodeJS.Platform;
   env: NodeJS.ProcessEnv;
   userDataPath: string;
+  company?: { packagedFeedUrl: unknown };
 }): UpdatePolicy {
-  return resolveUpdatePolicy({
+  const policy = resolveUpdatePolicy({
     env: options.env,
     managed: readPolicyFile(managedPolicyPath(options.platform, options.env)),
     user: readPolicyFile(path.join(options.userDataPath, POLICY_FILE_NAME)),
   });
+  return options.company
+    ? resolveCompanyUpdatePolicy(
+        policy,
+        options.env,
+        options.company.packagedFeedUrl,
+      )
+    : policy;
 }
 
 /**

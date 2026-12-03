@@ -11,7 +11,7 @@ import {
 
 import { useTheme } from '@primer/react';
 
-import type { MascotModelId } from '../../shared/constants';
+import { type MascotModelId, resolveMascotModel } from '../../shared/constants';
 
 import { Constants } from '../constants';
 import { useInactivityTimer } from '../hooks/timers/useInactivityTimer';
@@ -141,9 +141,31 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const [settings, setSettings] = useState<SettingsState>(
     existingState.settings
-      ? { ...defaultSettings, ...existingState.settings }
+      ? {
+          ...defaultSettings,
+          ...existingState.settings,
+          mascotModel: resolveMascotModel(existingState.settings.mascotModel),
+        }
       : defaultSettings,
   );
+
+  useEffect(() => {
+    const persisted = loadState();
+    const storedModel = persisted.settings?.mascotModel;
+    if (
+      storedModel !== undefined &&
+      storedModel !== resolveMascotModel(storedModel)
+    ) {
+      saveState({
+        auth: persisted.auth ?? defaultAuth,
+        settings: {
+          ...defaultSettings,
+          ...persisted.settings,
+          mascotModel: resolveMascotModel(storedModel),
+        },
+      });
+    }
+  }, []);
 
   const { setColorMode, setDayScheme, setNightScheme } = useTheme();
 
@@ -378,7 +400,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const updateSetting = useCallback(
     (name: keyof SettingsState, value: SettingsValue) => {
       setSettings((prevSettings) => {
-        const newSettings = { ...prevSettings, [name]: value };
+        const newSettings = {
+          ...prevSettings,
+          [name]: name === 'mascotModel' ? resolveMascotModel(value) : value,
+        };
         saveState({ auth, settings: newSettings });
         return newSettings;
       });

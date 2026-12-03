@@ -49,8 +49,12 @@ export const api = {
   },
 
   mascot: {
-    notify: (type: string, message: string) => {
-      sendMainEvent(EVENTS.MASCOT_NEW_NOTIFICATION, { type, message });
+    notify: (type: string, message: string, subject?: string) => {
+      sendMainEvent(EVENTS.MASCOT_NEW_NOTIFICATION, {
+        type,
+        message,
+        ...(subject && { subject }),
+      });
     },
 
     setVisible: (visible: boolean) => {

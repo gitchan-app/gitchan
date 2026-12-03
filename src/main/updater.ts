@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { dialog, type MessageBoxOptions, shell } from 'electron';
 import log from 'electron-log';
 import {
@@ -9,6 +12,7 @@ import type { Menubar } from 'menubar';
 
 import { APPLICATION } from '../shared/constants';
 import { logError, logInfo, logWarn } from '../shared/logger';
+import { MASCOT_EDITION } from '../shared/mascot-rigs';
 
 import type MenuBuilder from './menu';
 import {
@@ -80,6 +84,9 @@ export default class AppUpdater {
           platform: this.deps.platform,
           env: process.env,
           userDataPath: this.menubar.app.getPath('userData'),
+          ...(MASCOT_EDITION === 'company'
+            ? { company: { packagedFeedUrl: this.readPackagedFeedUrl() } }
+            : {}),
         }),
       checkMacSignature: () =>
         checkMacSignature(macAppBundlePath(this.menubar.app.getPath('exe'))),
@@ -116,6 +123,10 @@ export default class AppUpdater {
     this.mode = decideUpdateMode(policy, this.deps.platform, macSignature);
     this.logMode(policy);
 
+    if (MASCOT_EDITION === 'company') {
+      this.menuBuilder.setCheckForUpdatesMenuVisibility(this.mode !== 'off');
+    }
+
     this.menuBuilder.setCheckForUpdatesHandler(() => {
       void this.checkFromMenu();
     });
@@ -128,6 +139,20 @@ export default class AppUpdater {
     this.registerListeners();
     await this.runCheck('launch');
     this.schedulePeriodicChecks();
+  }
+
+  private readPackagedFeedUrl(): unknown {
+    try {
+      const metadata = JSON.parse(
+        fs.readFileSync(
+          path.join(this.menubar.app.getAppPath(), 'package.json'),
+          'utf8',
+        ),
+      );
+      return metadata.gitchanUpdateFeedUrl;
+    } catch {
+      return undefined;
+    }
   }
 
   private logMode(policy: UpdatePolicy) {
@@ -159,6 +184,22 @@ export default class AppUpdater {
     autoUpdater.allowPrerelease = policy.channel === 'prerelease';
 
     if (policy.feedUrl) {
+      if (MASCOT_EDITION === 'company') {
+        const mirrorOrigin = new URL(policy.feedUrl).origin;
+        // This session is dedicated to updater requests, including redirects and downloads.
+        autoUpdater.netSession.webRequest.onBeforeRequest(
+          (details, callback) => {
+            const cancel = new URL(details.url).origin !== mirrorOrigin;
+            if (cancel) {
+              logWarn(
+                'app updater',
+                'Blocked request outside the company update mirror',
+              );
+            }
+            callback({ cancel });
+          },
+        );
+      }
       autoUpdater.setFeedURL({ provider: 'generic', url: policy.feedUrl });
     }
 

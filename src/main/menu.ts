@@ -8,6 +8,7 @@ import {
   MASCOT_MODELS,
   type MascotModelId,
 } from '../shared/constants';
+import { MASCOT_EDITION } from '../shared/mascot-rigs';
 import { isMacOS } from '../shared/platform';
 
 import { setMascotModel, setMascotVisible } from './mascot';
@@ -36,6 +37,7 @@ export default class MenuBuilder {
     this.checkForUpdatesMenuItem = new MenuItem({
       label: 'Check for updates',
       enabled: true,
+      visible: MASCOT_EDITION === 'personal',
       click: () => {
         this.checkForUpdatesHandler();
       },
@@ -158,6 +160,10 @@ export default class MenuBuilder {
     return contextMenu;
   }
 
+  setCheckForUpdatesMenuVisibility(isVisible: boolean) {
+    this.checkForUpdatesMenuItem.visible = isVisible;
+  }
+
   setCheckForUpdatesMenuEnabled(enabled: boolean) {
     this.checkForUpdatesMenuItem.enabled = enabled;
   }
@@ -191,8 +197,9 @@ export default class MenuBuilder {
 
   /** Keep the tray radio group in sync when the model changes elsewhere. */
   setMascotModelChecked(modelId: string) {
-    for (const [id, menuItem] of this.mascotModelMenuItems) {
-      menuItem.checked = id === modelId;
+    const item = this.mascotModelMenuItems.get(modelId as MascotModelId);
+    if (item) {
+      item.checked = true;
     }
   }
 

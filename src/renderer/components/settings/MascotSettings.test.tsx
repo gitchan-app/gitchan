@@ -6,7 +6,6 @@ import userEvent from '@testing-library/user-event';
 
 import {
   getMascotPreviewPath,
-  MASCOT_ILLUSTRATIONS,
   MASCOT_LIVE2D_MODELS,
   MASCOT_MODELS,
   type MascotModelId,
@@ -88,7 +87,7 @@ describe('renderer/components/settings/MascotSettings.tsx', () => {
     expect(updateSettingMock).toHaveBeenCalledWith('mascotModel', 'haru');
   });
 
-  it('should list all 21 characters in one gallery, grouped by kind', async () => {
+  it('should list all 27 characters in one gallery, grouped by kind', async () => {
     await act(async () => {
       renderWithAppContext(<MascotSettings />, {
         updateSetting: updateSettingMock,
@@ -96,14 +95,18 @@ describe('renderer/components/settings/MascotSettings.tsx', () => {
     });
 
     const gallery = screen.getByRole('group', { name: 'Character:' });
-    expect(within(gallery).getAllByRole('button')).toHaveLength(21);
+    expect(within(gallery).getAllByRole('button')).toHaveLength(27);
 
     expect(
       cardNames(screen.getByRole('group', { name: 'Live2D characters' })),
     ).toEqual(Object.values(MASCOT_LIVE2D_MODELS).map(({ name }) => name));
     expect(
       cardNames(screen.getByRole('group', { name: 'Illustrated characters' })),
-    ).toEqual(Object.values(MASCOT_ILLUSTRATIONS).map(({ name }) => name));
+    ).toEqual(
+      Object.values(MASCOT_MODELS)
+        .filter(({ kind }) => kind === 'illustration')
+        .map(({ name }) => name),
+    );
 
     for (const id of LEGACY_MASCOT_IDS) {
       expect(screen.getByTestId(`settings-mascot-card-${id}`)).toBeVisible();

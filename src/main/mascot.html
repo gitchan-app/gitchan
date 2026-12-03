@@ -152,7 +152,7 @@
     <canvas id="canvas"></canvas>
 
     <script>
-      const { Live2DModel } = PIXI.live2d;
+      const Live2DModel = PIXI.live2d?.Live2DModel;
 
       /** pixi-live2d-display MotionPriority.FORCE */
       const MOTION_PRIORITY_FORCE = 3;
@@ -171,47 +171,29 @@
       const ALPHA_HIT_THRESHOLD = 20;
 
       /** Available models: asset path, base scale and anchor position. */
-      const MODELS = {
-        hiyori: {
-          path: '../assets/live2d/Hiyori/Hiyori.model3.json',
-          baseScale: 0.15,
-          position: { x: 100, y: 350 },
-        },
-        haru: {
-          path: '../assets/live2d/Haru/Haru.model3.json',
-          baseScale: 0.15,
-          position: { x: 100, y: 350 },
-        },
-        mao: {
-          path: '../assets/live2d/Mao/Mao.model3.json',
-          baseScale: 0.15,
-          position: { x: 100, y: 350 },
-        },
-        mark: {
-          path: '../assets/live2d/Mark/Mark.model3.json',
-          baseScale: 0.15,
-          position: { x: 100, y: 350 },
-        },
-        rice: {
-          path: '../assets/live2d/Rice/Rice.model3.json',
-          baseScale: 0.25,
-          position: { x: 100, y: 320 },
-        },
-        wanko: {
-          path: '../assets/live2d/Wanko/Wanko.model3.json',
-          baseScale: 0.25,
-          position: { x: 100, y: 320 },
-        },
-      };
-
-      // Fall back to no-ops when the preload bridge is unavailable, so the page
-      // can still be opened standalone for debugging.
+      const MODELS = Object.create(null);
       const bridge = window.gitchanMascot || {};
+      for (const { id, name } of bridge.live2dModels ?? []) {
+        const larger = id === 'rice' || id === 'wanko';
+        MODELS[id] = {
+          path: `../assets/live2d/${name}/${name}.model3.json`,
+          baseScale: larger ? 0.25 : 0.15,
+          position: { x: 100, y: larger ? 320 : 350 },
+        };
+      }
       for (const id of bridge.illustratedModels ?? []) {
         MODELS[id] = {
           path: `../assets/mascots/${id}.webp`,
           illustrated: true,
           baseScale: 0.27,
+          position: { x: 100, y: 225 },
+        };
+      }
+      for (const [id, manifest] of Object.entries(bridge.rigs ?? {})) {
+        MODELS[id] = {
+          manifest,
+          illustrated: true,
+          baseScale: 180 / Math.max(...manifest.size),
           position: { x: 100, y: 225 },
         };
       }
@@ -477,7 +459,7 @@
         const centerX = (position.x / BASE_WIDTH) * windowWidth;
         const centerY = (position.y / BASE_HEIGHT) * windowHeight;
         const feetY = illustrated
-          ? centerY + model.height * ILLUSTRATION_FOOT_RATIO
+          ? centerY + (partRig ? partRig.box.bottom * 2 * scale : model.height) * ILLUSTRATION_FOOT_RATIO
           : centerY + model.height / 2;
         const pivotY = Math.min(feetY, windowHeight - WINDOW_PIVOT_MARGIN_PX);
 
@@ -667,11 +649,126 @@
         rig.position.set(transform.x, transform.y);
         rig.scale.set(transform.scaleX, transform.scaleY);
         rig.rotation = transform.rotation;
+        if (partRig) {
+          containPartRig();
+        }
+      }
+
+      function containPartRig() {
+        const bounds = model.getBounds();
+        const margin = 4;
+        if (!bounds.width || !bounds.height) {
+          return;
+        }
+
+        const fit = Math.min(
+          1,
+          (windowWidth - 2 * margin) / bounds.width,
+          (windowHeight - 2 * margin) / bounds.height,
+        );
+        const left = rig.x + (bounds.x - rig.x) * fit;
+        const top = rig.y + (bounds.y - rig.y) * fit;
+        const right = left + bounds.width * fit;
+        const bottom = top + bounds.height * fit;
+        rig.scale.set(rig.scale.x * fit, rig.scale.y * fit);
+        rig.x += Math.max(margin - left, Math.min(0, windowWidth - margin - right));
+        rig.y += Math.max(margin - top, Math.min(0, windowHeight - margin - bottom));
+      }
+
+      let partRig = null;
+      let reaction = null;
+
+      function updateParts() {
+        if (!partRig) {
+          return;
+        }
+
+        const expression = bridge.rigExpression.sample(idleClockMs, reducedMotion, reaction);
+        const blinking = expression === 'blink';
+        const frameImage = partRig.frames[expression] ?? (blinking ? partRig.frames.idle : undefined);
+        const changed = partRig.expression !== expression;
+        if (changed && partRig.frame) {
+          partRig.frame.visible = Boolean(frameImage);
+          if (frameImage) {
+            partRig.frame.texture = partRig.textures.get(frameImage);
+          }
+        }
+        const wave = Math.sin(idleClockMs / 85);
+        for (const { sprite, expressions, sway, order, animations, overFrame, image, x, y } of partRig.parts) {
+          if (changed) {
+            const overlayImage = expressions[expression] ?? (blinking ? expressions.idle : undefined);
+            sprite.visible = !frameImage || (overFrame && overlayImage !== undefined && overlayImage !== image);
+            sprite.texture = partRig.textures.get(overlayImage ?? expressions.idle);
+          }
+          if (sway) {
+            sprite.rotation = reducedMotion ? 0 : sway * Math.sin(idleClockMs / 430 + order);
+          }
+          if (animations) {
+            const animation = reducedMotion
+              ? undefined
+              : animations[expression] ?? (blinking && frameImage ? animations.idle : undefined);
+            const pulse = animation === 'pulse';
+            sprite.position.set(
+              x + (animation === 'scan' ? 13 * wave : 0),
+              y + (animation === 'bob' ? 9 * Math.sin(idleClockMs / 420) : 0),
+            );
+            sprite.scale.set(
+              pulse ? 1 + 0.1 * wave : 1,
+              animation === 'twitch' ? 1 + 0.12 * wave : pulse ? 1 + 0.1 * wave : 1,
+            );
+            sprite.alpha = pulse ? 0.78 + 0.22 * wave : 1;
+          }
+        }
+        partRig.expression = expression;
+      }
+
+      async function loadPartRig(manifest) {
+        const [width, height] = manifest.size;
+        const directory = `../assets/mascots/${manifest.id}`;
+        const frames = manifest.frames ?? {};
+        const images = new Set([
+          ...Object.values(frames),
+          ...manifest.parts.flatMap((part) => [
+            part.image,
+            ...Object.values(part.expressions ?? {}),
+          ]),
+        ]);
+        const textures = new Map();
+        const loaded = await Promise.allSettled([...images].map(async (image) => {
+          textures.set(image, await PIXI.Texture.fromURL(`${directory}/${image}`));
+        }));
+        if (loaded.some((result) => result.status === 'rejected')) {
+          for (const texture of textures.values()) {
+            texture.destroy(true);
+          }
+          throw new Error('Mascot part failed to load');
+        }
+        const container = new PIXI.Container();
+        const parts = [...manifest.parts].sort((a, b) => a.order - b.order).map((part) => {
+          const expressions = { idle: part.image, ...part.expressions };
+          const sprite = new PIXI.Sprite(textures.get(expressions.idle));
+          const [pivotX, pivotY] = part.pivot;
+          const x = part.origin[0] + pivotX - width / 2;
+          const y = part.origin[1] + pivotY - height / 2;
+          sprite.pivot.set(pivotX, pivotY);
+          sprite.position.set(x, y);
+          container.addChild(sprite);
+          return { sprite, expressions, sway: part.sway, order: part.order, animations: part.animations, overFrame: part.overFrame, image: part.image, x, y };
+        });
+        const frame = Object.keys(frames).length ? new PIXI.Sprite() : null;
+        if (frame) {
+          frame.position.set(-width / 2, -height / 2);
+          frame.visible = false;
+          container.addChild(frame);
+        }
+        const box = { left: -width / 2, top: -height / 2, right: width / 2, bottom: height / 2 };
+        return { container, parts, box, textures, frames, frame, expression: null };
       }
 
       function animateRig() {
         const deltaMs = app.ticker.deltaMS;
         idleClockMs += deltaMs;
+        updateParts();
 
         if (activeEffect) {
           activeEffect.elapsedMs += deltaMs;
@@ -693,7 +790,7 @@
        * Play one reaction, which is tap, notification, random or right click.
        * Returns the plan that was played, which makes the page easy to probe.
        */
-      function playMotion(kind) {
+      function playMotion(kind, data) {
         if (!model || !motionApi || !MOTION_KINDS.includes(kind)) {
           return null;
         }
@@ -708,7 +805,20 @@
           ).catch(() => {});
         }
 
-        startEffect(plan.effect, plan.amplitude);
+        let effect = plan.effect;
+        if (partRig) {
+          reaction = {
+            expression: bridge.rigExpression.reaction(kind, data?.type, data?.subject),
+            untilMs: idleClockMs + (reducedMotion ? 500 : 900),
+          };
+          updateParts();
+          const authoredEffect = MODELS[currentModelId].manifest.motions?.[reaction.expression];
+          if (authoredEffect && !(reducedMotion && authoredEffect === 'spinHop')) {
+            effect = authoredEffect;
+          }
+        }
+
+        startEffect(effect, plan.amplitude);
         return plan;
       }
 
@@ -724,25 +834,34 @@
         }
 
         try {
-          const nextModel = config.illustrated
+          const nextRig = config.manifest ? await loadPartRig(config.manifest) : null;
+          const nextModel = nextRig?.container ?? (config.illustrated
             ? new PIXI.Sprite(await PIXI.Texture.fromURL(config.path))
-            : await Live2DModel.from(config.path);
+            : await Live2DModel.from(config.path));
 
           if (model) {
             rig.removeChild(model);
-            model.destroy();
+            model.destroy({ children: true });
             model = null;
+          }
+          if (partRig) {
+            for (const texture of partRig.textures.values()) {
+              texture.destroy(true);
+            }
           }
 
           activeEffect = null;
           currentModelId = modelId;
-          nextModel.anchor.set(0.5, 0.5);
+          partRig = nextRig;
+          reaction = null;
+          idleClockMs = 0;
+          nextModel.anchor?.set(0.5, 0.5);
 
           // Place the model by the artwork it actually draws, so a character
           // that sits far from the middle of its canvas still lands in the window.
-          artworkBox = config.illustrated
+          artworkBox = nextRig?.box ?? (config.illustrated
             ? measureImageArtwork(nextModel)
-            : measureLive2dArtwork(nextModel);
+            : measureLive2dArtwork(nextModel));
           placement = layoutApi
             ? layoutApi.place(artworkBox, {
                 scale: config.baseScale,
@@ -753,6 +872,7 @@
 
           rig.addChild(nextModel);
           model = nextModel;
+          updateParts();
           applyModelTransform();
           applyOverlayLayout();
 
@@ -1113,7 +1233,7 @@
 
         window.gitchanMascot.onNotify((data) => {
           showMessage(data.message);
-          playMotion('notification');
+          playMotion('notification', data);
         });
 
         window.gitchanMascot.onSetModel((modelId) => {

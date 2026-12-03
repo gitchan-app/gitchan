@@ -139,7 +139,7 @@ describe('main/mascot-state', () => {
     });
 
     it('accepts every character in the roster', () => {
-      expect(Object.keys(MASCOT_MODELS)).toHaveLength(21);
+      expect(Object.keys(MASCOT_MODELS)).toHaveLength(27);
 
       for (const id of Object.keys(MASCOT_MODELS)) {
         expect(isMascotModelId(id)).toBe(true);
@@ -260,6 +260,21 @@ describe('main/mascot-state', () => {
         position: null,
       });
       expect(readFileSyncMock).toHaveBeenCalledWith(statePath, 'utf8');
+    });
+
+    it('writes a fallback for a saved id outside the roster', () => {
+      existsSyncMock.mockReturnValue(true);
+      readFileSyncMock.mockReturnValue(
+        JSON.stringify({ model: 'unavailable' }),
+      );
+
+      expect(loadMascotState()).toEqual(defaultMascotState());
+      expect(writeFileSyncMock).toHaveBeenCalledWith(
+        tempStatePath,
+        JSON.stringify(defaultMascotState(), null, 2),
+        'utf8',
+      );
+      expect(renameSyncMock).toHaveBeenCalledWith(tempStatePath, statePath);
     });
 
     it('falls back to defaults and warns on corrupt JSON', () => {

@@ -25,6 +25,13 @@ type Listener = (arg: ListenerArgs) => void;
 type ListenerMap = Record<string, Listener[]>;
 const listeners: ListenerMap = {};
 
+jest.mock('../shared/mascot-rigs', () => ({
+  ...jest.requireActual('../shared/mascot-rigs'),
+  get MASCOT_EDITION() {
+    return process.env.GITCHAN_TEST_EDITION ?? 'personal';
+  },
+}));
+
 jest.mock('electron-updater', () => ({
   autoUpdater: {
     on: jest.fn((event: string, cb: Listener) => {
@@ -37,6 +44,7 @@ jest.mock('electron-updater', () => ({
     checkForUpdatesAndNotify: jest.fn().mockResolvedValue(undefined),
     checkForUpdates: jest.fn().mockResolvedValue(undefined),
     setFeedURL: jest.fn(),
+    netSession: { webRequest: { onBeforeRequest: jest.fn() } },
     quitAndInstall: jest.fn(),
   },
 }));
@@ -65,6 +73,7 @@ import { autoUpdater } from 'electron-updater';
 describe('main/updater.ts', () => {
   let menubar: Menubar;
   class TestMenuBuilder extends MenuBuilder {
+    public setCheckForUpdatesMenuVisibility = jest.fn();
     public setCheckForUpdatesMenuEnabled = jest.fn();
     public setNoUpdateAvailableMenuVisibility = jest.fn();
     public setUpdateAvailableMenuVisibility = jest.fn();
@@ -138,7 +147,71 @@ describe('main/updater.ts', () => {
   });
 
   afterEach(() => {
+    delete process.env.GITCHAN_TEST_EDITION;
     jest.restoreAllMocks();
+  });
+
+  describe('company update session', () => {
+    it('cancels redirects and payload requests outside the configured HTTPS origin', async () => {
+      process.env.GITCHAN_TEST_EDITION = 'company';
+      const feedUrl = 'https://updates.example.com:8443/company/';
+      await createUpdater({ loadPolicy: () => policy({ feedUrl }) }).start();
+
+      const onBeforeRequest = jest.mocked(
+        autoUpdater.netSession.webRequest.onBeforeRequest,
+      );
+      const listener = onBeforeRequest.mock.calls[0][0] as (
+        details: { url: string },
+        callback: (result: { cancel: boolean }) => void,
+      ) => void;
+      const verify = (url: string, cancel: boolean) => {
+        const respond = jest.fn();
+        listener({ url }, respond);
+        expect(respond).toHaveBeenCalledWith({ cancel });
+      };
+
+      verify(`${feedUrl}latest-mac.yml`, false);
+      verify(
+        'https://updates.example.com:8443/redirected/installer.zip',
+        false,
+      );
+      verify('https://redirect.example.com/redirected/installer.zip', true);
+      verify(
+        'https://github.com/gitchan-app/gitchan/releases/latest/download/latest-mac.yml',
+        true,
+      );
+      verify('https://updates.example.com/company/latest-mac.yml', true);
+      verify('http://updates.example.com:8443/company/latest-mac.yml', true);
+      expect(menuBuilder.setCheckForUpdatesMenuVisibility).toHaveBeenCalledWith(
+        true,
+      );
+    });
+
+    it('keeps the menu hidden and makes no requests when policy is off', async () => {
+      process.env.GITCHAN_TEST_EDITION = 'company';
+      await createUpdater({
+        loadPolicy: () => policy({ enabled: false }),
+      }).start();
+      expect(menuBuilder.setCheckForUpdatesMenuVisibility).toHaveBeenCalledWith(
+        false,
+      );
+      expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled();
+      expect(
+        autoUpdater.netSession.webRequest.onBeforeRequest,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('leaves a personal generic feed on the original request path', async () => {
+      const feedUrl = 'https://updates.example.com/personal/';
+      await createUpdater({ loadPolicy: () => policy({ feedUrl }) }).start();
+      expect(autoUpdater.setFeedURL).toHaveBeenCalledWith({
+        provider: 'generic',
+        url: feedUrl,
+      });
+      expect(
+        autoUpdater.netSession.webRequest.onBeforeRequest,
+      ).not.toHaveBeenCalled();
+    });
   });
 
   describe('update available dialog', () => {

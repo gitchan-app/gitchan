@@ -75,6 +75,18 @@ describe('main/menu.ts', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (Menu.buildFromTemplate as jest.Mock).mockImplementation((items) => {
+      const group = items.filter((item) => item.type === 'radio');
+      let selected = group.find((item) => item.checked);
+      for (const item of group) {
+        Object.defineProperty(item, 'checked', {
+          get: () => selected === item,
+          set: () => {
+            selected = item;
+          },
+        });
+      }
+    });
     menubar = { app: { quit: jest.fn() } } as unknown as Menubar;
     menuBuilder = new MenuBuilder(menubar);
   });
@@ -84,6 +96,7 @@ describe('main/menu.ts', () => {
       expect(MenuItem).toHaveBeenCalledWith({
         label: 'Check for updates',
         enabled: true,
+        visible: true,
         click: expect.any(Function),
       });
     });
@@ -248,6 +261,9 @@ describe('main/menu.ts', () => {
       const items = menuBuilder['mascotModelMenuItems'];
       expect(items.get('rice').checked).toBe(true);
       expect(items.get('hiyori').checked).toBe(false);
+      expect([...items.values()].filter((item) => item.checked)).toHaveLength(
+        1,
+      );
     });
   });
 

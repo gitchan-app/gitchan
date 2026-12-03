@@ -1,0 +1,111 @@
+{
+  "id": "sunny",
+  "name": "Sunny",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [423, 892],
+  "parts": [
+    {
+      "image": "accessory-0.webp",
+      "origin": [22, 2],
+      "pivot": [65, 148],
+      "order": 10,
+      "sway": 0.052,
+      "animations": {
+        "idle": "bob",
+        "blink": "bob"
+      }
+    },
+    {
+      "image": "left-eye.webp",
+      "origin": [189, 108],
+      "pivot": [0, 0],
+      "order": 20,
+      "expressions": {
+        "blink": "left-eye-blink.webp",
+        "tap": "left-eye-tap.webp",
+        "pullRequest": "left-eye-pullrequest.webp",
+        "review": "left-eye-review.webp",
+        "mention": "left-eye-mention.webp",
+        "notification": "left-eye-notification.webp",
+        "random": "left-eye-random.webp",
+        "startle": "left-eye-startle.webp"
+      }
+    },
+    {
+      "image": "right-eye.webp",
+      "origin": [243, 98],
+      "pivot": [0, 0],
+      "order": 21,
+      "expressions": {
+        "blink": "right-eye-blink.webp",
+        "tap": "right-eye-tap.webp",
+        "pullRequest": "right-eye-pullrequest.webp",
+        "review": "right-eye-review.webp",
+        "mention": "right-eye-mention.webp",
+        "notification": "right-eye-notification.webp",
+        "random": "right-eye-random.webp",
+        "startle": "right-eye-startle.webp"
+      }
+    },
+    {
+      "image": "mouth.webp",
+      "origin": [229, 136],
+      "pivot": [0, 0],
+      "order": 22,
+      "expressions": {
+        "blink": "mouth-blink.webp",
+        "tap": "mouth-tap.webp",
+        "pullRequest": "mouth-pullrequest.webp",
+        "review": "mouth-review.webp",
+        "mention": "mouth-mention.webp",
+        "notification": "mouth-notification.webp",
+        "random": "mouth-random.webp",
+        "startle": "mouth-startle.webp"
+      }
+    },
+    {
+      "image": "body.webp",
+      "origin": [0, 0],
+      "pivot": [0, 0],
+      "order": 0
+    },
+    {
+      "image": "accent.webp",
+      "origin": [25, 116],
+      "pivot": [0, 0],
+      "order": 30,
+      "expressions": {
+        "pullRequest": "accent-pullrequest.webp",
+        "notification": "accent-notification.webp",
+        "startle": "accent-startle.webp"
+      },
+      "overFrame": true
+    },
+    {
+      "image": "idle-balloon-off.webp",
+      "origin": [14, 5],
+      "pivot": [0, 0],
+      "order": 31,
+      "expressions": {
+        "idle": "idle-balloon.webp"
+      },
+      "overFrame": true,
+      "animations": {
+        "idle": "bob"
+      }
+    }
+  ],
+  "motions": {
+    "tap": "wiggle",
+    "review": "nod",
+    "notification": "squash"
+  },
+  "frames": {
+    "idle": "pose-idle.webp",
+    "blink": "pose-blink.webp",
+    "review": "pose-review.webp",
+    "tap": "pose-tap.webp"
+  }
+}

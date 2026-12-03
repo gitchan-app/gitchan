@@ -4,6 +4,7 @@ import CopyWebpackPlugin from 'copy-webpack-plugin';
 import type webpack from 'webpack';
 import { merge } from 'webpack-merge';
 
+import { readEdition } from './mascot-edition';
 import baseConfig from './webpack.config.common';
 import webpackPaths from './webpack.paths';
 
@@ -31,6 +32,15 @@ const configuration: webpack.Configuration = {
         {
           from: path.join(webpackPaths.srcMainPath, 'mascot.html'),
           to: 'mascot.html',
+          transform: (content) =>
+            readEdition() === 'company'
+              ? content
+                  .toString()
+                  .replace(
+                    /^.*<script src="[^"]*(?:live2d|cubism)[^"]*".*\n/gim,
+                    '',
+                  )
+              : content,
         },
       ],
     }),

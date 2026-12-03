@@ -1,6 +1,12 @@
 import type { Config } from 'jest';
 
+const { loadRigs } = require('./config/mascot-edition.js');
+
 const config: Config = {
+  globals: {
+    __GITCHAN_EDITION__: 'personal',
+    __GITCHAN_RIGS__: loadRigs('personal'),
+  },
   preset: 'ts-jest',
   globalSetup: '<rootDir>/src/renderer/__helpers__/jest.setup.env.ts',
   setupFilesAfterEnv: ['<rootDir>/src/renderer/__helpers__/jest.setup.ts'],
@@ -26,7 +32,11 @@ const config: Config = {
     // GitHub Primer Design System - CSS in JS
     '\\.css$': 'identity-obj-proxy',
   },
-  modulePathIgnorePatterns: ['<rootDir>/build', '<rootDir>/node_modules'],
+  modulePathIgnorePatterns: [
+    '<rootDir>/build',
+    '<rootDir>/build-company',
+    '<rootDir>/node_modules',
+  ],
 };
 
 module.exports = config;
