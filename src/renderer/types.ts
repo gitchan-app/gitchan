@@ -148,6 +148,7 @@ export interface MascotSettingsState {
   mascotScale: Percentage;
   mascotBadgeY: number;
   mascotWindowScale: Percentage;
+  mascotLowPower?: boolean;
 }
 
 /**

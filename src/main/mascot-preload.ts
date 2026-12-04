@@ -13,6 +13,7 @@ import {
   reactionExpression,
   sampleRigExpression,
 } from '../shared/mascot-rigs';
+import { layoutVrmFrame } from '../shared/mascot-vrm';
 
 import {
   ARTWORK_MARGIN_PX,
@@ -31,6 +32,8 @@ import {
   sampleIdlePose,
   sampleMascotEffect,
 } from './mascot-motion';
+
+declare const __GITCHAN_EDITION__: 'personal' | 'company';
 
 contextBridge.exposeInMainWorld('gitchanMascot', {
   live2dModels: Object.values(MASCOT_MODELS)
@@ -66,6 +69,16 @@ contextBridge.exposeInMainWorld('gitchanMascot', {
     ) => placeArtwork(box, authored),
     rig: (pose: IMascotPose, frame: IRigFrame) => getRigTransform(pose, frame),
   },
+
+  ...(__GITCHAN_EDITION__ === 'personal' && {
+    layoutVrmFrame,
+    readVrm: (id: string) => ipcRenderer.invoke(EVENTS.MASCOT_WIN_READ_VRM, id),
+    onRenderAllowed: (callback: (allowed: boolean) => void) => {
+      ipcRenderer.on(EVENTS.MASCOT_WIN_RENDER_ALLOWED, (_, allowed) =>
+        callback(allowed),
+      );
+    },
+  }),
 
   ready: () => {
     ipcRenderer.send(EVENTS.MASCOT_WIN_READY);

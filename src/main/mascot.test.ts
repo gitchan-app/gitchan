@@ -94,6 +94,7 @@ const screenHandlers: Record<string, () => void> = {};
 const appHandlers: Record<string, () => void> = {};
 const appQuitMock = jest.fn();
 const popupMock = jest.fn();
+const handleMock = jest.fn();
 const buildFromTemplateMock: jest.Mock = jest.fn(() => ({
   popup: popupMock,
 }));
@@ -107,6 +108,7 @@ jest.mock('electron', () => ({
       appHandlers[event] = cb;
     },
   },
+  ipcMain: { handle: (...a: unknown[]) => handleMock(...a) },
   BrowserWindow: jest
     .fn()
     .mockImplementation((options: Record<string, number | boolean>) =>
@@ -333,6 +335,8 @@ describe('main/mascot', () => {
         height: 450,
         badgeCount: 0,
         locale: 'ko-KR',
+        lowPower: false,
+        renderAllowed: true,
         clickThrough: true,
       });
     });

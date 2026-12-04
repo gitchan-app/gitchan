@@ -1,4 +1,5 @@
 import { APPLICATION } from './constants';
+import type { IVrmManifest } from './mascot-vrm';
 import type { WebhookUpdate } from './webhook';
 
 const P = APPLICATION.EVENT_PREFIX;
@@ -38,6 +39,8 @@ export const EVENTS = {
   MASCOT_SET_BADGE_Y: `${P}mascot-set-badge-y`,
   MASCOT_SET_WINDOW_SCALE: `${P}mascot-set-window-scale`,
   MASCOT_SET_BADGE_COUNT: `${P}mascot-set-badge-count`,
+  MASCOT_WIN_RENDER_ALLOWED: `${P}mascot-win-render-allowed`,
+  MASCOT_WIN_READ_VRM: `${P}mascot-win-read-vrm`,
   MASCOT_SYNC_SETTINGS: `${P}mascot-sync-settings`,
   MASCOT_RESET_POSITION: `${P}mascot-reset-position`,
   // main -> renderer (main window)
@@ -90,9 +93,12 @@ export interface IMascotSettings {
   badgeY: number;
   windowScale: number;
   visible: boolean;
+  lowPower?: boolean;
 }
 
 export interface IMascotInit extends IMascotSettings {
+  trial?: IVrmManifest;
+  renderAllowed?: boolean;
   width: number;
   height: number;
   badgeCount: number;

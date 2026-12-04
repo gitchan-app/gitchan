@@ -1,22 +1,41 @@
-const { listPackage } = require('@electron/asar');
+const fs = require('node:fs');
+const path = require('node:path');
+const { extractFile, listPackage } = require('@electron/asar');
 const {
   loadRigs,
   manifestFiles,
   readEdition,
+  verifyVrm,
 } = require('../config/mascot-edition');
+
+function filesUnder(directory, prefix = '') {
+  if (!fs.existsSync(directory)) {
+    return [];
+  }
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const name = `${prefix}${entry.name}`;
+    return entry.isDirectory()
+      ? filesUnder(path.join(directory, entry.name), `${name}/`)
+      : [name];
+  });
+}
 
 function checkMascotPackage(archive, edition) {
   const files = listPackage(archive).map((file) =>
     file.replaceAll('\\', '/').replace(/^\//, ''),
   );
+  const inventory = [
+    ...new Set([...files, ...filesUnder(`${archive}.unpacked`)]),
+  ];
+  const roster = Object.values(loadRigs(edition));
   const expected = new Set(
-    Object.values(loadRigs(edition)).flatMap((manifest) =>
+    roster.flatMap((manifest) =>
       manifestFiles(manifest).map(
         (file) => `assets/mascots/${manifest.id}/${file}`,
       ),
     ),
   );
-  const rigAssets = files.filter((file) =>
+  const rigAssets = inventory.filter((file) =>
     /^assets\/mascots\/(?!previews\/)[^/]+\/.+/.test(file),
   );
 
@@ -31,19 +50,60 @@ function checkMascotPackage(archive, edition) {
     );
   }
 
+  const vrmAssets = inventory.filter((file) =>
+    /\.(?:vrm|vrma|glb|gltf)$/i.test(file),
+  );
+  const models = roster.filter((manifest) => manifest.kind === 'vrm');
+  const allowedModels = new Set(
+    models.map(({ id, model }) => `assets/mascots/${id}/${model}`),
+  );
+  for (const file of vrmAssets) {
+    if (!allowedModels.has(file)) {
+      throw new Error(`Unexpected 3D asset: ${file}`);
+    }
+  }
+  for (const model of models) {
+    verifyVrm(
+      extractFile(archive, `assets/mascots/${model.id}/${model.model}`),
+      model,
+    );
+  }
+  const renderers = inventory.filter((file) =>
+    /(?:^|\/)mascot-3d-renderer\.js$/.test(file),
+  );
+  const main = extractFile(archive, 'build/main.js').toString();
+  if (
+    main.includes('GITCHAN_VRM_DEV_MODEL') ||
+    main.includes('GITCHAN_VRM_DEV_FRAME')
+  ) {
+    throw new Error('Development VRM path in package');
+  }
   if (edition === 'company') {
-    const forbidden = files.filter((file) =>
-      /^(?:assets\/live2d(?:\/|$)|assets\/mascots\/previews(?:\/|$))|live2d|cubism/i.test(
+    const forbidden = inventory.filter((file) =>
+      /^(?:assets\/live2d(?:\/|$)|assets\/mascots\/previews(?:\/|$))|live2d|cubism|mascot-3d|three-vrm|(?:^|\/)three(?:\/|\.js$)/i.test(
         file,
       ),
     );
     if (forbidden.length) {
       throw new Error(
-        `Live2D artifacts in company package: ${forbidden.join(', ')}`,
+        `Personal-only renderer artifacts in company package: ${forbidden.join(', ')}`,
       );
     }
+    const settings = extractFile(archive, 'build/renderer.js').toString();
+    if (
+      /Turn off 3D \(low power\)|3D 표시 끄기|mascotLowPower/.test(settings)
+    ) {
+      throw new Error('3D setting in company package');
+    }
+  } else if (renderers.length !== 1) {
+    throw new Error('Missing personal 3D renderer');
   }
-  return { edition, rigFiles: rigAssets.length };
+  return {
+    edition,
+    rigFiles: rigAssets.length,
+    vrmModels: vrmAssets.length,
+    vrmRenderers: renderers.length,
+  };
 }
 
 module.exports = { checkMascotPackage };

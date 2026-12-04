@@ -1,4 +1,9 @@
-import { MASCOT_EDITION, MASCOT_RIGS, type MascotEdition } from './mascot-rigs';
+import {
+  isVrmManifest,
+  MASCOT_EDITION,
+  MASCOT_RIGS,
+  type MascotEdition,
+} from './mascot-rigs';
 
 export const APPLICATION = {
   ID: 'com.electron.gitchan',
@@ -38,7 +43,7 @@ export type NotificationSoundType = keyof typeof NOTIFICATION_SOUNDS;
  * motion groups. Illustrations are single images that the mascot window
  * animates procedurally.
  */
-export type MascotKind = 'live2d' | 'illustration';
+export type MascotKind = 'live2d' | 'illustration' | 'vrm';
 
 export const MASCOT_LIVE2D_MODELS = {
   hiyori: {
@@ -132,6 +137,7 @@ interface IMascotChoice {
   name: string;
   kind: MascotKind;
   license: string;
+  credit?: string;
 }
 
 export function rosterForEdition(edition: MascotEdition) {
@@ -140,12 +146,15 @@ export function rosterForEdition(edition: MascotEdition) {
     ...MASCOT_ILLUSTRATIONS,
   };
   for (const rig of Object.values(MASCOT_RIGS)) {
-    if (rig.builds.includes(edition)) {
+    if (
+      isVrmManifest(rig) ? edition === 'personal' : rig.builds.includes(edition)
+    ) {
       models[rig.id] = {
         id: rig.id,
         name: rig.name,
-        kind: 'illustration',
+        kind: isVrmManifest(rig) ? 'vrm' : 'illustration',
         license: rig.license,
+        ...(isVrmManifest(rig) && { credit: rig.credit }),
       };
     }
   }
@@ -172,7 +181,15 @@ export function resolveMascotModel(
 }
 
 export const MASCOT_KINDS: readonly MascotKind[] =
-  MASCOT_EDITION === 'company' ? ['illustration'] : ['live2d', 'illustration'];
+  MASCOT_EDITION === 'company'
+    ? ['illustration']
+    : [
+        'live2d',
+        'illustration',
+        ...(Object.values(MASCOT_RIGS).some(isVrmManifest)
+          ? ['vrm' as const]
+          : []),
+      ];
 
 /**
  * Still image shown for a mascot in the settings gallery, relative to the
