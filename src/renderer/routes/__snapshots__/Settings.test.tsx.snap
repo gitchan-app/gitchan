@@ -1548,6 +1548,28 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
             </button>
           </div>
           <div
+            class="text-sm prc-Stack-Stack-UQ9k6"
+            data-align="center"
+            data-direction="horizontal"
+            data-gap="condensed"
+            data-justify="start"
+            data-padding="none"
+            data-wrap="nowrap"
+          >
+            <input
+              class="size-4 rounded-sm cursor-pointer"
+              data-testid="checkbox-mascotLowPower"
+              id="mascotLowPower"
+              type="checkbox"
+            />
+            <label
+              class="font-medium text-gitify-font cursor-pointer"
+              for="mascotLowPower"
+            >
+              Turn off 3D (low power)
+            </label>
+          </div>
+          <div
             aria-disabled="false"
             aria-labelledby="mascotModel-label"
             class="flex flex-col gap-2 text-sm"

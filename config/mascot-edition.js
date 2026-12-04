@@ -1,6 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { verifyVrm } = require('./verify-vrm.cjs');
+
 const root = path.join(__dirname, '../assets/mascots');
 const editions = ['personal', 'company'];
 const licenses = ['L1', 'L2-draft', 'L3', 'L4', 'live2d-sample'];
@@ -47,6 +49,7 @@ function validIntroFrames(intro) {
 function manifestFiles(manifest) {
   return [
     'manifest.json',
+    ...(manifest.kind === 'vrm' ? [manifest.model] : []),
     ...new Set([
       manifest.preview,
       ...Object.values(manifest.frames ?? {}),
@@ -103,6 +106,67 @@ function validPoseRegions({ poseRegions, frames, parts, size }) {
   );
 }
 
+function validateVrm(directory, manifest) {
+  const { model, sha256, reactions, camera, lighting, credit } = manifest;
+  const { rest, motion } = camera?.bounds ?? {};
+  const isBox = (box) =>
+    Array.isArray(box) &&
+    box.length === 6 &&
+    box.every(Number.isFinite) &&
+    [0, 1, 2].every((axis) => box[axis] < box[axis + 3]);
+  const valid =
+    manifest.size?.[0] * 450 === manifest.size?.[1] * 200 &&
+    isBox(rest) &&
+    isBox(motion) &&
+    [0, 1, 2].every(
+      (axis) =>
+        motion[axis] <= rest[axis] && motion[axis + 3] >= rest[axis + 3],
+    ) &&
+    manifest.builds?.length === 1 &&
+    manifest.builds[0] === 'personal' &&
+    ['L3', 'L4'].includes(manifest.license) &&
+    typeof credit === 'string' &&
+    credit.trim() &&
+    typeof model === 'string' &&
+    /^[a-z0-9-]+\.vrm$/.test(model) &&
+    typeof sha256 === 'string' &&
+    /^[a-f0-9]{64}$/.test(sha256) &&
+    Number.isFinite(camera?.padding) &&
+    camera.padding >= 0.05 &&
+    camera.padding <= 0.4 &&
+    [lighting?.ambient, lighting?.key].every(
+      (value) => Number.isFinite(value) && value >= 0 && value <= 8,
+    ) &&
+    expressions.every((event) => isImage(manifest.frames?.[event])) &&
+    expressions.every((event) => Object.hasOwn(reactions ?? {}, event)) &&
+    Object.entries(reactions ?? {}).every(
+      ([event, reaction]) =>
+        (expressions.includes(event) || event === 'rightClick') &&
+        [
+          null,
+          'happy',
+          'angry',
+          'sad',
+          'relaxed',
+          'surprised',
+          'blink',
+          'aa',
+        ].includes(reaction?.expression) &&
+        (reaction.name === undefined ||
+          (typeof reaction.name === 'string' && reaction.name.trim())) &&
+        ['rest', 'nod', 'wave', 'lean', 'raiseHand'].includes(reaction.pose),
+    );
+  if (!valid) {
+    throw new Error(`Invalid VRM manifest: ${manifest.id}`);
+  }
+  const file = path.join(directory, model);
+  const details = fs.lstatSync(file);
+  if (!details.isFile() || details.size > 64 * 1024 * 1024) {
+    throw new Error(`Invalid VRM model file: ${manifest.id}`);
+  }
+  verifyVrm(fs.readFileSync(file), manifest);
+}
+
 function loadManifest(directory) {
   const id = path.basename(directory);
   const manifest = JSON.parse(
@@ -131,7 +195,10 @@ function loadManifest(directory) {
         isImage(manifest.frames?.idleStretch)) &&
     Object.entries(manifest.frames ?? {}).every(
       ([key, file]) =>
-        (expressions.includes(key) || key === 'idleStretch') && isImage(file),
+        (expressions.includes(key) ||
+          key === 'idleStretch' ||
+          (manifest.kind === 'vrm' && key === 'rightClick')) &&
+        isImage(file),
     ) &&
     Object.entries(manifest.introFrames ?? {}).every(
       ([key, intro]) =>
@@ -144,7 +211,7 @@ function loadManifest(directory) {
     isPoint(manifest.size) &&
     manifest.size.every((value) => value > 0) &&
     Array.isArray(manifest.parts) &&
-    manifest.parts.length > 0 &&
+    (manifest.parts.length > 0 || manifest.kind === 'vrm') &&
     manifest.parts.every(
       (part) =>
         isImage(part.image) &&
@@ -170,6 +237,11 @@ function loadManifest(directory) {
   if (!valid) {
     throw new Error(`Invalid mascot manifest: ${id}`);
   }
+  if (manifest.kind === 'vrm') {
+    validateVrm(directory, manifest);
+  } else if (manifest.kind !== undefined && manifest.kind !== 'illustration') {
+    throw new Error(`Unknown mascot kind: ${id}`);
+  }
   for (const file of manifestFiles(manifest)) {
     if (!fs.statSync(path.join(directory, file)).isFile()) {
       throw new Error(`Invalid mascot asset: ${id}/${file}`);
@@ -191,9 +263,19 @@ function loadRigs(edition) {
       .readdirSync(root, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name !== 'previews')
       .map((entry) => loadManifest(path.join(root, entry.name)))
-      .filter((manifest) => manifest.builds.includes(edition))
+      .filter(
+        (manifest) =>
+          manifest.builds.includes(edition) &&
+          (manifest.kind !== 'vrm' || edition === 'personal'),
+      )
       .map((manifest) => [manifest.id, manifest]),
   );
 }
 
-module.exports = { loadManifest, loadRigs, manifestFiles, readEdition };
+module.exports = {
+  loadManifest,
+  loadRigs,
+  manifestFiles,
+  readEdition,
+  verifyVrm,
+};

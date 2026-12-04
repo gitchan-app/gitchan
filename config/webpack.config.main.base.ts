@@ -8,6 +8,8 @@ import { readEdition } from './mascot-edition';
 import baseConfig from './webpack.config.common';
 import webpackPaths from './webpack.paths';
 
+const personal = readEdition() === 'personal';
+
 const configuration: webpack.Configuration = {
   devtool: 'inline-source-map',
 
@@ -16,6 +18,12 @@ const configuration: webpack.Configuration = {
   target: 'electron-main',
 
   entry: {
+    ...(personal && {
+      'mascot-3d-renderer': {
+        import: path.join(webpackPaths.srcMainPath, 'mascot-vrm-renderer.ts'),
+        library: { name: 'GitChan3D', type: 'window' },
+      },
+    }),
     main: path.join(webpackPaths.srcMainPath, 'index.ts'),
     'mascot-preload': path.join(webpackPaths.srcMainPath, 'mascot-preload.ts'),
   },
@@ -29,6 +37,21 @@ const configuration: webpack.Configuration = {
     // Copy GitChan mascot HTML file
     new CopyWebpackPlugin({
       patterns: [
+        ...(personal
+          ? [
+              {
+                from: path.join(webpackPaths.nodeModulesPath, 'three/LICENSE'),
+                to: 'mascot-3d-three.LICENSE.txt',
+              },
+              {
+                from: path.join(
+                  webpackPaths.nodeModulesPath,
+                  '@pixiv/three-vrm/LICENSE',
+                ),
+                to: 'mascot-3d-three-vrm.LICENSE.txt',
+              },
+            ]
+          : []),
         {
           from: path.join(webpackPaths.srcMainPath, 'mascot.html'),
           to: 'mascot.html',
