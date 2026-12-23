@@ -3,7 +3,8 @@ import type { Box3 } from 'three';
 import type { VrmPose } from '../shared/mascot-vrm';
 
 const IDLE_SWAY = 0.025;
-const WAVE_RANGE = 0.25;
+const SHOULDER_WAVE = 0.08;
+const ELBOW_WAVE = 0.3;
 const POSE_STEPS = 8;
 
 export function vrmPoseAngles(
@@ -19,11 +20,19 @@ export function vrmPoseAngles(
     rightArmZ:
       1.19 -
       (pose === 'wave'
-        ? (1.53 + WAVE_RANGE * wave) * strength
+        ? (1.05 + SHOULDER_WAVE * wave) * strength
         : pose === 'raiseHand'
           ? 0.87 * strength
           : 0),
     rightArmX: pose === 'raiseHand' ? -0.55 * strength : 0,
+    rightElbowZ:
+      pose === 'wave'
+        ? -(1.3 + ELBOW_WAVE * wave) * strength
+        : pose === 'raiseHand'
+          ? -1.25 * strength
+          : 0,
+    // Turn the palm toward the viewer while the hand is up.
+    rightHandX: pose === 'wave' || pose === 'raiseHand' ? -1.5 * strength : 0,
   };
 }
 

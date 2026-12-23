@@ -2230,6 +2230,40 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
                 </button>
               </div>
             </div>
+            <div
+              aria-labelledby="mascotModel-vrm"
+              data-testid="settings-mascot-section-vrm"
+              role="group"
+            >
+              <span
+                class="mb-1 block text-xs text-[var(--fgColor-muted)]"
+                id="mascotModel-vrm"
+              >
+                3D characters
+              </span>
+              <div
+                class="grid grid-cols-4 gap-2"
+              >
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-momo"
+                  title="Momo"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/momo/preview.webp"
+                  />
+                  Momo
+                  <span>
+                    GitChan original
+                  </span>
+                </button>
+              </div>
+            </div>
           </div>
           <div
             class="text-sm prc-Stack-Stack-UQ9k6"

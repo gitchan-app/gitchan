@@ -111,6 +111,8 @@ export async function mount(
     const spine = humanoid.getNormalizedBoneNode('spine');
     const left = humanoid.getNormalizedBoneNode('leftUpperArm');
     const right = humanoid.getNormalizedBoneNode('rightUpperArm');
+    const elbow = humanoid.getNormalizedBoneNode('rightLowerArm');
+    const hand = humanoid.getNormalizedBoneNode('rightHand');
     const reactions = {
       ...manifest.reactions,
       rightClick: manifest.reactions.rightClick ?? manifest.reactions.startle,
@@ -131,6 +133,12 @@ export async function mount(
           right.rotation.y,
           angles.rightArmZ,
         );
+      }
+      if (elbow) {
+        elbow.rotation.z = angles.rightElbowZ;
+      }
+      if (hand) {
+        hand.rotation.x = angles.rightHandX;
       }
     }
 

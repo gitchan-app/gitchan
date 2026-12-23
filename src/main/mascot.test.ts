@@ -889,6 +889,7 @@ describe('main/mascot', () => {
           'Kitsu',
           'Lumi',
           'Mira',
+          'Momo',
           'Nova',
           'Nugget',
           'Penny',

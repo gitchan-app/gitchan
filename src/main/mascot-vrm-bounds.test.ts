@@ -26,6 +26,19 @@ describe('measureVrmBounds', () => {
     expect(motion.max.z).toBeCloseTo(2.19);
   });
 
+  it('bends the elbow and turns the palm only while a hand is up', () => {
+    for (const pose of ['wave', 'raiseHand'] as const) {
+      const angles = vrmPoseAngles(pose, 1, 0, 0);
+      expect(angles.rightElbowZ).toBeLessThan(-1);
+      expect(angles.rightHandX).toBeLessThan(-1);
+    }
+    for (const pose of ['rest', 'nod', 'lean'] as const) {
+      const angles = vrmPoseAngles(pose, 1, 0, 0);
+      expect(angles.rightElbowZ).toBe(0);
+      expect(angles.rightHandX).toBe(0);
+    }
+  });
+
   it('always measures neutral rest and both idle sway extremes', () => {
     const measure = jest.fn(() => new Box3());
     measureVrmBounds([], measure);
