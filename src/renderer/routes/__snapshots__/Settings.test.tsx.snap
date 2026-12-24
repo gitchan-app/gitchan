@@ -2247,6 +2247,24 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
                 <button
                   aria-pressed="false"
                   class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-bori"
+                  title="Bori"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/bori/preview.webp"
+                  />
+                  Bori
+                  <span>
+                    GitChan original
+                  </span>
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
                   data-testid="settings-mascot-card-momo"
                   title="Momo"
                   type="button"
@@ -2258,6 +2276,42 @@ exports[`renderer/routes/Settings.tsx should render itself & its children 1`] = 
                     src="../assets/mascots/momo/preview.webp"
                   />
                   Momo
+                  <span>
+                    GitChan original
+                  </span>
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-nari"
+                  title="Nari"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/nari/preview.webp"
+                  />
+                  Nari
+                  <span>
+                    GitChan original
+                  </span>
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex min-w-0 cursor-pointer flex-col items-center rounded-md border border-[var(--borderColor-default)] bg-[var(--bgColor-muted)] p-1.5 text-xs font-medium hover:border-[var(--borderColor-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-[var(--focus-outlineColor)] aria-pressed:border-[var(--borderColor-accent-emphasis)] aria-pressed:bg-[var(--bgColor-accent-muted)] disabled:cursor-default disabled:opacity-50"
+                  data-testid="settings-mascot-card-ryu"
+                  title="Ryu"
+                  type="button"
+                >
+                  <img
+                    alt=""
+                    class="size-14 object-contain"
+                    draggable="false"
+                    src="../assets/mascots/ryu/preview.webp"
+                  />
+                  Ryu
                   <span>
                     GitChan original
                   </span>
