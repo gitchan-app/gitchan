@@ -23,6 +23,13 @@ const configuration: webpack.Configuration = {
         import: path.join(webpackPaths.srcMainPath, 'mascot-vrm-renderer.ts'),
         library: { name: 'GitChan3D', type: 'window' },
       },
+      'mascot-puppet-renderer': {
+        import: path.join(
+          webpackPaths.srcMainPath,
+          'mascot-puppet-renderer.ts',
+        ),
+        library: { name: 'GitChanPuppet', type: 'window' },
+      },
     }),
     main: path.join(webpackPaths.srcMainPath, 'index.ts'),
     'mascot-preload': path.join(webpackPaths.srcMainPath, 'mascot-preload.ts'),

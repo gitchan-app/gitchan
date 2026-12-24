@@ -28,20 +28,30 @@ describe('mascot rig manifests', () => {
       'fluffle',
       'fold',
       'frost',
+      'iorika',
       'kitsu',
+      'kopina',
+      'luabel',
       'lumi',
       'mira',
       'momo',
+      'nanose',
       'nari',
+      'nerio',
       'nova',
       'nugget',
       'penny',
+      'pixelin',
+      'prismlin',
       'rook',
       'ryu',
+      'seiron',
       'stella',
       'sunny',
       'tofu',
       'vesper',
+      'vexa',
+      'violne',
       'yuzu',
     ]);
     const manifest = loadManifest(path.resolve('assets/mascots/lumi'));
@@ -75,7 +85,7 @@ describe('mascot rig manifests', () => {
   ])('ships %s with personal-only art and all catalog reactions', (id) => {
     const manifest = loadManifest(path.resolve('assets/mascots', id));
     const roster = rosterForEdition('personal');
-    expect(Object.keys(roster)).toHaveLength(45);
+    expect(Object.keys(roster)).toHaveLength(55);
     expect(manifest).toMatchObject({
       license: 'L2-draft',
       builds: ['personal'],

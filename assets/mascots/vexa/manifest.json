@@ -1,0 +1,164 @@
+{
+  "id": "vexa",
+  "name": "Vexa",
+  "kind": "puppet",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [400, 900],
+  "parts": [],
+  "layers": {
+    "body": "layer-body.webp",
+    "bangs": "layer-bangs.webp",
+    "white": "layer-white.webp",
+    "iris": "layer-iris.webp",
+    "lash": "layer-lash.webp",
+    "lip": "layer-lip.webp",
+    "open": "layer-open.webp",
+    "oh": "layer-oh.webp",
+    "joy": "layer-joy.webp",
+    "spark": "layer-spark.webp"
+  },
+  "frames": {
+    "idle": "idle.webp",
+    "blink": "blink.webp",
+    "tap": "tap.webp",
+    "pullRequest": "pull-request.webp",
+    "review": "review.webp",
+    "mention": "mention.webp",
+    "notification": "notification.webp",
+    "random": "random.webp",
+    "startle": "startle.webp",
+    "rightClick": "right-click.webp"
+  },
+  "reactions": {
+    "idle": {
+      "expression": null,
+      "pose": "rest"
+    },
+    "blink": {
+      "expression": "blink",
+      "pose": "rest"
+    },
+    "tap": {
+      "expression": "happy",
+      "pose": "raiseHand"
+    },
+    "pullRequest": {
+      "expression": "happy",
+      "pose": "lean"
+    },
+    "review": {
+      "expression": "relaxed",
+      "pose": "nod"
+    },
+    "mention": {
+      "expression": "happy",
+      "pose": "nod"
+    },
+    "notification": {
+      "expression": "aa",
+      "pose": "wave"
+    },
+    "random": {
+      "expression": "happy",
+      "pose": "nod"
+    },
+    "startle": {
+      "expression": "surprised",
+      "pose": "raiseHand"
+    },
+    "rightClick": {
+      "expression": "relaxed",
+      "pose": "lean"
+    }
+  },
+  "camera": {
+    "padding": 0.1,
+    "bounds": {
+      "rest": [63, 0, 0, 832, 1506, 1],
+      "motion": [47, -2, 0, 848, 1530, 1]
+    }
+  },
+  "puppet": {
+    "size": [1024, 1536],
+    "feet": 1517,
+    "face": [476, 96, 614, 258],
+    "neck": {
+      "pivot": [537, 267],
+      "still": 297,
+      "free": 227
+    },
+    "head": {
+      "center": [544, 190],
+      "radius": [95, 115],
+      "left": [400, 472],
+      "right": [616, 688]
+    },
+    "fringe": {
+      "top": 110,
+      "bottom": 149,
+      "left": [486, 508],
+      "right": [589, 611]
+    },
+    "eyes": [
+      {
+        "center": 525,
+        "half": 14.5,
+        "low": 174.4,
+        "up": 155.8,
+        "lowBend": 9.7,
+        "lowTilt": 5,
+        "upBend": [0.7, 10.2],
+        "outer": -1
+      },
+      {
+        "center": 578,
+        "half": 11,
+        "low": 193.5,
+        "up": 177.3,
+        "lowBend": 8.7,
+        "lowTilt": -1.7,
+        "upBend": [7.7, 2.8],
+        "outer": 1
+      }
+    ],
+    "mouth": {
+      "open": [541, 212],
+      "oh": [541, 213],
+      "least": 0.6
+    },
+    "skirt": {
+      "top": 620,
+      "hem": 900,
+      "still": 1060,
+      "sway": 0
+    },
+    "sways": [
+      {
+        "root": [470, 50],
+        "tip": [200, 430],
+        "radius": 95,
+        "amount": [11, 7]
+      },
+      {
+        "root": [600, 200],
+        "tip": [600, 290],
+        "radius": 25,
+        "amount": [3, 1]
+      },
+      {
+        "root": [330, 800],
+        "tip": [130, 1160],
+        "radius": 110,
+        "amount": [7, 2]
+      },
+      {
+        "root": [720, 800],
+        "tip": [730, 1120],
+        "radius": 60,
+        "amount": [6, 2]
+      }
+    ]
+  }
+}

@@ -16,3 +16,7 @@ pnpm exec biome check --fix assets/mascots/momo
 ```
 
 `bake.cjs` renders the 2D fallback frames with the real 3D renderer and updates `sha256` and `camera.bounds` in the manifest. Run it after every model change, because the app rejects a VRM whose digest does not match. `preview.webp` is a trimmed copy of the idle frame. A change to `body.py` can affect every character.
+
+## Layered drawings
+
+Characters with `"kind": "puppet"` are drawings cut into layers instead of 3D models. `src/main/mascot-puppet-renderer.ts` moves the layers with the values under `puppet` in the manifest, which are pixels of the drawing. After changing a layer or a value, run `pnpm build:main` and then `bake.cjs` with the character id.

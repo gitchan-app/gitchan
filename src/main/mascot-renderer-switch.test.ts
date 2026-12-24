@@ -23,6 +23,9 @@ function setupOverlay() {
     onLoss = loss;
     return avatar;
   });
+  const mountPuppet = jest.fn(
+    async (_canvas, _manifest, _resolve: (file: string) => string) => avatar,
+  );
   const trial = {
     id: 'trial',
     kind: 'vrm',
@@ -68,7 +71,7 @@ function setupOverlay() {
   });
   const on = jest.fn();
   const bridge = {
-    rigs: { trial },
+    rigs: { trial, puppet: { ...trial, id: 'puppet', kind: 'puppet' } },
     layoutVrmFrame,
     readVrm: jest.fn(async () => new Uint8Array([0])),
     onInit: (callback) => {
@@ -116,6 +119,7 @@ function setupOverlay() {
     {
       gitchanMascot: bridge,
       GitChan3D: { mount },
+      GitChanPuppet: { mount: mountPuppet },
       addEventListener: window.addEventListener.bind(window),
     },
     document,
@@ -133,6 +137,7 @@ function setupOverlay() {
     avatar,
     scripts,
     mount,
+    mountPuppet,
     modelLoaded,
     pixi,
     context,
@@ -179,6 +184,17 @@ describe('mascot renderer switching', () => {
     );
     expect(overlay.context.drawImage).toHaveBeenCalledTimes(1);
     expect(overlay.modelLoaded).toHaveBeenLastCalledWith('trial', true);
+  });
+
+  it('loads the drawing renderer for a layered drawing', async () => {
+    overlay.select('puppet');
+    await settle();
+    expect(overlay.scripts).toEqual(['./mascot-puppet-renderer.js']);
+    expect(overlay.modelLoaded).toHaveBeenLastCalledWith('puppet', true);
+    const resolve = overlay.mountPuppet.mock.calls[0][2];
+    expect(resolve('layer-body.webp')).toBe(
+      '../assets/mascots/puppet/layer-body.webp',
+    );
   });
 
   it('uses the fallback without requesting the chunk when low power is enabled', async () => {

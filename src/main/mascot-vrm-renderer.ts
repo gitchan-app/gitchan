@@ -94,7 +94,8 @@ export async function mount(
     }
 
     renderer = new WebGLRenderer({ canvas, context: gl, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    // Thin outlines break into dots at one pixel per point, so draw at double size
+    renderer.setPixelRatio(2);
     renderer.setClearColor(0, 0);
     const scene = new Scene();
     const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 20);

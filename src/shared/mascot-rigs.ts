@@ -59,7 +59,10 @@ export interface IRigManifest {
 }
 
 declare const __GITCHAN_EDITION__: MascotEdition;
-type MascotManifest = IRigManifest | import('./mascot-vrm').IVrmManifest;
+type MascotManifest =
+  | IRigManifest
+  | import('./mascot-vrm').IVrmManifest
+  | import('./mascot-puppet').IPuppetManifest;
 
 export function isVrmManifest(
   manifest: MascotManifest,

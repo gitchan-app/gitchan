@@ -1,5 +1,5 @@
-// Bakes the fallback frames of a VRM mascot with the real 3D renderer,
-// then stores its file digest and bounds in the manifest.
+// Bakes the fallback frames of a mascot with its real renderer,
+// then stores the file digest and bounds of a VRM in the manifest.
 
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
@@ -16,7 +16,7 @@ app.setPath('userData', profile);
 app.dock?.hide();
 
 // Runs in the page. Time is driven by hand so every bake is repeatable.
-async function bake(manifest, bytes) {
+async function bake(manifest, bytes, layers) {
   let now = 0;
   let queue = [];
   Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
@@ -41,10 +41,15 @@ async function bake(manifest, bytes) {
     document.body.replaceChildren(canvas);
     now = 0;
     queue = [];
-    const avatar = await window.GitChan3D.mount(
+    const avatar = await (layers
+      ? window.GitChanPuppet
+      : window.GitChan3D
+    ).mount(
       canvas,
       manifest,
-      Uint8Array.from(atob(bytes), (value) => value.charCodeAt(0)),
+      layers
+        ? (file) => layers[file]
+        : Uint8Array.from(atob(bytes), (value) => value.charCodeAt(0)),
       () => {},
     );
     avatar.resize(200, 450, 100);
@@ -77,8 +82,21 @@ async function main() {
   await app.whenReady();
   const file = path.join(directory, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const bytes = fs.readFileSync(path.join(directory, manifest.model));
-  delete manifest.camera.bounds;
+  const puppet = manifest.kind === 'puppet';
+  const bytes = puppet
+    ? Buffer.alloc(0)
+    : fs.readFileSync(path.join(directory, manifest.model));
+  const layers = puppet
+    ? Object.fromEntries(
+        Object.values(manifest.layers).map((name) => [
+          name,
+          `data:image/webp;base64,${fs.readFileSync(path.join(directory, name)).toString('base64')}`,
+        ]),
+      )
+    : null;
+  if (!puppet) {
+    delete manifest.camera.bounds;
+  }
 
   const window = new BrowserWindow({
     show: false,
@@ -88,10 +106,13 @@ async function main() {
   fs.writeFileSync(page, '<!doctype html><body></body>');
   await window.loadFile(page);
   await window.webContents.executeJavaScript(
-    `${fs.readFileSync(path.join(root, 'build/mascot-3d-renderer.js'), 'utf8')};0`,
+    `${fs.readFileSync(
+      path.join(root, `build/mascot-${puppet ? 'puppet' : '3d'}-renderer.js`),
+      'utf8',
+    )};0`,
   );
   const { bounds, images } = await window.webContents.executeJavaScript(
-    `(${bake})(${JSON.stringify(manifest)}, "${bytes.toString('base64')}")`,
+    `(${bake})(${JSON.stringify(manifest)}, "${bytes.toString('base64')}", ${JSON.stringify(layers)})`,
   );
 
   for (const [event, url] of Object.entries(images)) {
@@ -100,8 +121,10 @@ async function main() {
       Buffer.from(url.split(',')[1], 'base64'),
     );
   }
-  manifest.sha256 = createHash('sha256').update(bytes).digest('hex');
-  manifest.camera.bounds = bounds;
+  if (!puppet) {
+    manifest.sha256 = createHash('sha256').update(bytes).digest('hex');
+    manifest.camera.bounds = bounds;
+  }
   fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
   process.stdout.write(
     `Baked ${Object.keys(images).length} frames for ${id}\n`,

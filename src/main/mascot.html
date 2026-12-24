@@ -239,7 +239,7 @@
       let avatar = null;
       let previousVrmFrame = null;
       let flatFallback = null;
-      let load3D = null;
+      const renderers = new Map();
       let lowPower = false;
       let renderAllowed = false;
       let failed3D = null;
@@ -254,6 +254,11 @@
           baseScale: 180 / Math.max(...manifest.size),
           position: { x: 100, y: 225 },
         };
+      }
+
+      /** 3D models and layered drawings draw themselves instead of using Pixi. */
+      function hasRenderer(config) {
+        return ['vrm', 'puppet'].includes(config?.manifest?.kind);
       }
 
       let app = null;
@@ -943,21 +948,30 @@
       }
 
       async function mountAvatar(config) {
-        load3D ??= new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = './mascot-3d-renderer.js';
-          script.onload = () => resolve(window.GitChan3D);
-          script.onerror = () => {
-            load3D = null;
-            script.remove();
-            reject(new Error('3D renderer unavailable'));
-          };
-          document.head.append(script);
-        });
         const { manifest } = config;
-        const [module, bytes] = await Promise.all([load3D, bridge.readVrm(manifest.id)]);
-        if (!bytes) { throw new Error('VRM unavailable'); }
-        avatar = await module.mount(canvas, manifest, bytes, () => {
+        const puppet = manifest.kind === 'puppet';
+        const [file, name] = puppet
+          ? ['./mascot-puppet-renderer.js', 'GitChanPuppet']
+          : ['./mascot-3d-renderer.js', 'GitChan3D'];
+        if (!renderers.has(file)) {
+          renderers.set(file, new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = file;
+            script.onload = () => resolve(window[name]);
+            script.onerror = () => {
+              renderers.delete(file);
+              script.remove();
+              reject(new Error('Mascot renderer unavailable'));
+            };
+            document.head.append(script);
+          }));
+        }
+        const [module, source] = await Promise.all([
+          renderers.get(file),
+          puppet ? (image) => `../assets/mascots/${manifest.id}/${image}` : bridge.readVrm(manifest.id),
+        ]);
+        if (!source) { throw new Error('VRM unavailable'); }
+        avatar = await module.mount(canvas, manifest, source, () => {
           failed3D = manifest.id;
           if (!pendingModelId || pendingModelId === manifest.id) {
             requestModel(manifest.id, true);
@@ -1033,7 +1047,7 @@
           return false;
         }
 
-        const isVrm = config.manifest?.kind === 'vrm';
+        const isVrm = hasRenderer(config);
         clearPreviousVrmFrame();
         if (isVrm && app && model && renderAllowed && document.visibilityState !== 'hidden') {
           holdPixiFrame();
@@ -1290,6 +1304,13 @@
       }
 
       function updateEyeTracking(event) {
+        if (avatar?.look) {
+          avatar.look(
+            (event.clientX / windowWidth) * 2 - 1,
+            (event.clientY / windowHeight) * 3 - 1.4,
+          );
+          return;
+        }
         if (typeof model?.focus !== 'function' || !app) {
           return;
         }
@@ -1336,7 +1357,7 @@
           return;
         }
 
-        if (MODELS[currentModelId]?.manifest?.kind === 'vrm' &&
+        if (hasRenderer(MODELS[currentModelId]) &&
           !isOverMascot(event.clientX, event.clientY)) {
           requestIgnoreMouse(true);
           return;
@@ -1481,7 +1502,7 @@
           );
 
           resizeCanvas(init.width || BASE_WIDTH, init.height || BASE_HEIGHT);
-          requestModel(init.model, powerChanged && MODELS[init.model]?.manifest?.kind === 'vrm');
+          requestModel(init.model, powerChanged && hasRenderer(MODELS[init.model]));
         });
 
         window.gitchanMascot.onNotify((data) => {

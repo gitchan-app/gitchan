@@ -27,6 +27,18 @@ const effects = [
   'startle',
 ];
 const animations = ['bob', 'orbit', 'pulse', 'scan', 'twitch'];
+const puppetLayers = [
+  'body',
+  'bangs',
+  'white',
+  'iris',
+  'lash',
+  'lip',
+  'open',
+  'oh',
+  'joy',
+  'spark',
+];
 const isImage = (value) =>
   typeof value === 'string' && /^[a-z0-9-]+\.webp$/.test(value);
 const isPoint = (value) =>
@@ -50,6 +62,7 @@ function manifestFiles(manifest) {
   return [
     'manifest.json',
     ...(manifest.kind === 'vrm' ? [manifest.model] : []),
+    ...(manifest.kind === 'puppet' ? Object.values(manifest.layers) : []),
     ...new Set([
       manifest.preview,
       ...Object.values(manifest.frames ?? {}),
@@ -167,6 +180,38 @@ function validateVrm(directory, manifest) {
   verifyVrm(fs.readFileSync(file), manifest);
 }
 
+function validatePuppet(manifest) {
+  const { layers, puppet, camera, reactions, frames, builds } = manifest;
+  const { rest, motion } = camera?.bounds ?? {};
+  const valid =
+    manifest.size?.[0] * 450 === manifest.size?.[1] * 200 &&
+    builds.length === 1 &&
+    builds[0] === 'personal' &&
+    puppetLayers.every((layer) => isImage(layers?.[layer])) &&
+    Object.keys(layers).length === puppetLayers.length &&
+    [rest, motion].every(
+      (box) => box?.length === 6 && box.every(Number.isFinite),
+    ) &&
+    Number.isFinite(camera.padding) &&
+    puppet?.eyes?.length === 2 &&
+    puppet.sways?.length === 4 &&
+    isPoint(puppet.size) &&
+    [
+      puppet.feet,
+      puppet.mouth?.least,
+      puppet.skirt?.top,
+      puppet.skirt?.hem,
+      puppet.skirt?.still,
+      puppet.skirt?.sway,
+    ].every(Number.isFinite) &&
+    expressions.every(
+      (event) => isImage(frames?.[event]) && reactions?.[event]?.pose,
+    );
+  if (!valid) {
+    throw new Error(`Invalid puppet manifest: ${manifest.id}`);
+  }
+}
+
 function loadManifest(directory) {
   const id = path.basename(directory);
   const manifest = JSON.parse(
@@ -197,7 +242,8 @@ function loadManifest(directory) {
       ([key, file]) =>
         (expressions.includes(key) ||
           key === 'idleStretch' ||
-          (manifest.kind === 'vrm' && key === 'rightClick')) &&
+          (['vrm', 'puppet'].includes(manifest.kind) &&
+            key === 'rightClick')) &&
         isImage(file),
     ) &&
     Object.entries(manifest.introFrames ?? {}).every(
@@ -211,7 +257,7 @@ function loadManifest(directory) {
     isPoint(manifest.size) &&
     manifest.size.every((value) => value > 0) &&
     Array.isArray(manifest.parts) &&
-    (manifest.parts.length > 0 || manifest.kind === 'vrm') &&
+    (manifest.parts.length > 0 || ['vrm', 'puppet'].includes(manifest.kind)) &&
     manifest.parts.every(
       (part) =>
         isImage(part.image) &&
@@ -239,6 +285,8 @@ function loadManifest(directory) {
   }
   if (manifest.kind === 'vrm') {
     validateVrm(directory, manifest);
+  } else if (manifest.kind === 'puppet') {
+    validatePuppet(manifest);
   } else if (manifest.kind !== undefined && manifest.kind !== 'illustration') {
     throw new Error(`Unknown mascot kind: ${id}`);
   }
