@@ -8,6 +8,11 @@ const {
   verifyVrm,
 } = require('../config/mascot-edition');
 
+// The archive reader splits entry names with the separator of the platform.
+function readEntry(archive, name) {
+  return extractFile(archive, path.join(...name.split('/')));
+}
+
 function filesUnder(directory, prefix = '') {
   if (!fs.existsSync(directory)) {
     return [];
@@ -64,14 +69,14 @@ function checkMascotPackage(archive, edition) {
   }
   for (const model of models) {
     verifyVrm(
-      extractFile(archive, `assets/mascots/${model.id}/${model.model}`),
+      readEntry(archive, `assets/mascots/${model.id}/${model.model}`),
       model,
     );
   }
   const renderers = inventory.filter((file) =>
     /(?:^|\/)mascot-3d-renderer\.js$/.test(file),
   );
-  const main = extractFile(archive, 'build/main.js').toString();
+  const main = readEntry(archive, 'build/main.js').toString();
   if (
     main.includes('GITCHAN_VRM_DEV_MODEL') ||
     main.includes('GITCHAN_VRM_DEV_FRAME')
@@ -89,7 +94,7 @@ function checkMascotPackage(archive, edition) {
         `Personal-only renderer artifacts in company package: ${forbidden.join(', ')}`,
       );
     }
-    const settings = extractFile(archive, 'build/renderer.js').toString();
+    const settings = readEntry(archive, 'build/renderer.js').toString();
     if (
       /Turn off 3D \(low power\)|3D 표시 끄기|mascotLowPower/.test(settings)
     ) {
