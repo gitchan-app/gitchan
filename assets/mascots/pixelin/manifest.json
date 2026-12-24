@@ -42,35 +42,41 @@
     },
     "tap": {
       "expression": "happy",
-      "pose": "raiseHand"
+      "pose": "combo",
+      "effect": "skill"
     },
     "pullRequest": {
       "expression": "happy",
-      "pose": "raiseHand"
+      "pose": "combo",
+      "effect": "skill"
     },
     "review": {
       "expression": "relaxed",
-      "pose": "nod"
+      "pose": "nod",
+      "effect": "spark"
     },
     "mention": {
       "expression": "happy",
-      "pose": "wave"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "notification": {
       "expression": "aa",
-      "pose": "wave"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "random": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "dance",
+      "effect": "spark"
     },
     "startle": {
       "expression": "surprised",
-      "pose": "raiseHand"
+      "pose": "shake"
     },
     "rightClick": {
       "expression": "relaxed",
-      "pose": "lean"
+      "pose": "pop"
     }
   },
   "camera": {
@@ -160,5 +166,27 @@
         "amount": [2, 1]
       }
     ]
-  }
+  },
+  "skill": {
+    "name": "arcade",
+    "source": [540, 460],
+    "colors": ["#3fa2ff", "#ff4fa8", "#d7f03c"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "combo",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "cheer",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "dance",
+      "effect": "spark"
+    }
+  ]
 }

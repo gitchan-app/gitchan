@@ -1,27 +1,40 @@
 import {
+  blendMotion,
   type IPuppetManifest,
+  type IPuppetMotion,
+  type IPuppetReaction,
   PUPPET_LAYERS,
+  PUPPET_REST,
+  PUPPET_SKILL_MS,
+  PUPPET_SKILLS,
   puppetFace,
-  puppetPose,
+  puppetMove,
+  puppetMoveMs,
 } from '../shared/mascot-puppet';
 import {
   createVrmClock,
   layoutVrmArtwork,
-  VRM_REACTION_FPS,
   type VrmEvent,
   vrmPixelsPerUnit,
 } from '../shared/mascot-vrm';
 
+import { EFFECT_FRAGMENT } from './mascot-puppet-effects';
 import { PUPPET_FRAGMENT, PUPPET_VERTEX } from './mascot-puppet-shader';
 
 const IDLE_FPS = 24;
+// Fast moves and particles need every frame
+const REACTION_FPS = 60;
+const SPARK_MS = 1700;
+const BLEND_MS = 160;
+const RESTLESS_MS = 45000;
+const GREETING_MS = 900;
 const LOOK_MS = 2500;
 
-function compile(gl: WebGL2RenderingContext) {
+function compile(gl: WebGL2RenderingContext, fragment: string) {
   const program = gl.createProgram();
   for (const [kind, source] of [
     [gl.VERTEX_SHADER, PUPPET_VERTEX],
-    [gl.FRAGMENT_SHADER, PUPPET_FRAGMENT],
+    [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(kind);
     if (!shader) {
@@ -37,6 +50,13 @@ function compile(gl: WebGL2RenderingContext) {
     throw new Error(`Puppet shader failed: ${gl.getProgramInfoLog(program)}`);
   }
   return program;
+}
+
+function parseColor(color: string): [number, number, number] {
+  const value = Number.parseInt(color.slice(1), 16);
+  return [value >> 16, (value >> 8) & 255, value & 255].map(
+    (part) => part / 255,
+  ) as [number, number, number];
 }
 
 async function loadImage(url: string) {
@@ -71,20 +91,27 @@ export async function mount(
     if (gl.isContextLost() || !bounds) {
       throw new Error('Puppet cannot be drawn');
     }
-    const program = compile(gl);
     const activate = gl.useProgram.bind(gl);
-    activate(program);
-    const places = new Map<string, WebGLUniformLocation | null>();
-    const set = (name: string, ...values: number[]) => {
-      if (!places.has(name)) {
-        places.set(name, gl.getUniformLocation(program, name));
-      }
-      const place = places.get(name) ?? null;
-      const write = [gl.uniform1f, gl.uniform2f, gl.uniform3f, gl.uniform4f][
-        values.length - 1
-      ] as (place: WebGLUniformLocation | null, ...values: number[]) => void;
-      write.call(gl, place, ...values);
+    // Uniforms of one program, written by name
+    const writer = (program: WebGLProgram) => {
+      const places = new Map<string, WebGLUniformLocation | null>();
+      return (name: string, ...values: number[]) => {
+        if (!places.has(name)) {
+          places.set(name, gl.getUniformLocation(program, name));
+        }
+        const place = places.get(name) ?? null;
+        const write = [gl.uniform1f, gl.uniform2f, gl.uniform3f, gl.uniform4f][
+          values.length - 1
+        ] as (place: WebGLUniformLocation | null, ...values: number[]) => void;
+        write.call(gl, place, ...values);
+      };
     };
+    const { skill } = manifest;
+    const effects = skill ? compile(gl, EFFECT_FRAGMENT) : null;
+    const paint = effects ? writer(effects) : null;
+    const program = compile(gl, PUPPET_FRAGMENT);
+    activate(program);
+    const set = writer(program);
 
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     images.forEach((image, index) => {
@@ -133,6 +160,25 @@ export async function mount(
     });
 
     const { rest, motion } = bounds;
+    const middle = (rest[0] + rest[3]) / 2;
+    const tall = rest[4] - rest[1];
+    const colors = skill?.colors.map(parseColor) ?? [];
+    if (effects && paint && skill) {
+      activate(effects);
+      paint('source', ...skill.source);
+      paint('head', ...rig.head.center);
+      paint('stage', middle, rig.feet, tall, 0);
+      paint('tintA', ...colors[0]);
+      paint('tintB', ...colors[1]);
+      paint('tintC', ...colors[2]);
+      gl.uniform1i(
+        gl.getUniformLocation(effects, 'kind'),
+        PUPPET_SKILLS.indexOf(skill.name),
+      );
+      activate(program);
+    }
+    gl.clearColor(0, 0, 0, 0);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const density = vrmPixelsPerUnit(
       rest[3] - rest[0],
       rest[4] - rest[1],
@@ -142,34 +188,114 @@ export async function mount(
       ...manifest.reactions,
       rightClick: manifest.reactions.rightClick ?? manifest.reactions.startle,
     };
+    const taps = manifest.taps ?? [reactions.tap];
     const pixel = new Uint8Array(4);
     const look = { x: 0, y: 0, toX: 0, toY: 0, at: Number.NEGATIVE_INFINITY };
     let reduced = false;
     let available = false;
     let disposed = false;
-    let reaction: { event: VrmEvent; at: number } | undefined;
+    let reaction: { entry: IPuppetReaction; at: number } | undefined;
+    let last: IPuppetMotion = PUPPET_REST;
+    let from: IPuppetMotion = PUPPET_REST;
+    let blendAt = Number.NEGATIVE_INFINITY;
+    let tapCount = 0;
+    let turns = 0;
+    let nextTurn: number | undefined;
+    let glowing = false;
     let firstFrame = onFirstFrame;
 
+    function play(entry: IPuppetReaction) {
+      const now = performance.now();
+      from = last;
+      blendAt = now;
+      reaction = { entry, at: now };
+      nextTurn = now + RESTLESS_MS * (1 + Math.random());
+      clock.setRate(reduced ? IDLE_FPS : REACTION_FPS);
+    }
+
+    // Greets once, then moves on its own from time to time
+    function wander(now: number) {
+      if (!skill || reduced) {
+        return;
+      }
+      nextTurn ??= now + GREETING_MS;
+      if (now < nextTurn) {
+        return;
+      }
+      const calm: IPuppetReaction[] = [
+        { expression: null, pose: 'sway' },
+        { expression: 'relaxed', pose: 'float', effect: 'spark' },
+        taps[1] ?? taps[0],
+        { expression: 'happy', pose: 'pop' },
+      ];
+      play(turns % 5 === 0 ? taps[0] : calm[(turns % 5) - 1]);
+      turns++;
+    }
+
+    function drawEffects(front: boolean, seconds: number, power: number) {
+      if (!effects || !paint) {
+        return;
+      }
+      activate(effects);
+      paint(
+        'cue',
+        seconds,
+        power,
+        reaction?.entry.effect === 'skill' ? 1 : 0,
+        last.hop,
+      );
+      gl.uniform1i(gl.getUniformLocation(effects, 'front'), front ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      activate(program);
+    }
+
+    let drawBody = () => {};
+    let drawAll = () => {};
     const clock = createVrmClock((now) => {
-      const duration = reduced ? 450 : 900;
+      if (!reaction) {
+        wander(now);
+      }
+      const duration = !reaction
+        ? 0
+        : reduced
+          ? 450
+          : puppetMoveMs(reaction.entry.pose, reaction.entry.effect);
+      const span =
+        !reduced && reaction?.entry.effect === 'spark'
+          ? Math.max(duration, SPARK_MS)
+          : duration;
       const elapsed = reaction ? now - reaction.at : Number.POSITIVE_INFINITY;
-      if (elapsed >= duration) {
+      if (elapsed >= span) {
         reaction = undefined;
       }
-      clock.setRate(reaction && !reduced ? VRM_REACTION_FPS : IDLE_FPS);
+      clock.setRate(reaction && !reduced ? REACTION_FPS : IDLE_FPS);
       const seconds = now / 1000;
       const calm = reduced ? 0 : 1;
       const blink = Math.max(0, 1 - Math.abs((now % 4200) - 4080) / 110);
-      const envelope = reaction ? Math.sin((Math.PI * elapsed) / duration) : 0;
-      const entry = reactions[reaction?.event ?? 'idle'];
-      const state = reaction
-        ? puppetFace(entry.expression, reduced ? 1 : envelope)
-        : puppetFace('blink', blink * calm);
-      const pose = puppetPose(
-        entry.pose,
-        envelope * calm,
-        Math.sin(elapsed / 90),
+      const share = reaction ? Math.min(elapsed / duration, 1) : 0;
+      const envelope = Math.min(
+        1,
+        Math.sin(Math.PI * share) * Math.max(duration / 700, 1),
       );
+      const entry = reaction?.entry ?? reactions.idle;
+      const state =
+        reaction && entry.expression
+          ? puppetFace(entry.expression, reduced ? 1 : envelope)
+          : puppetFace('blink', blink * calm);
+      const pose = blendMotion(
+        from,
+        reduced ? PUPPET_REST : puppetMove(entry.pose, share),
+        Math.min(Math.max((now - blendAt) / BLEND_MS, 0), 1),
+      );
+      last = pose;
+
+      const effect = reduced || !skill ? undefined : reaction?.entry.effect;
+      const age = elapsed / 1000;
+      const end = (effect === 'skill' ? PUPPET_SKILL_MS : SPARK_MS) / 1000;
+      const power = effect ? Math.min(age / 0.2, (end - age) / 0.55, 1) : 0;
+      const casting = effect === 'skill' ? power : 0;
+      const release = casting * Math.exp(-(((age - 0.9) / 0.22) ** 2));
+      glowing = power > 0;
 
       // Follows the pointer for a while, then glances around on its own
       const watching = now - look.at < LOOK_MS;
@@ -194,11 +320,41 @@ export async function mount(
         pose.lean + 5 * Math.sin(seconds * 0.7) * calm,
         pose.hop,
         Math.sin(seconds * 1.7) * calm,
-        0,
+        casting * 5 * Math.sin(seconds * 9),
+      );
+      set('scale', pose.flip, pose.wide, pose.tall, middle);
+      set('dash', pose.dash);
+      const [red, green, blue] = colors[1] ?? [1, 1, 1];
+      set('aura', red, green, blue, Math.min(casting * 0.7 + release * 0.3, 1));
+      const start = Math.max(Math.abs(age - 0.62), Math.abs(age - 1.05) - 0.1);
+      const trick = casting * Math.max(0, 1 - start / 0.32);
+      set(
+        'magic',
+        skill?.name === 'hack' ? trick : 0,
+        skill?.name === 'arcade' ? release : 0,
+        // The band starts above the head and leaves below the feet
+        casting ? -300 + ((age * 1.1) % 1.6) * 2100 : -9000,
+        seconds % 60,
       );
       set('gaze', x * 2.2, y * 1.3);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      drawBody = () => {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      drawAll = () => {
+        if (!glowing) {
+          drawBody();
+          return;
+        }
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        drawEffects(false, age, power);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        drawEffects(true, age, power);
+        gl.disable(gl.BLEND);
+      };
+      drawAll();
       firstFrame?.();
       firstFrame = undefined;
     });
@@ -231,20 +387,26 @@ export async function mount(
           (motion[4] - motion[1]) * density,
         );
         const unit = 1 / (density * factor);
-        set(
-          'view',
+        const view = [
           (motion[0] + motion[3]) / 2 - (width * unit) / 2,
           rig.feet - motion[1] - bottom * unit,
           width * unit,
           height * unit,
-        );
+        ];
+        set('view', ...view);
+        if (effects && paint) {
+          activate(effects);
+          paint('view', ...view);
+          activate(program);
+        }
       },
       react(event: VrmEvent) {
         if (!available) {
           return;
         }
-        reaction = { event, at: performance.now() };
-        clock.setRate(reduced ? IDLE_FPS : VRM_REACTION_FPS);
+        play(
+          event === 'tap' ? taps[tapCount++ % taps.length] : reactions[event],
+        );
       },
       look(x: number, y: number) {
         look.toX = Math.max(-1, Math.min(1, x));
@@ -261,6 +423,10 @@ export async function mount(
         if (x < 0 || y < 0 || x >= width || y >= height || gl.isContextLost()) {
           return false;
         }
+        // Light around the figure must not catch clicks
+        if (glowing) {
+          drawBody();
+        }
         gl.readPixels(
           Math.floor((x * canvas.width) / width),
           canvas.height - 1 - Math.floor((y * canvas.height) / height),
@@ -270,6 +436,9 @@ export async function mount(
           gl.UNSIGNED_BYTE,
           pixel,
         );
+        if (glowing) {
+          drawAll();
+        }
         return pixel[3] > threshold;
       },
       dispose() {

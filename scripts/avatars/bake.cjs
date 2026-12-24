@@ -98,6 +98,18 @@ async function main() {
     delete manifest.camera.bounds;
   }
 
+  // The fallback frames show poses only, without the light of a skill
+  const { skill: _skill, ...still } = structuredClone(manifest);
+  if (puppet) {
+    for (const reaction of [
+      ...Object.values(still.reactions),
+      ...(still.taps ?? []),
+    ]) {
+      // A spin is seen from its edge halfway, which makes a poor still
+      reaction.pose = reaction.pose === 'spin' ? 'dance' : reaction.pose;
+    }
+  }
+
   const window = new BrowserWindow({
     show: false,
     webPreferences: { backgroundThrottling: false },
@@ -112,7 +124,7 @@ async function main() {
     )};0`,
   );
   const { bounds, images } = await window.webContents.executeJavaScript(
-    `(${bake})(${JSON.stringify(manifest)}, "${bytes.toString('base64')}", ${JSON.stringify(layers)})`,
+    `(${bake})(${JSON.stringify(still)}, "${bytes.toString('base64')}", ${JSON.stringify(layers)})`,
   );
 
   for (const [event, url] of Object.entries(images)) {

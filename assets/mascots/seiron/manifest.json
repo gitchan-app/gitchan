@@ -42,35 +42,41 @@
     },
     "tap": {
       "expression": "happy",
-      "pose": "raiseHand"
+      "pose": "serve",
+      "effect": "skill"
     },
     "pullRequest": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "serve",
+      "effect": "skill"
     },
     "review": {
       "expression": "relaxed",
-      "pose": "nod"
+      "pose": "nod",
+      "effect": "spark"
     },
     "mention": {
       "expression": "happy",
-      "pose": "lean"
+      "pose": "bow",
+      "effect": "spark"
     },
     "notification": {
       "expression": "aa",
-      "pose": "wave"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "random": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "spin",
+      "effect": "spark"
     },
     "startle": {
       "expression": "surprised",
-      "pose": "raiseHand"
+      "pose": "shake"
     },
     "rightClick": {
       "expression": "relaxed",
-      "pose": "lean"
+      "pose": "pop"
     }
   },
   "camera": {
@@ -160,5 +166,27 @@
         "amount": [1, 1]
       }
     ]
-  }
+  },
+  "skill": {
+    "name": "banquet",
+    "source": [172, 215],
+    "colors": ["#e5476d", "#fbe3a6", "#b8f0d6"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "serve",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "spin",
+      "effect": "spark"
+    }
+  ]
 }

@@ -42,35 +42,41 @@
     },
     "tap": {
       "expression": "happy",
-      "pose": "raiseHand"
+      "pose": "float",
+      "effect": "skill"
     },
     "pullRequest": {
       "expression": "happy",
-      "pose": "lean"
+      "pose": "float",
+      "effect": "skill"
     },
     "review": {
       "expression": "relaxed",
-      "pose": "nod"
+      "pose": "nod",
+      "effect": "spark"
     },
     "mention": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "peek",
+      "effect": "spark"
     },
     "notification": {
       "expression": "aa",
-      "pose": "wave"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "random": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "sway",
+      "effect": "spark"
     },
     "startle": {
       "expression": "surprised",
-      "pose": "raiseHand"
+      "pose": "shake"
     },
     "rightClick": {
       "expression": "relaxed",
-      "pose": "lean"
+      "pose": "pop"
     }
   },
   "camera": {
@@ -160,5 +166,27 @@
         "amount": [2, 1]
       }
     ]
-  }
+  },
+  "skill": {
+    "name": "grimoire",
+    "source": [560, 390],
+    "colors": ["#8a63e8", "#ffd66b", "#d9a8ff"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "float",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "peek",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "sway",
+      "effect": "spark"
+    }
+  ]
 }

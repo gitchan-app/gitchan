@@ -39,6 +39,40 @@ const puppetLayers = [
   'joy',
   'spark',
 ];
+const puppetMoves = [
+  'rest',
+  'pop',
+  'nod',
+  'sway',
+  'bow',
+  'cheer',
+  'dance',
+  'spin',
+  'shake',
+  'peek',
+  'float',
+  'cast',
+  'idol',
+  'tinker',
+  'blink',
+  'ritual',
+  'combo',
+  'groove',
+  'serve',
+  'strike',
+];
+const puppetSkills = [
+  'prism',
+  'stage',
+  'clockwork',
+  'hack',
+  'shrine',
+  'arcade',
+  'grimoire',
+  'onair',
+  'banquet',
+  'superstar',
+];
 const isImage = (value) =>
   typeof value === 'string' && /^[a-z0-9-]+\.webp$/.test(value);
 const isPoint = (value) =>
@@ -181,7 +215,11 @@ function validateVrm(directory, manifest) {
 }
 
 function validatePuppet(manifest) {
-  const { layers, puppet, camera, reactions, frames, builds } = manifest;
+  const { layers, puppet, camera, reactions, frames, builds, skill, taps } =
+    manifest;
+  const isReaction = (reaction) =>
+    puppetMoves.includes(reaction?.pose) &&
+    [undefined, 'spark', 'skill'].includes(reaction.effect);
   const { rest, motion } = camera?.bounds ?? {};
   const valid =
     manifest.size?.[0] * 450 === manifest.size?.[1] * 200 &&
@@ -195,6 +233,12 @@ function validatePuppet(manifest) {
     Number.isFinite(camera.padding) &&
     puppet?.eyes?.length === 2 &&
     puppet.sways?.length === 4 &&
+    puppetSkills.includes(skill?.name) &&
+    isPoint(skill.source) &&
+    skill.colors?.length === 3 &&
+    skill.colors.every((color) => /^#[0-9a-f]{6}$/.test(color)) &&
+    taps?.length > 0 &&
+    taps.every(isReaction) &&
     isPoint(puppet.size) &&
     [
       puppet.feet,
@@ -205,7 +249,7 @@ function validatePuppet(manifest) {
       puppet.skirt?.sway,
     ].every(Number.isFinite) &&
     expressions.every(
-      (event) => isImage(frames?.[event]) && reactions?.[event]?.pose,
+      (event) => isImage(frames?.[event]) && isReaction(reactions?.[event]),
     );
   if (!valid) {
     throw new Error(`Invalid puppet manifest: ${manifest.id}`);

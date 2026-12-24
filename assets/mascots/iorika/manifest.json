@@ -42,35 +42,41 @@
     },
     "tap": {
       "expression": "happy",
-      "pose": "raiseHand"
+      "pose": "ritual",
+      "effect": "skill"
     },
     "pullRequest": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "ritual",
+      "effect": "skill"
     },
     "review": {
       "expression": "relaxed",
-      "pose": "nod"
+      "pose": "nod",
+      "effect": "spark"
     },
     "mention": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "bow",
+      "effect": "spark"
     },
     "notification": {
       "expression": "aa",
-      "pose": "wave"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "random": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "sway",
+      "effect": "spark"
     },
     "startle": {
       "expression": "surprised",
-      "pose": "raiseHand"
+      "pose": "shake"
     },
     "rightClick": {
       "expression": "relaxed",
-      "pose": "lean"
+      "pose": "pop"
     }
   },
   "camera": {
@@ -160,5 +166,27 @@
         "amount": [3, 1]
       }
     ]
-  }
+  },
+  "skill": {
+    "name": "shrine",
+    "source": [515, 440],
+    "colors": ["#d8323c", "#ffcf5c", "#ffb7c9"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "ritual",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "sway",
+      "effect": "spark"
+    }
+  ]
 }

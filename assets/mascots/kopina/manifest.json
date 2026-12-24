@@ -42,35 +42,41 @@
     },
     "tap": {
       "expression": "happy",
-      "pose": "raiseHand"
+      "pose": "tinker",
+      "effect": "skill"
     },
     "pullRequest": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "tinker",
+      "effect": "skill"
     },
     "review": {
       "expression": "relaxed",
-      "pose": "nod"
+      "pose": "nod",
+      "effect": "spark"
     },
     "mention": {
       "expression": "happy",
-      "pose": "lean"
+      "pose": "bow",
+      "effect": "spark"
     },
     "notification": {
       "expression": "aa",
-      "pose": "wave"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "random": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "startle": {
       "expression": "surprised",
-      "pose": "raiseHand"
+      "pose": "shake"
     },
     "rightClick": {
       "expression": "relaxed",
-      "pose": "lean"
+      "pose": "pop"
     }
   },
   "camera": {
@@ -160,5 +166,27 @@
         "amount": [2, 1]
       }
     ]
-  }
+  },
+  "skill": {
+    "name": "clockwork",
+    "source": [635, 478],
+    "colors": ["#d98b45", "#f5cf6b", "#58a884"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "tinker",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "cheer",
+      "effect": "spark"
+    }
+  ]
 }

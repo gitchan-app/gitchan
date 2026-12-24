@@ -42,35 +42,41 @@
     },
     "tap": {
       "expression": "happy",
-      "pose": "raiseHand"
+      "pose": "blink",
+      "effect": "skill"
     },
     "pullRequest": {
       "expression": "happy",
-      "pose": "lean"
+      "pose": "blink",
+      "effect": "skill"
     },
     "review": {
       "expression": "relaxed",
-      "pose": "nod"
+      "pose": "nod",
+      "effect": "spark"
     },
     "mention": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "peek",
+      "effect": "spark"
     },
     "notification": {
       "expression": "aa",
-      "pose": "wave"
+      "pose": "cheer",
+      "effect": "spark"
     },
     "random": {
       "expression": "happy",
-      "pose": "nod"
+      "pose": "spin",
+      "effect": "spark"
     },
     "startle": {
       "expression": "surprised",
-      "pose": "raiseHand"
+      "pose": "shake"
     },
     "rightClick": {
       "expression": "relaxed",
-      "pose": "lean"
+      "pose": "pop"
     }
   },
   "camera": {
@@ -160,5 +166,27 @@
         "amount": [6, 2]
       }
     ]
-  }
+  },
+  "skill": {
+    "name": "hack",
+    "source": [690, 375],
+    "colors": ["#a45bff", "#ffd23f", "#6fe9ff"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "blink",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "peek",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "spin",
+      "effect": "spark"
+    }
+  ]
 }

@@ -24,11 +24,16 @@ uniform vec4 swayLine[4];
 uniform vec4 swayMove[4];
 uniform vec4 skirt;
 uniform float time, wind, least;
+uniform vec4 scale;
+uniform float dash;
+uniform vec4 aura;
+uniform vec4 magic;
+float squeeze = 1.0;
 
 vec4 pick(sampler2D image, vec2 q, vec2 span) {
   vec2 inside = step(vec2(0.0), q) * step(q, vec2(1.0));
   vec2 texel = view.zw / span;
-  return textureGrad(image, q, dFdx(spot) * texel, dFdy(spot) * texel) * inside.x * inside.y;
+  return textureGrad(image, q, dFdx(spot) * texel / vec2(squeeze, 1.0), dFdy(spot) * texel) * inside.x * inside.y;
 }
 vec4 whole(sampler2D image, vec2 p) { return pick(image, p / size, size); }
 vec4 part(sampler2D image, vec2 p) {
@@ -91,7 +96,18 @@ float stroke(vec2 p, vec2 a, vec2 b, float dot_) {
 }
 
 void main() {
-  vec2 p = view.xy + spot * view.zw;
+  vec2 p = view.xy + spot * view.zw, here = p;
+  // Glitch and pixel tricks move the sample point before the pose is undone
+  float row = floor(p.y / 26.0), beat = floor(magic.w * 16.0);
+  float slip = fract(sin(dot(vec2(row, beat), vec2(12.9898, 78.233))) * 43758.5453);
+  p.x += (slip - 0.5) * 90.0 * magic.x * step(0.62, slip);
+  float block = 34.0 * magic.y;
+  if (block > 2.0) p = (floor(p / block) + 0.5) * block;
+  // Dash, then spin and squash around the feet
+  p.x -= dash;
+  vec2 foot = vec2(scale.w, neck.w - move.y);
+  squeeze = abs(scale.x) < 0.05 ? 0.05 : scale.x * scale.y;
+  p = foot + (p - foot) / vec2(squeeze, scale.z);
   vec2 q = source(p, false);
   vec4 color = whole(body, q);
 
@@ -131,5 +147,14 @@ void main() {
   color = over(color, part(bangs, source(p, true)));
 
   float twinkle = 0.55 + 0.45 * sin(time * 2.0 + floor(p.x / 60.0) * 1.7 + floor(p.y / 60.0));
-  result = over(whole(spark, p) * mix(1.0, twinkle, wind), color);
+  color.rgb *= mix(0.72, 1.0, min(abs(scale.x) * 1.4, 1.0));
+  // A band of light runs over the figure while a skill charges
+  float band = (here.x + here.y * 0.6 - magic.z) / 90.0;
+  color.rgb += aura.rgb * color.a * (0.45 * exp(-band * band) + 0.12 * aura.a);
+  color.rgb = min(color.rgb, vec3(color.a));
+  float halo = max(textureLod(body, q / size, 5.0).a, textureLod(body, q / size, 6.3).a * 0.8);
+  vec2 past = max(max(-q, q - size), vec2(0.0));
+  float rim = halo * aura.a * 0.85 * ease(60.0, 0.0, max(past.x, past.y));
+  color = over(vec4(aura.rgb, 1.0) * rim, color);
+  result = over(whole(spark, here) * mix(1.0, twinkle, wind), color);
 }`;
