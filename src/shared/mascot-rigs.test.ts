@@ -17,27 +17,41 @@ const {
 } = require('../../config/mascot-edition');
 
 describe('mascot rig manifests', () => {
-  it('loads the twenty personal rigs from their local manifests', () => {
+  it('loads the personal rigs from their local manifests', () => {
     expect(Object.keys(loadRigs('personal'))).toEqual([
       'aria',
       'biscuit',
+      'bori',
       'byte',
       'coral',
       'dot',
       'fluffle',
       'fold',
       'frost',
+      'iorika',
       'kitsu',
+      'kopina',
+      'luabel',
       'lumi',
       'mira',
+      'momo',
+      'nanose',
+      'nari',
+      'nerio',
       'nova',
       'nugget',
       'penny',
+      'pixelin',
+      'prismlin',
       'rook',
+      'ryu',
+      'seiron',
       'stella',
       'sunny',
       'tofu',
       'vesper',
+      'vexa',
+      'violne',
       'yuzu',
     ]);
     const manifest = loadManifest(path.resolve('assets/mascots/lumi'));
@@ -71,7 +85,7 @@ describe('mascot rig manifests', () => {
   ])('ships %s with personal-only art and all catalog reactions', (id) => {
     const manifest = loadManifest(path.resolve('assets/mascots', id));
     const roster = rosterForEdition('personal');
-    expect(Object.keys(roster)).toHaveLength(41);
+    expect(Object.keys(roster)).toHaveLength(55);
     expect(manifest).toMatchObject({
       license: 'L2-draft',
       builds: ['personal'],

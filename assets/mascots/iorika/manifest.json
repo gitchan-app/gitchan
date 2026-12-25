@@ -1,0 +1,192 @@
+{
+  "id": "iorika",
+  "name": "Iorika",
+  "kind": "puppet",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [400, 900],
+  "parts": [],
+  "layers": {
+    "body": "layer-body.webp",
+    "bangs": "layer-bangs.webp",
+    "white": "layer-white.webp",
+    "iris": "layer-iris.webp",
+    "lash": "layer-lash.webp",
+    "lip": "layer-lip.webp",
+    "open": "layer-open.webp",
+    "oh": "layer-oh.webp",
+    "joy": "layer-joy.webp",
+    "spark": "layer-spark.webp"
+  },
+  "frames": {
+    "idle": "idle.webp",
+    "blink": "blink.webp",
+    "tap": "tap.webp",
+    "pullRequest": "pull-request.webp",
+    "review": "review.webp",
+    "mention": "mention.webp",
+    "notification": "notification.webp",
+    "random": "random.webp",
+    "startle": "startle.webp",
+    "rightClick": "right-click.webp"
+  },
+  "reactions": {
+    "idle": {
+      "expression": null,
+      "pose": "rest"
+    },
+    "blink": {
+      "expression": "blink",
+      "pose": "rest"
+    },
+    "tap": {
+      "expression": "happy",
+      "pose": "ritual",
+      "effect": "skill"
+    },
+    "pullRequest": {
+      "expression": "happy",
+      "pose": "ritual",
+      "effect": "skill"
+    },
+    "review": {
+      "expression": "relaxed",
+      "pose": "nod",
+      "effect": "spark"
+    },
+    "mention": {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    "notification": {
+      "expression": "aa",
+      "pose": "cheer",
+      "effect": "spark"
+    },
+    "random": {
+      "expression": "happy",
+      "pose": "sway",
+      "effect": "spark"
+    },
+    "startle": {
+      "expression": "surprised",
+      "pose": "shake"
+    },
+    "rightClick": {
+      "expression": "relaxed",
+      "pose": "pop"
+    }
+  },
+  "camera": {
+    "padding": 0.1,
+    "bounds": {
+      "rest": [233, 0, 0, 808, 1503, 1],
+      "motion": [217, -2, 0, 824, 1527, 1]
+    }
+  },
+  "puppet": {
+    "size": [1024, 1536],
+    "feet": 1517,
+    "face": [432, 136, 588, 268],
+    "neck": {
+      "pivot": [512, 278],
+      "still": 308,
+      "free": 238
+    },
+    "head": {
+      "center": [510, 207],
+      "radius": [95, 115],
+      "left": [362, 434],
+      "right": [586, 658]
+    },
+    "fringe": {
+      "top": 150,
+      "bottom": 195,
+      "left": [448, 470],
+      "right": [559, 581]
+    },
+    "eyes": [
+      {
+        "center": 474.8,
+        "half": 15.2,
+        "low": 212.1,
+        "up": 201.7,
+        "lowBend": 7.2,
+        "lowTilt": 3.1,
+        "upBend": [-1.1, 5.4],
+        "outer": -1
+      },
+      {
+        "center": 546.2,
+        "half": 15.8,
+        "low": 212.3,
+        "up": 202.1,
+        "lowBend": 7.4,
+        "lowTilt": -3.5,
+        "upBend": [4.7, -2.9],
+        "outer": 1
+      }
+    ],
+    "mouth": {
+      "open": [511.5, 237.5],
+      "oh": [511.5, 238.5],
+      "least": 0.05
+    },
+    "skirt": {
+      "top": 900,
+      "hem": 1360,
+      "still": 1410,
+      "sway": 2.4
+    },
+    "sways": [
+      {
+        "root": [690, 600],
+        "tip": [750, 1060],
+        "radius": 50,
+        "amount": [7, 2]
+      },
+      {
+        "root": [300, 700],
+        "tip": [330, 980],
+        "radius": 70,
+        "amount": [4, 1]
+      },
+      {
+        "root": [615, 130],
+        "tip": [615, 240],
+        "radius": 22,
+        "amount": [3, 1]
+      },
+      {
+        "root": [405, 130],
+        "tip": [405, 240],
+        "radius": 22,
+        "amount": [3, 1]
+      }
+    ]
+  },
+  "skill": {
+    "name": "shrine",
+    "source": [515, 440],
+    "colors": ["#d8323c", "#ffcf5c", "#ffb7c9"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "ritual",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "sway",
+      "effect": "spark"
+    }
+  ]
+}

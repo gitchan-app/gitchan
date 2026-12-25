@@ -172,6 +172,202 @@ export const MASCOT_EFFECTS = {
       { at: 1, pose: {} },
     ],
   },
+  /** Move. A quick turn on the spot, like a paper figure. */
+  twirl: {
+    durationMs: 950,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.12, pose: { scaleX: 1.1, scaleY: 0.88 } },
+      { at: 0.36, pose: { scaleX: -1, scaleY: 1.06, y: -20 } },
+      { at: 0.6, pose: { scaleX: 1, scaleY: 1.06, y: -20 } },
+      { at: 0.76, pose: { scaleX: 1.1, scaleY: 0.9 } },
+      { at: 0.9, pose: { scaleX: 0.98, scaleY: 1.02 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. Three hops, each lower than the last. */
+  bounce: {
+    durationMs: 1350,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.07, pose: { scaleX: 1.14, scaleY: 0.84 } },
+      { at: 0.2, pose: { scaleX: 0.93, scaleY: 1.08, y: -40 } },
+      { at: 0.34, pose: { scaleX: 1.14, scaleY: 0.84 } },
+      { at: 0.47, pose: { scaleX: 0.95, scaleY: 1.06, y: -27 } },
+      { at: 0.6, pose: { scaleX: 1.1, scaleY: 0.88 } },
+      { at: 0.72, pose: { scaleX: 0.97, scaleY: 1.03, y: -14 } },
+      { at: 0.84, pose: { scaleX: 1.06, scaleY: 0.94 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. Skips to one side and back again. */
+  skip: {
+    durationMs: 1300,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.12, pose: { x: 6, y: -20, rotation: 0.12 } },
+      { at: 0.24, pose: { x: 12, scaleX: 1.08, scaleY: 0.92 } },
+      { at: 0.38, pose: { x: 0, y: -24, rotation: -0.1 } },
+      { at: 0.5, pose: { x: -12, scaleX: 1.08, scaleY: 0.92 } },
+      { at: 0.66, pose: { x: -5, y: -26, rotation: 0.1 } },
+      { at: 0.82, pose: { scaleX: 1.1, scaleY: 0.9 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. Rises slowly, drifts and comes down softly. */
+  float: {
+    durationMs: 1700,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.3, pose: { y: -30, rotation: 0.05, scaleY: 1.03 } },
+      { at: 0.5, pose: { y: -36, x: 5, rotation: -0.05 } },
+      { at: 0.72, pose: { y: -28, x: -4, rotation: 0.04 } },
+      { at: 0.92, pose: { scaleX: 1.03, scaleY: 0.97 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. Swells with pride and pops back. */
+  puff: {
+    durationMs: 1100,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.2, pose: { scaleX: 0.93, scaleY: 0.93 } },
+      { at: 0.42, pose: { scaleX: 1.16, scaleY: 1.16 } },
+      { at: 0.52, pose: { scaleX: 1.12, scaleY: 1.18 } },
+      { at: 0.62, pose: { scaleX: 1.17, scaleY: 1.14 } },
+      { at: 0.8, pose: { scaleX: 0.96, scaleY: 1.04, y: -6 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. A polite bow with a small hop at the end. */
+  bow: {
+    durationMs: 1300,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.22, pose: { scaleY: 0.86, scaleX: 1.04, rotation: 0.16 } },
+      { at: 0.46, pose: { scaleY: 0.86, scaleX: 1.04, rotation: 0.16 } },
+      { at: 0.66, pose: { scaleX: 0.95, scaleY: 1.07, y: -16 } },
+      { at: 0.84, pose: { scaleX: 1.07, scaleY: 0.93 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. A quick dance step from side to side. */
+  shimmy: {
+    durationMs: 1400,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.1, pose: { x: 7, scaleY: 0.92, rotation: 0.07 } },
+      { at: 0.2, pose: { y: -7, scaleY: 1.04 } },
+      { at: 0.3, pose: { x: -7, scaleY: 0.92, rotation: -0.07 } },
+      { at: 0.4, pose: { y: -7, scaleY: 1.04 } },
+      { at: 0.5, pose: { x: 8, scaleY: 0.9, rotation: 0.09 } },
+      { at: 0.6, pose: { y: -9, scaleY: 1.05 } },
+      { at: 0.7, pose: { x: -8, scaleY: 0.9, rotation: -0.09 } },
+      { at: 0.85, pose: { y: -14, scaleX: 0.95, scaleY: 1.07 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. Leans back, darts across and slides home. */
+  dash: {
+    durationMs: 1050,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.2, pose: { x: -9, rotation: -0.14, scaleX: 0.94 } },
+      { at: 0.36, pose: { x: 15, rotation: 0.2, scaleX: 1.12, scaleY: 0.94 } },
+      { at: 0.52, pose: { x: 12, rotation: 0.06 } },
+      { at: 0.72, pose: { x: -4, y: -12, rotation: -0.08 } },
+      { at: 0.88, pose: { scaleX: 1.06, scaleY: 0.94 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Move. Tilts far to each side to have a look. */
+  peek: {
+    durationMs: 1500,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.18, pose: { rotation: 0.2, x: 5, scaleY: 0.97 } },
+      { at: 0.38, pose: { rotation: 0.2, x: 5, scaleY: 0.97 } },
+      { at: 0.56, pose: { rotation: -0.2, x: -5, scaleY: 0.97 } },
+      { at: 0.76, pose: { rotation: -0.2, x: -5, scaleY: 0.97 } },
+      { at: 0.88, pose: { scaleY: 1.05, y: -8 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Skill. Gathers light, hovers and lands. */
+  soar: {
+    durationMs: 3400,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.1, pose: { scaleX: 1.12, scaleY: 0.86 } },
+      { at: 0.25, pose: { scaleX: 0.95, scaleY: 1.08, y: -36 } },
+      { at: 0.32, pose: { y: -38, scaleX: 1.08, scaleY: 1.08 } },
+      { at: 0.48, pose: { y: -34, x: 4, rotation: 0.05 } },
+      { at: 0.64, pose: { y: -40, x: -4, rotation: -0.05 } },
+      { at: 0.8, pose: { y: -32, rotation: 0.02 } },
+      { at: 0.89, pose: { scaleX: 1.1, scaleY: 0.9 } },
+      { at: 0.95, pose: { scaleX: 0.98, scaleY: 1.02 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Skill. Two turns in the air around the burst of light. */
+  whirl: {
+    durationMs: 3400,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.08, pose: { scaleX: 1.12, scaleY: 0.86 } },
+      { at: 0.16, pose: { scaleX: -1, y: -26 } },
+      { at: 0.24, pose: { scaleX: 1.06, scaleY: 1.1, y: -34 } },
+      { at: 0.32, pose: { scaleX: 1.08, scaleY: 1.08, y: -34 } },
+      { at: 0.46, pose: { y: -26, rotation: 0.07 } },
+      { at: 0.58, pose: { y: -32, rotation: -0.07 } },
+      { at: 0.68, pose: { scaleX: -1, y: -34 } },
+      { at: 0.78, pose: { scaleX: 1, y: -30 } },
+      { at: 0.87, pose: { scaleX: 1.12, scaleY: 0.88 } },
+      { at: 0.94, pose: { scaleX: 0.98, scaleY: 1.03 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Skill. Crouches, trembles and leaps with the burst. */
+  charge: {
+    durationMs: 3400,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.07, pose: { scaleX: 1.14, scaleY: 0.82 } },
+      { at: 0.1, pose: { scaleX: 1.15, scaleY: 0.81, x: 2 } },
+      { at: 0.13, pose: { scaleX: 1.15, scaleY: 0.81, x: -2 } },
+      { at: 0.16, pose: { scaleX: 1.16, scaleY: 0.8, x: 2 } },
+      { at: 0.19, pose: { scaleX: 1.16, scaleY: 0.8, x: -2 } },
+      { at: 0.28, pose: { scaleX: 0.9, scaleY: 1.16, y: -48 } },
+      { at: 0.37, pose: { scaleX: 1.14, scaleY: 0.86 } },
+      { at: 0.47, pose: { y: -28, rotation: 0.12 } },
+      { at: 0.56, pose: { scaleX: 1.1, scaleY: 0.9 } },
+      { at: 0.66, pose: { y: -28, rotation: -0.12 } },
+      { at: 0.75, pose: { scaleX: 1.1, scaleY: 0.9 } },
+      { at: 0.84, pose: { scaleX: 1.08, scaleY: 1.08, y: -8 } },
+      { at: 0.93, pose: { scaleX: 1.03, scaleY: 0.97 } },
+      { at: 1, pose: {} },
+    ],
+  },
+  /** Skill. A dance that jumps on the burst. */
+  groove: {
+    durationMs: 3400,
+    keyframes: [
+      { at: 0, pose: {} },
+      { at: 0.07, pose: { x: 7, scaleY: 0.92, rotation: 0.08 } },
+      { at: 0.14, pose: { x: -7, scaleY: 0.92, rotation: -0.08 } },
+      { at: 0.2, pose: { scaleX: 1.12, scaleY: 0.84 } },
+      { at: 0.29, pose: { scaleX: 0.92, scaleY: 1.12, y: -42 } },
+      { at: 0.38, pose: { scaleX: 1.12, scaleY: 0.88 } },
+      { at: 0.46, pose: { x: 8, y: -10, rotation: 0.1 } },
+      { at: 0.52, pose: { x: 9, scaleY: 0.91, rotation: 0.08 } },
+      { at: 0.6, pose: { x: -8, y: -10, rotation: -0.1 } },
+      { at: 0.66, pose: { x: -9, scaleY: 0.91, rotation: -0.08 } },
+      { at: 0.75, pose: { scaleX: -1, y: -22 } },
+      { at: 0.84, pose: { scaleX: 1, y: -14 } },
+      { at: 0.92, pose: { scaleX: 1.08, scaleY: 0.92 } },
+      { at: 1, pose: {} },
+    ],
+  },
 } as const satisfies Record<string, IEffectDefinition>;
 
 export type MascotEffectId = keyof typeof MASCOT_EFFECTS;

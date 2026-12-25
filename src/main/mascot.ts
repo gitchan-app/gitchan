@@ -3,8 +3,10 @@ import path from 'node:path';
 import {
   app,
   BrowserWindow,
+  ipcMain,
   Menu,
   type MenuItemConstructorOptions,
+  powerMonitor,
   screen,
 } from 'electron';
 import type { Menubar } from 'menubar';
@@ -41,6 +43,14 @@ import {
   saveMascotState,
 } from './mascot-state';
 import type MenuBuilder from './menu';
+
+declare const __GITCHAN_EDITION__: 'personal' | 'company';
+const vrmAssets =
+  __GITCHAN_EDITION__ === 'personal'
+    ? (require('./mascot-vrm-assets') as typeof import('./mascot-vrm-assets'))
+    : null;
+let suspended = false;
+let locked = false;
 
 const BASE_MASCOT_WIDTH = 200;
 const BASE_MASCOT_HEIGHT = 450;
@@ -223,6 +233,19 @@ export function playMascotMotion(kind: MascotMotionKind): void {
   sendToMascot(EVENTS.MASCOT_WIN_PLAY_MOTION, kind);
 }
 
+function canRender(): boolean {
+  return Boolean(
+    mascotWindow?.isVisible() &&
+      !mascotWindow.isMinimized?.() &&
+      !suspended &&
+      !locked,
+  );
+}
+
+function updateRenderAllowed(): void {
+  sendToMascot(EVENTS.MASCOT_WIN_RENDER_ALLOWED, canRender());
+}
+
 function sendInit(): void {
   if (!mascotWindow || mascotWindow.isDestroyed()) {
     return;
@@ -231,6 +254,7 @@ function sendInit(): void {
   const current = getMascotState();
   const { width, height } = getWindowSize(current.windowScale);
 
+  const trial = vrmAssets?.trialManifest();
   const init: IMascotInit = {
     model: current.model,
     scale: current.scale,
@@ -240,6 +264,11 @@ function sendInit(): void {
     width,
     height,
     badgeCount,
+    ...(vrmAssets && {
+      lowPower: current.lowPower === true,
+      renderAllowed: canRender(),
+      ...(trial && { trial }),
+    }),
     locale: app.getLocale(),
     // Linux cannot forward mouse moves through an ignoring window, so the page
     // must never ask for click-through there.
@@ -281,6 +310,12 @@ export function createMascotWindow(): BrowserWindow {
     },
   });
 
+  if (vrmAssets) {
+    mascotWindow.on('show', updateRenderAllowed);
+    mascotWindow.on('hide', updateRenderAllowed);
+    mascotWindow.on('minimize', updateRenderAllowed);
+    mascotWindow.on('restore', updateRenderAllowed);
+  }
   mascotWindow.loadFile(path.join(__dirname, 'mascot.html'));
 
   if (process.env.NODE_ENV === 'development') {
@@ -398,7 +433,7 @@ export function setMascotModel(
   modelId: string,
   options: IMascotChangeOptions = {},
 ): void {
-  if (!isMascotModelId(modelId)) {
+  if (!isMascotModelId(modelId) && modelId !== vrmAssets?.trialManifest()?.id) {
     logWarn('mascot:setMascotModel', `Unknown mascot model "${modelId}"`);
     return;
   }
@@ -564,6 +599,9 @@ export function resetMascotState(): void {
   mascotWindow.setSize(width, height);
   mascotWindow.setPosition(position.x, position.y);
 
+  if (vrmAssets) {
+    sendInit();
+  }
   sendToMascot(EVENTS.MASCOT_WIN_SET_MODEL, defaults.model);
   sendToMascot(EVENTS.MASCOT_WIN_SET_SCALE, defaults.scale);
   sendToMascot(EVENTS.MASCOT_WIN_SET_BADGE_Y, defaults.badgeY);
@@ -584,7 +622,17 @@ export function applyMascotSettings(settings: IMascotSettings): void {
     return;
   }
 
-  setMascotModel(settings.model);
+  const current = getMascotState();
+  const lowPowerChanged =
+    vrmAssets && Boolean(current.lowPower) !== (settings.lowPower === true);
+  if (lowPowerChanged) {
+    current.lowPower = settings.lowPower === true;
+    scheduleSave();
+    sendInit();
+  }
+  if (!lowPowerChanged || current.model !== vrmAssets?.trialManifest()?.id) {
+    setMascotModel(settings.model);
+  }
   setMascotScale(settings.scale);
   setMascotBadgeY(settings.badgeY);
   setMascotWindowScale(settings.windowScale);
@@ -644,6 +692,7 @@ function openMascotContextMenu(): void {
   const current = getMascotState();
 
   // Labels are English: the main process has no i18n catalogue.
+  const trialChoices = [vrmAssets?.trialManifest()].filter(Boolean);
   const template: MenuItemConstructorOptions[] = [
     {
       label: 'Play reaction',
@@ -657,12 +706,17 @@ function openMascotContextMenu(): void {
     { type: 'separator' },
     {
       label: 'Character',
-      submenu: Object.values(MASCOT_MODELS).map((mascotModel) => ({
-        label: mascotModel.name,
-        type: 'radio' as const,
-        checked: current.model === mascotModel.id,
-        click: () => setMascotModel(mascotModel.id, { notifyRenderer: true }),
-      })),
+      submenu: [...Object.values(MASCOT_MODELS), ...trialChoices].map(
+        (mascotModel) => ({
+          label: mascotModel.name,
+          type: 'radio' as const,
+          checked: current.model === mascotModel.id,
+          click: () =>
+            setMascotModel(mascotModel.id, {
+              notifyRenderer: isMascotModelId(mascotModel.id),
+            }),
+        }),
+      ),
     },
     {
       label: 'Reset position',
@@ -704,6 +758,29 @@ export function setupMascotEvents(
   }
 
   hasRegisteredEvents = true;
+  if (vrmAssets) {
+    ipcMain.handle(EVENTS.MASCOT_WIN_READ_VRM, (event, id: unknown) =>
+      event.sender === mascotWindow?.webContents && typeof id === 'string'
+        ? vrmAssets.readMascotVrm(id)
+        : null,
+    );
+    powerMonitor?.on('suspend', () => {
+      suspended = true;
+      updateRenderAllowed();
+    });
+    powerMonitor?.on('resume', () => {
+      suspended = false;
+      updateRenderAllowed();
+    });
+    powerMonitor?.on('lock-screen', () => {
+      locked = true;
+      updateRenderAllowed();
+    });
+    powerMonitor?.on('unlock-screen', () => {
+      locked = false;
+      updateRenderAllowed();
+    });
+  }
 
   /**
    * Renderer -> main

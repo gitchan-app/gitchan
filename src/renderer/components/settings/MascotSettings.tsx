@@ -19,6 +19,8 @@ import { FieldLabel } from '../fields/FieldLabel';
 import { Tooltip } from '../fields/Tooltip';
 import { Title } from '../primitives/Title';
 
+declare const __GITCHAN_EDITION__: 'personal' | 'company';
+
 const SLIDER_CLASS = 'w-28 cursor-pointer accent-[var(--fgColor-accent)]';
 
 const GALLERY_CARD_CLASS =
@@ -27,6 +29,7 @@ const GALLERY_CARD_CLASS =
 const GALLERY_SECTION_LABELS: Record<MascotKind, string> = {
   live2d: 'settings.mascot.live2dCharacters',
   illustration: 'settings.mascot.illustratedCharacters',
+  vrm: '',
 };
 
 /** Every character, grouped by kind in the order of the shared roster. */
@@ -37,7 +40,8 @@ const GALLERY_SECTIONS = MASCOT_KINDS.map((kind) => ({
 
 export const MascotSettings: FC = () => {
   const { settings, updateSetting } = useAppContext();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n?.resolvedLanguage;
 
   // All mascot controls other than the visibility toggle are pointless while
   // the mascot window is hidden.
@@ -55,6 +59,23 @@ export const MascotSettings: FC = () => {
           onChange={(evt) => updateSetting('mascotVisible', evt.target.checked)}
           tooltip={<Text>{t('settings.mascot.showMascotDescription')}</Text>}
         />
+
+        {__GITCHAN_EDITION__ === 'personal' && (
+          <Checkbox
+            checked={settings.mascotLowPower === true}
+            label={
+              language === 'ko'
+                ? '3D 표시 끄기(저전력)'
+                : language === 'ja'
+                  ? '3D 表示をオフにする（省電力）'
+                  : 'Turn off 3D (low power)'
+            }
+            name="mascotLowPower"
+            onChange={(event) =>
+              updateSetting('mascotLowPower', event.target.checked)
+            }
+          />
+        )}
 
         <div
           aria-disabled={disabled}
@@ -79,11 +100,17 @@ export const MascotSettings: FC = () => {
                 className="mb-1 block text-xs text-[var(--fgColor-muted)]"
                 id={`mascotModel-${kind}`}
               >
-                {t(GALLERY_SECTION_LABELS[kind])}
+                {__GITCHAN_EDITION__ === 'personal' && kind === 'vrm'
+                  ? language === 'ko'
+                    ? '3D 캐릭터'
+                    : language === 'ja'
+                      ? '3D キャラクター'
+                      : '3D characters'
+                  : t(GALLERY_SECTION_LABELS[kind])}
               </span>
 
               <div className="grid grid-cols-4 gap-2">
-                {models.map(({ id, name }) => (
+                {models.map(({ id, name, credit }) => (
                   <button
                     aria-pressed={settings.mascotModel === id}
                     className={GALLERY_CARD_CLASS}
@@ -103,6 +130,7 @@ export const MascotSettings: FC = () => {
                       src={`../${getMascotPreviewPath(id)}`}
                     />
                     {t(`mascot.${id}.name`, { defaultValue: name })}
+                    {credit && <span>{credit}</span>}
                   </button>
                 ))}
               </div>
