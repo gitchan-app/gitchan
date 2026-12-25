@@ -239,6 +239,9 @@
       let avatar = null;
       let previousVrmFrame = null;
       let flatFallback = null;
+
+      /** Light and particles of the selected mascot. */
+      let skills = null;
       const renderers = new Map();
       let lowPower = false;
       let renderAllowed = false;
@@ -335,6 +338,7 @@
       reducedMotionQuery?.addEventListener?.('change', (event) => {
         reducedMotion = event.matches;
         avatar?.setReduced(reducedMotion);
+        skills?.setReduced(reducedMotion);
       });
 
       /* --------------------------------------------------------------------
@@ -848,9 +852,14 @@
        */
       function playMotion(kind, data) {
         if (!MOTION_KINDS.includes(kind)) { return null; }
+        const cue = skills?.react(
+          kind,
+          bridge.rigExpression.reaction(kind, data?.type, data?.subject),
+        );
         if (avatar || flatFallback) {
           const event = kind === 'rightClick' ? kind : bridge.rigExpression.reaction(kind, data?.type, data?.subject);
           (avatar ?? flatFallback).react(event);
+          if (cue) { moveAvatar(cue); }
           return null;
         }
         if (!model || !motionApi || !MOTION_KINDS.includes(kind)) {
@@ -872,7 +881,7 @@
           reaction = {
             expression: bridge.rigExpression.reaction(kind, data?.type, data?.subject),
             startedMs: idleClockMs,
-            untilMs: idleClockMs + (reducedMotion ? 500 : 900),
+            untilMs: idleClockMs + (cue ? holdMs(cue) : reducedMotion ? 500 : 900),
           };
           updateParts();
           const authoredEffect = MODELS[currentModelId].manifest.motions?.[reaction.expression];
@@ -881,8 +890,127 @@
           }
         }
 
-        startEffect(effect, plan.amplitude);
+        if (cue) {
+          startEffect(cue.move, isIllustrated() ? 1 : LIVE2D_MOVE_AMPLITUDE);
+        } else {
+          startEffect(effect, plan.amplitude);
+        }
         return plan;
+      }
+
+      /** Live2D models pivot near the window edge, so they move less. */
+      const LIVE2D_MOVE_AMPLITUDE = 0.6;
+
+      /** How long the face of a reaction stays. */
+      function holdMs(cue) {
+        return cue.isSkill ? cue.durationMs - 300 : 1200;
+      }
+
+      /** Move a mascot that draws itself by moving its canvas. */
+      let avatarMove = null;
+
+      function stopAvatarMove() {
+        if (avatarMove) { cancelAnimationFrame(avatarMove.request); }
+        avatarMove = null;
+        canvas.style.transform = '';
+      }
+
+      function moveAvatar(cue) {
+        stopAvatarMove();
+        if (!motionApi) { return; }
+        const move = { startedMs: performance.now(), request: 0, poses: 1 };
+        avatarMove = move;
+        const step = (now) => {
+          const elapsed = Math.max(now - move.startedMs, 0);
+          const { pose, done } = motionApi.sampleEffect(cue.move, elapsed, 1);
+          if (done) {
+            stopAvatarMove();
+            return;
+          }
+          // A skill outlasts one pose of the model, so it strikes a few
+          if (cue.isSkill && elapsed > move.poses * 950 && move.poses < 3) {
+            avatar?.react(['pullRequest', 'tap'][move.poses % 2]);
+            move.poses++;
+          }
+          const unit = scalePercent / 100;
+          canvas.style.transformOrigin = `50% ${figureFrame()?.bottom ?? windowHeight}px`;
+          canvas.style.transform = `translate(${pose.x * unit}px, ${pose.y * unit}px) rotate(${pose.rotation}rad) scale(${pose.scaleX}, ${pose.scaleY})`;
+          move.request = requestAnimationFrame(step);
+        };
+        move.request = requestAnimationFrame(step);
+      }
+
+      /** Figure at rest in window pixels, which the light is placed by. */
+      function figureFrame() {
+        const size = { width: windowWidth, height: windowHeight };
+        if (avatar) {
+          const frame = bridge.layoutVrmFrame(
+            windowWidth, windowHeight, scalePercent, MODELS[currentModelId].manifest.camera,
+          );
+          if (!frame) { return null; }
+          const bottom = frame.y + frame.height * 0.93;
+          return {
+            ...size,
+            left: frame.x + frame.width * 0.28,
+            right: frame.x + frame.width * 0.72,
+            top: bottom - frame.height * 0.53,
+            bottom,
+          };
+        }
+        if (!model) { return null; }
+        const x = rigBase.x + turnCenter.x;
+        const y = rigBase.y + turnCenter.y;
+        return {
+          ...size,
+          left: x - turnHalf.width,
+          right: x + turnHalf.width,
+          top: y - turnHalf.height,
+          bottom: y + turnHalf.height,
+        };
+      }
+
+      function releaseSkills() {
+        skills?.dispose();
+        skills = null;
+        stopAvatarMove();
+      }
+
+      /** Skills are an extra, so a mascot without them still works. */
+      async function mountSkills(modelId) {
+        const drawsItsOwn = MODELS[modelId].manifest?.kind === 'puppet';
+        if (!bridge.hasSkills || lowPower || flatFallback || drawsItsOwn) { return; }
+        try {
+          const module = await loadRenderer('./mascot-skill-renderer.js', 'GitChanSkills');
+          if (skills || currentModelId !== modelId) { return; }
+          skills = module.mount(modelId, {
+            canvas: () => canvas,
+            frame: figureFrame,
+            perform: performCue,
+          });
+          skills?.setReduced(reducedMotion);
+          syncVisibility();
+        } catch (_error) {
+          releaseSkills();
+        }
+      }
+
+      /** A move the mascot makes without being asked. */
+      function performCue(cue) {
+        if (avatar) {
+          avatar.react(cue.isSkill ? 'pullRequest' : 'random');
+          moveAvatar(cue);
+          return;
+        }
+        if (!model) { return; }
+        if (partRig) {
+          reaction = {
+            expression: cue.isSkill ? 'tap' : 'random',
+            startedMs: idleClockMs,
+            untilMs: idleClockMs + holdMs(cue),
+          };
+          updateParts();
+        }
+        startEffect(cue.move, isIllustrated() ? 1 : LIVE2D_MOVE_AMPLITUDE);
       }
 
       /* --------------------------------------------------------------------
@@ -909,6 +1037,7 @@
       }
 
       function releaseRenderer() {
+        releaseSkills();
         if (avatar) {
           avatar.dispose();
           avatar = null;
@@ -945,14 +1074,10 @@
       function syncVisibility() {
         const visible = renderAllowed && document.visibilityState !== 'hidden';
         avatar?.setAvailable(visible);
+        skills?.setAvailable(visible);
       }
 
-      async function mountAvatar(config) {
-        const { manifest } = config;
-        const puppet = manifest.kind === 'puppet';
-        const [file, name] = puppet
-          ? ['./mascot-puppet-renderer.js', 'GitChanPuppet']
-          : ['./mascot-3d-renderer.js', 'GitChan3D'];
+      function loadRenderer(file, name) {
         if (!renderers.has(file)) {
           renderers.set(file, new Promise((resolve, reject) => {
             const script = document.createElement('script');
@@ -966,8 +1091,17 @@
             document.head.append(script);
           }));
         }
+        return renderers.get(file);
+      }
+
+      async function mountAvatar(config) {
+        const { manifest } = config;
+        const puppet = manifest.kind === 'puppet';
+        const [file, name] = puppet
+          ? ['./mascot-puppet-renderer.js', 'GitChanPuppet']
+          : ['./mascot-3d-renderer.js', 'GitChan3D'];
         const [module, source] = await Promise.all([
-          renderers.get(file),
+          loadRenderer(file, name),
           puppet ? (image) => `../assets/mascots/${manifest.id}/${image}` : bridge.readVrm(manifest.id),
         ]);
         if (!source) { throw new Error('VRM unavailable'); }
@@ -1048,6 +1182,7 @@
         }
 
         const isVrm = hasRenderer(config);
+        releaseSkills();
         clearPreviousVrmFrame();
         if (isVrm && app && model && renderAllowed && document.visibilityState !== 'hidden') {
           holdPixiFrame();
@@ -1148,6 +1283,7 @@
         isLoading = true;
         selectedMode = lowPower;
         const ok = await loadModel(modelId);
+        if (ok) { await mountSkills(modelId); }
         isLoading = false;
         lastLoadFailedModelId = ok ? null : modelId;
 
@@ -1480,6 +1616,11 @@
           lowPower = init.lowPower === true;
           const powerChanged = selectedMode !== null && lowPower !== selectedMode;
           if (powerChanged && !lowPower) { failed3D = null; }
+          if (powerChanged && !isLoading && !hasRenderer(MODELS[currentModelId]) && MODELS[currentModelId]) {
+            selectedMode = lowPower;
+            releaseSkills();
+            mountSkills(currentModelId);
+          }
 
           // Init arrives twice on purpose (did-finish-load *and* the ready
           // handshake). The second one must not restart the model load or

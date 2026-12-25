@@ -1,5 +1,6 @@
-/** Light, magic circles and particles drawn behind and in front of a puppet. */
-export const EFFECT_FRAGMENT = `#version 300 es
+import { EFFECT_SKILLS, type EffectSkillName } from './mascot-effect-skills';
+
+const LIBRARY = `#version 300 es
 precision highp float;
 in vec2 spot;
 out vec4 result;
@@ -8,7 +9,7 @@ uniform vec4 stage;
 uniform vec4 cue;
 uniform vec2 source, head;
 uniform vec3 tintA, tintB, tintC;
-uniform int kind;
+uniform vec2 veil;
 uniform bool front;
 
 const float TAU = 6.2831853;
@@ -94,6 +95,77 @@ float gear(vec2 v, float r, float teeth) {
   d = min(d, max(l - r * 0.27, r * 0.13 - l));
   return edge(d);
 }
+float smooth2(vec2 v) {
+  vec2 i = floor(v), f = fract(v);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(rand(i), rand(i + vec2(1.0, 0.0)), f.x), mix(rand(i + vec2(0.0, 1.0)), rand(i + 1.0), f.x), f.y);
+}
+// Pops past its size and settles
+float spring(float x) { return x <= 0.0 ? 0.0 : 1.0 - exp(-x * 7.0) * cos(x * 13.0); }
+float leaf(vec2 v, float r) {
+  if (r <= unit) return 0.0;
+  float d = length(vec2(abs(v.x) + 0.6 * r, v.y)) - 1.166 * r;
+  return edge(d) * (1.0 - 0.45 * line(v.x, r * 0.05));
+}
+float snow(vec2 v, float r) {
+  float a = atan(v.y, v.x), s = TAU / 6.0;
+  a = abs(mod(a, s) - s * 0.5);
+  vec2 q = length(v) * vec2(cos(a), sin(a));
+  float d = max(q.y - r * 0.022, q.x - r);
+  for (float i = 0.0; i < 2.0; i++) {
+    vec2 w = turn(-1.0) * (q - vec2(r * (0.42 + 0.27 * i), 0.0));
+    d = min(d, max(abs(w.y) - r * 0.02, max(-w.x, w.x - r * (0.34 - 0.12 * i))));
+  }
+  return edge(d);
+}
+float bubble(vec2 v, float r) {
+  float l = length(v);
+  return line(l - r * 0.85, r * 0.09) + edge(l - r * 0.85) * 0.22 + edge(length(v - vec2(-0.3, 0.32) * r) - r * 0.17);
+}
+float envelope(vec2 v, float r) {
+  float box = max(abs(v.x) - r, abs(v.y) - r * 0.66);
+  float flap = abs(v.y + 0.02 * r - r * 0.62 + (r - abs(v.x)) * 0.72);
+  return edge(box) * (1.0 - 0.75 * edge(flap - r * 0.07));
+}
+float paw(vec2 v, float r) {
+  if (r <= unit) return 0.0;
+  v.x = abs(v.x);
+  float d = length((v + vec2(0.0, 0.3 * r)) * vec2(0.85, 1.0)) - 0.46 * r;
+  d = min(d, length((v - vec2(0.24, 0.52) * r) * vec2(1.25, 1.0)) - 0.25 * r);
+  return edge(min(d, length((v - vec2(0.66, 0.16) * r) * vec2(1.25, 1.0)) - 0.23 * r));
+}
+float button(vec2 v, float r) {
+  float l = length(v);
+  vec2 q = abs(v) - r * 0.22;
+  return edge(max(l - r, r * 0.13 - length(q))) * (1.0 - 0.4 * line(l - r * 0.7, r * 0.06));
+}
+float bat(vec2 v, float r) {
+  v /= r;
+  float x = abs(v.x);
+  float top = 0.34 * sin(min(x, 1.0) * 3.1) + 0.12 * step(x, 0.2) * ease(0.0, 0.14, x);
+  float low = -0.42 * (1.0 - x) + 0.17 * abs(sin(x * 9.4));
+  return edge(max(max(v.y - top, low - v.y), x - 1.0) * r * 0.7);
+}
+float facet(vec2 v, float r) {
+  float d = max(abs(v.x) * 0.87 + v.y * 0.5, -v.y) - r * 0.5;
+  return edge(d) * (v.x > 0.0 ? 0.72 : 1.0);
+}
+float tick(vec2 v, float r) {
+  vec2 q = turn(0.78) * (v + vec2(0.1, 0.35) * r);
+  return edge(min(max(abs(q.x) - 0.14 * r, abs(q.y - 0.5 * r) - 0.64 * r), max(abs(q.y) - 0.14 * r, abs(q.x + 0.25 * r) - 0.39 * r)));
+}
+float plane(vec2 v, float r) {
+  float k = (v.x + r) / (2.0 * r);
+  return edge(max(abs(v.y) - 0.62 * r * (1.0 - k), max(-k, 0.0) * r)) * step(0.55 * ease(0.5, 0.0, abs(v.y) / r) * 0.3, k);
+}
+float crane(vec2 v, float r) {
+  v /= r;
+  float wing = max(abs(v.x - 0.05) + abs(v.y - 0.3) * 0.55 - 0.42, -v.y - 0.1);
+  float body = max(abs(v.x) * 0.35 + abs(v.y + 0.12) - 0.3, abs(v.x) - 0.85);
+  vec2 n = turn(-0.55) * (v - vec2(0.62, 0.12));
+  float neck = max(abs(n.x) - 0.07, abs(n.y) - 0.42);
+  return edge(min(wing, min(body, neck)) * r * 0.7) * (v.x > 0.05 ? 0.78 : 1.0);
+}
 float shape(int id, vec2 v, float r, float seed) {
   if (id == 0) return sparkle(v, r * 1.5);
   if (id == 1) return star(v, r);
@@ -103,13 +175,23 @@ float shape(int id, vec2 v, float r, float seed) {
   if (id == 5) return diamond(v, r);
   if (id == 6) return square(v, r);
   if (id == 7) return cross4(v, r);
+  if (id == 9) return leaf(v, r);
+  if (id == 10) return snow(v, r);
+  if (id == 11) return bubble(v, r);
+  if (id == 12) return envelope(v, r);
+  if (id == 13) return paw(v, r);
+  if (id == 14) return button(v, r);
+  if (id == 15) return bat(v, r);
+  if (id == 16) return facet(v, r);
+  if (id == 17) return tick(v, r);
+  if (id == 18) return crane(v, r);
   return rune(v, r, seed);
 }
 
 // Drifting particles, one per cell, so the cost does not grow with their number
 void field(vec2 p, ivec2 ids, vec2 drift, float cell, float r, float spin, float amount) {
   // Dense around the figure, thinning out toward the window edges
-  float close = ease(0.72, 0.3, abs(p.x)) * ease(1.5, 1.0, p.y);
+  float close = ease(0.72, 0.3, abs(p.x)) * ease(1.5, 1.0, p.y) * ease(-0.24, 0.0, p.y);
   if (close <= 0.0) return;
   r *= 1.45;
   for (int k = 0; k < 2; k++) {
@@ -221,7 +303,34 @@ void orbit(vec2 p, vec2 mid, float n, float wide, float speed, int id, float r) 
     }
   }
 }
+void wave(vec2 p, float high, float speed, vec3 color, float a) {
+  float top = high * ease(0.0, 0.6, t) + 0.022 * sin(p.x * 15.0 + t * speed * 2.6) + 0.013 * sin(p.x * 31.0 - t * speed * 3.7);
+  float in_ = edge(p.y - top) * ease(-0.12, -0.02, p.y) * ease(0.54, 0.4, abs(p.x));
+  add(color, in_ * a);
+  add(vec3(1.0), line(p.y - top, 0.0055) * ease(0.54, 0.4, abs(p.x)) * 0.9);
+}
+void cloud(vec2 v, float r, vec3 color) {
+  if (r <= unit) return;
+  float d = min(length(v) - 0.55 * r, min(length(v - vec2(0.55, -0.12) * r) - 0.42 * r, length(v + vec2(0.58, 0.15) * r) - 0.38 * r));
+  d = max(min(d, max(abs(v.x) - 0.7 * r, abs(v.y + 0.35 * r) - 0.18 * r)), -v.y - 0.53 * r);
+  add(mix(color, vec3(1.0), ease(-0.4 * r, 0.3 * r, v.y)), edge(d) * 0.95);
+}
+void planet(vec2 p, float at, float r, vec3 a, vec3 b, bool ringed) {
+  float k = at + t * 1.3;
+  if ((sin(k) < 0.0) != front) return;
+  r *= spring(t) * (1.0 - 0.2 * sin(k));
+  vec2 v = p - vec2(cos(k) * 0.4, 0.62 + sin(k) * 0.16);
+  float l = length(v);
+  if (ringed) add(b, line(length(turn(0.4) * v * vec2(1.0, 1.0) * vec2(1.0, 3.2)) - r * 1.75, r * 0.16));
+  add(mix(a, b, 0.5 + 0.5 * sin(v.y / r * 6.0 + v.x / r)) * (0.65 + 0.35 * ease(-r, r, v.y - v.x)), edge(l - r));
+  add(a, exp(-max(l - r, 0.0) / r * 4.0) * 0.3);
+}
+`;
 
+/** Light, magic circles and particles of one skill, drawn around a mascot. */
+export function effectFragment(name: EffectSkillName) {
+  const { spark, draw } = EFFECT_SKILLS[name];
+  return `${LIBRARY}
 void main() {
   vec2 p = view.xy + spot * view.zw;
   p = vec2(p.x - stage.x, stage.y - p.y) / stage.z;
@@ -234,8 +343,7 @@ void main() {
   vec2 heart_ = vec2(0.0, 0.52);
 
   if (!skill) {
-    ivec2 ids = kind == 1 ? ivec2(2, 3) : kind == 4 ? ivec2(4, 0) : kind == 5 ? ivec2(6, 7) : kind == 6 ? ivec2(8, 0)
-      : kind == 7 ? ivec2(3, 1) : kind == 8 ? ivec2(4, 0) : kind == 9 ? ivec2(1, 0) : kind == 0 ? ivec2(5, 0) : ivec2(0, 5);
+    ivec2 ids = ivec2(${spark.join(', ')});
     if (front) {
       burst(p - vec2(0.0, 0.8), t - 0.12, ids, 0.42, 0.028, 0.05);
       add(tintB, glow(p - from, 0.06) * (0.5 + 0.3 * sin(t * 9.0)));
@@ -243,189 +351,15 @@ void main() {
       shock(vec2(p.x, (p.y - 0.01) / 0.25), t, 0.34, tintA);
       burst(p - vec2(0.0, 0.55), t - 0.05, ids, 0.46, 0.024, 0.02);
     }
-  } else if (kind == 0) {
-    if (!front) {
-      rays(p - from, 14.0, 0.5, 0.95 * ease(0.2, 1.1, t), true);
-      circle(p - heart_, 0.46, tintA, tintC, 0.5, true);
-      ground(p, 0.34, tintA, tintC, true);
-    } else {
-      add(vec3(1.0), glow(p - from, 0.055 + 0.03 * sin(t * 8.0)) * 0.95);
-      add(tintB, glow(p - from, 0.16) * 0.55);
-      add(vec3(1.0), sparkle(p - from, 0.2 * ease(0.3, 0.9, t) * (0.8 + 0.2 * sin(t * 11.0))));
-      field(p, ivec2(5, 0), vec2(0.0, 0.16), 0.2, 0.021, 1.0, 0.55);
-      burst(p - from, hit, ivec2(5, 0), 0.5, 0.034, 0.05);
-      shock(p - from, hit, 0.6, tintC);
-    }
-  } else if (kind == 1) {
-    if (!front) {
-      lamp(p, -0.42, 0.16 * sin(t * 1.9) - 0.2, tintA);
-      lamp(p, 0.42, 0.16 * sin(t * 1.9 + 2.0) + 0.2, tintB);
-      lamp(p, 0.0, 0.12 * sin(t * 2.3 + 1.0), tintC);
-      add(tintC, ease(0.3, 0.0, length(vec2(p.x, p.y / 0.22))) * 0.45);
-      field(p, ivec2(1, 0), vec2(0.0, 0.1), 0.19, 0.02, 1.0, 0.45);
-    } else {
-      field(p, ivec2(2, 3), vec2(0.02, 0.2), 0.22, 0.027, 0.5, 0.5);
-      burst(p - vec2(0.0, 0.72), hit, ivec2(2, 1), 0.52, 0.04, 0.12);
-      shock(p - from, hit, 0.5, tintA);
-    }
-  } else if (kind == 2) {
-    if (!front) {
-      float open = ease(0.0, 0.7, t);
-      add(tintA, gear(turn(t * 0.9) * (p - vec2(-0.2, 0.72)), 0.25 * open, 14.0) * 0.92);
-      add(tintB, gear(turn(-t * 1.26 + 0.1) * (p - vec2(0.2, 0.9)), 0.18 * open, 10.0) * 0.92);
-      add(tintC, gear(turn(-t * 1.05 + 0.2) * (p - vec2(0.24, 0.44)), 0.215 * open, 12.0) * 0.92);
-      add(tintA, glow(p - heart_, 0.5) * 0.25);
-    } else {
-      for (float i = 0.0; i < 6.0; i++) {
-        float age = fract(t * 0.55 + i * 0.37), side = mod(i, 2.0) * 2.0 - 1.0;
-        vec2 v = p - vec2(side * (0.19 + 0.12 * age + 0.03 * sin(i * 4.0)), 0.05 + age * 0.42);
-        add(vec3(0.97, 0.98, 1.0), glow(v, 0.045 + 0.1 * age) * (1.0 - age) * 0.75);
-      }
-      add(vec3(1.0, 0.95, 0.75), sparkle(p - from, 0.13 * (0.7 + 0.3 * sin(t * 13.0))));
-      burst(p - from, mod(t, 0.8) + 0.05, ivec2(0, 5), 0.3, 0.018, 0.3);
-      burst(p - vec2(0.0, 0.7), hit, ivec2(0, 1), 0.52, 0.036, 0.16);
-    }
-  } else if (kind == 3) {
-    if (!front) {
-      vec2 h = p * 11.0, s = vec2(1.0, 1.7320508);
-      vec4 g = floor(vec4(h, h - vec2(0.5, 1.0)) / s.xyxy) + 0.5;
-      vec4 o = vec4(h - g.xy * s, h - (g.zw + 0.5) * s);
-      bool one = dot(o.xy, o.xy) < dot(o.zw, o.zw);
-      vec2 c = one ? o.xy : o.zw, id = one ? g.xy : g.zw + 0.5;
-      vec2 k = abs(c);
-      float d = 0.5 - max(dot(k, s * 0.5), k.x), far = length(p - from);
-      float reach = ease(0.0, 1.0, t) * 0.75, seen = ease(reach, reach - 0.2, far);
-      add(tintA, (ease(0.055, 0.02, d) * 0.75 + step(0.82, rand(id + floor(t * 5.0))) * 0.3) * seen);
-      float col = floor(p.x * 34.0), flow = fract(p.y * 0.7 + t * (0.5 + rand(vec2(col, 1.0))) + rand(vec2(col, 7.0)));
-      add(tintB, step(0.72, rand(vec2(col, 3.0))) * flow * flow * step(0.35, fract(p.y * 30.0)) * step(0.3, fract(p.x * 34.0)) * 0.7);
-      bolt(vec2(-0.42, 1.25), vec2(-0.26, 0.0), p, 1.0, tintA);
-      bolt(vec2(0.42, 1.25), vec2(0.28, 0.0), p, 2.0, tintA);
-    } else {
-      vec2 v = p - from;
-      float l = length(v), a = atan(v.y, v.x);
-      float open = ease(0.1, 0.6, t);
-      add(tintB, line(l - 0.1 * open, 0.0025) * step(0.25, fract(a / TAU * 3.0 + t * 0.6)));
-      add(tintA, line(l - 0.135 * open, 0.0045) * step(0.55, fract(a / TAU * 8.0 - t * 0.5)));
-      add(tintC, glow(v, 0.05) * 0.8);
-      float scan = mod(t * 0.75, 1.25);
-      add(tintB, exp(-pow((p.y - scan) / 0.006, 2.0)) * ease(0.42, 0.25, abs(p.x)) * 0.8);
-      burst(v, hit, ivec2(6, 5), 0.5, 0.022, 0.0);
-      shock(v, hit, 0.65, tintB);
-    }
-  } else if (kind == 4) {
-    orbit(p, vec2(0.0, 0.5), 8.0, 0.4, 1.3, -1, 0.05);
-    if (!front) {
-      float l = length(p - vec2(0.0, 0.74)), open = ease(0.0, 0.8, t) * 0.36;
-      add(tintA, edge(l - open) * 0.62);
-      add(tintB, line(l - open * 1.06, 0.004) + line(l - open * 1.14, 0.0016));
-      rays(p - vec2(0.0, 0.74), 20.0, 0.25, 0.8, false);
-      ground(p, 0.32, tintB, tintA, false);
-    } else {
-      field(p, ivec2(4, 4), vec2(-0.1, -0.17), 0.17, 0.021, 1.0, 0.6);
-      float ring = mod(t, 0.7);
-      shock(p - from, ring + 0.02, 0.19, tintB);
-      add(tintB, glow(p - from, 0.1) * 0.6);
-      burst(p - from, hit, ivec2(4, 0), 0.55, 0.034, 0.08);
-    }
-  } else if (kind == 5) {
-    float px = 0.0125;
-    vec2 q = (floor(p / px) + 0.5) * px;
-    if (!front) {
-      float col = floor(p.x / 0.05), inside = step(0.18, fract(p.x / 0.05));
-      float tall = 0.25 + 0.62 * abs(sin(t * (3.0 + 3.0 * rand(vec2(col, 2.0))) + col * 1.3)) * ease(0.55, 0.1, abs(p.x));
-      tall *= ease(0.0, 0.5, t);
-      add(mix(tintA, tintB, p.y / 0.9), inside * step(p.y, tall) * step(0.0, p.y) * step(0.25, fract(p.y / 0.03)) * step(abs(p.x), 0.45) * 0.7);
-      shock(q - heart_, hit, 0.7, tintC);
-    } else {
-      unit = 0.0003;
-      field(q, ivec2(6, 7), vec2(0.0, 0.22), 0.2, 0.034, 0.0, 0.5);
-      for (float i = 0.0; i < 5.0; i++) {
-        float age = t * 0.8 - i * 0.22;
-        if (age > 0.0 && age < 1.2) {
-          vec2 v = q - vec2((mod(i, 2.0) * 2.0 - 1.0) * (0.27 + 0.03 * i), 0.55 + age * 0.38);
-          add(i == 2.0 ? tintC : i < 2.0 ? tintB : tintA, heart(v, 0.056) * ease(1.2, 0.8, age));
-        }
-      }
-      burst(q - from, hit, ivec2(6, 7), 0.55, 0.042, 0.1);
-    }
-  } else if (kind == 6) {
-    orbit(p, vec2(0.0, 0.62), 10.0, 0.38, 1.1, 8, 0.028);
-    orbit(p, vec2(0.0, 0.28), 9.0, 0.42, -0.9, 8, 0.024);
-    if (!front) {
-      circle(p - vec2(0.0, 0.6), 0.45, tintA, tintB, -0.45, false);
-      ground(p, 0.36, tintA, tintB, false);
-      vec2 m = p - vec2(0.0, 1.16);
-      add(tintB, edge(max(length(m) - 0.075, 0.066 - length(m - vec2(0.032, 0.018)))) * ease(0.2, 0.9, t));
-    } else {
-      add(tintB, glow(p - from, 0.11) * (0.6 + 0.2 * sin(t * 7.0)));
-      field(p, ivec2(0, 1), vec2(0.0, 0.13), 0.2, 0.019, 0.6, 0.45);
-      burst(p - from, hit, ivec2(8, 0), 0.52, 0.034, 0.0);
-    }
-  } else if (kind == 7) {
-    if (!front) {
-      vec2 v = p - vec2(0.0, 0.84);
-      float l = length(v), side = ease(0.35, 0.8, abs(v.x) / max(l, 0.001));
-      float wave = abs(fract(l * 9.0 - t * 1.7) - 0.5);
-      add(l * 2.0 < 0.55 ? tintA : tintB, ease(0.3, 0.42, wave) * side * ease(0.5, 0.12, l) * 0.8);
-      float s = 0.0;
-      for (float i = 1.0; i < 4.0; i++) s += sin(p.x * 22.0 * i + t * 7.0 * i) / i;
-      float at = 0.42 + s * 0.045 * ease(0.5, 0.1, abs(p.x));
-      add(tintC, exp(-pow((p.y - at) / 0.007, 2.0)) * ease(0.52, 0.25, abs(p.x)) * 0.9);
-      add(tintA, exp(-pow((p.y - 0.42 + (at - 0.42) * 0.7) / 0.005, 2.0)) * ease(0.52, 0.25, abs(p.x)) * 0.7);
-    } else {
-      field(p, ivec2(3, 1), vec2(0.03, 0.2), 0.21, 0.028, 0.4, 0.5);
-      burst(p - vec2(0.0, 0.8), hit, ivec2(3, 1), 0.5, 0.042, 0.06);
-      shock(p - vec2(0.0, 0.84), hit, 0.6, tintA);
-      shock(p - vec2(0.0, 0.84), hit - 0.2, 0.6, tintB);
-    }
-  } else if (kind == 8) {
-    if (!front) {
-      vec2 m = p - vec2(0.04, 0.72);
-      float open = ease(0.0, 0.9, t), r = 0.36 * open;
-      add(tintB, glow(m, 0.5) * 0.3);
-      add(tintB, edge(max(length(m) - r, r * 0.88 - length(m - vec2(0.09, 0.05) * open))) * 0.9);
-      field(p, ivec2(0, 0), vec2(0.0, 0.05), 0.17, 0.024, 0.2, 0.55);
-    } else {
-      field(p, ivec2(4, 4), vec2(0.08, -0.14), 0.19, 0.024, 1.0, 0.5);
-      float k = ease(0.35, 1.1, t);
-      for (float i = 0.0; i < 9.0; i++) {
-        float a = k - i * 0.03;
-        if (a <= 0.0 || a >= 1.0) continue;
-        vec2 at = mix(vec2(0.22, 0.72), from, a) + vec2(0.0, 0.42 * sin(a * 3.1416));
-        add(i < 1.0 ? vec3(1.0) : tintB, sparkle(p - at, 0.075 * (1.0 - i * 0.09)));
-      }
-      add(vec3(1.0, 0.97, 0.9), sparkle(p - from - vec2(0.0, 0.03), 0.17 * ease(0.9, 1.2, t) * (0.75 + 0.25 * sin(t * 10.0))));
-      burst(p - from, t - 1.1, ivec2(4, 0), 0.36, 0.03, 0.08);
-    }
   } else {
-    vec2 dir = normalize(vec2(0.62, 0.8));
-    if (!front) {
-      rays(p - heart_, 18.0, 0.9, 0.85 * ease(0.0, 0.7, t), false);
-      bolt(vec2(-0.36, 1.3), vec2(-0.24, 0.0), p, 4.0, tintB);
-      bolt(vec2(0.3, 1.0), vec2(0.3, 0.0), p, 5.0, tintA);
-      field(p, ivec2(1, 0), vec2(0.0, 0.12), 0.2, 0.024, 1.0, 0.45);
-    } else {
-      float open = ease(0.75, 0.95, t);
-      vec2 v = p - from;
-      float along = dot(v, dir), off = abs(dot(v, vec2(-dir.y, dir.x)));
-      add(tintB, step(0.0, along) * exp(-pow(off / (0.02 + 0.05 * along), 2.0)) * open * 0.8);
-      add(vec3(1.0), step(0.0, along) * exp(-pow(off / 0.007, 2.0)) * open);
-      add(tintB, star(turn(t * 3.0) * v, 0.075 * ease(0.1, 0.8, t) * (0.9 + 0.1 * sin(t * 12.0))));
-      add(vec3(1.0), sparkle(v, 0.19 * ease(0.4, 0.95, t)));
-      burst(v, hit, ivec2(1, 0), 0.5, 0.042, 0.12);
-      for (float i = 0.0; i < 9.0; i++) {
-        float x = (i - 4.0) * 0.1;
-        vec2 s = turn(0.3 * sin(t * 6.0 + i * 0.2)) * (p - vec2(x, -0.06));
-        float bar = max(abs(s.x) - 0.007, abs(s.y - 0.08) - 0.055);
-        add(tint(fract(i * 0.37)), exp(-pow(max(bar, 0.0) / 0.014, 2.0)) * 0.6 + edge(bar));
-      }
-    }
+${draw}
   }
   // Particles thin out over the face so the expression stays readable
   if (front) {
     vec2 face = vec2(head.x - stage.x, stage.y - head.y + cue.w) / stage.z;
-    sum *= mix(0.12, 1.0, ease(0.035, 0.085, length(p - face)));
+    sum *= mix(0.12, 1.0, ease(veil.x, veil.y, length(p - face)));
   }
   vec2 rim = min(spot, 1.0 - spot);
   result = sum * ease(0.0, 0.07, rim.x) * ease(0.0, 0.03, spot.y);
 }`;
+}

@@ -85,7 +85,7 @@ function checkMascotPackage(archive, edition) {
   }
   if (edition === 'company') {
     const forbidden = inventory.filter((file) =>
-      /^(?:assets\/live2d(?:\/|$)|assets\/mascots\/previews(?:\/|$))|live2d|cubism|mascot-3d|mascot-puppet|three-vrm|(?:^|\/)three(?:\/|\.js$)/i.test(
+      /^(?:assets\/live2d(?:\/|$)|assets\/mascots\/previews(?:\/|$))|live2d|cubism|mascot-3d|mascot-puppet|mascot-skill|three-vrm|(?:^|\/)three(?:\/|\.js$)/i.test(
         file,
       ),
     );

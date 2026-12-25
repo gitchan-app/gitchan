@@ -6,7 +6,6 @@ import {
   PUPPET_LAYERS,
   PUPPET_REST,
   PUPPET_SKILL_MS,
-  PUPPET_SKILLS,
   puppetFace,
   puppetMove,
   puppetMoveMs,
@@ -18,7 +17,7 @@ import {
   vrmPixelsPerUnit,
 } from '../shared/mascot-vrm';
 
-import { EFFECT_FRAGMENT } from './mascot-puppet-effects';
+import { effectFragment } from './mascot-effects';
 import { PUPPET_FRAGMENT, PUPPET_VERTEX } from './mascot-puppet-shader';
 
 const IDLE_FPS = 24;
@@ -107,7 +106,7 @@ export async function mount(
       };
     };
     const { skill } = manifest;
-    const effects = skill ? compile(gl, EFFECT_FRAGMENT) : null;
+    const effects = skill ? compile(gl, effectFragment(skill.name)) : null;
     const paint = effects ? writer(effects) : null;
     const program = compile(gl, PUPPET_FRAGMENT);
     activate(program);
@@ -171,10 +170,7 @@ export async function mount(
       paint('tintA', ...colors[0]);
       paint('tintB', ...colors[1]);
       paint('tintC', ...colors[2]);
-      gl.uniform1i(
-        gl.getUniformLocation(effects, 'kind'),
-        PUPPET_SKILLS.indexOf(skill.name),
-      );
+      paint('veil', 0.035, 0.085);
       activate(program);
     }
     gl.clearColor(0, 0, 0, 0);

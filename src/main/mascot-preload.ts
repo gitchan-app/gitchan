@@ -71,6 +71,7 @@ contextBridge.exposeInMainWorld('gitchanMascot', {
   },
 
   ...(__GITCHAN_EDITION__ === 'personal' && {
+    hasSkills: true,
     layoutVrmFrame,
     readVrm: (id: string) => ipcRenderer.invoke(EVENTS.MASCOT_WIN_READ_VRM, id),
     onRenderAllowed: (callback: (allowed: boolean) => void) => {

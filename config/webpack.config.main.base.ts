@@ -30,6 +30,10 @@ const configuration: webpack.Configuration = {
         ),
         library: { name: 'GitChanPuppet', type: 'window' },
       },
+      'mascot-skill-renderer': {
+        import: path.join(webpackPaths.srcMainPath, 'mascot-skill-renderer.ts'),
+        library: { name: 'GitChanSkills', type: 'window' },
+      },
     }),
     main: path.join(webpackPaths.srcMainPath, 'index.ts'),
     'mascot-preload': path.join(webpackPaths.srcMainPath, 'mascot-preload.ts'),

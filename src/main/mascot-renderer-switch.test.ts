@@ -6,7 +6,7 @@ import { layoutVrmFrame, VRM_REACTIONS } from '../shared/mascot-vrm';
 const html = readFileSync(path.join(__dirname, 'mascot.html'), 'utf-8');
 const program = html.split('<script>')[1].split('</script>')[0];
 
-function setupOverlay() {
+function setupOverlay(hasSkills = false) {
   let onInit: (data: object) => void;
   let onRenderAllowed: (allowed: boolean) => void;
   let onSetModel: (id: string) => void;
@@ -26,6 +26,13 @@ function setupOverlay() {
   const mountPuppet = jest.fn(
     async (_canvas, _manifest, _resolve: (file: string) => string) => avatar,
   );
+  const skills = {
+    react: jest.fn(() => null),
+    setReduced: jest.fn(),
+    setAvailable: jest.fn(),
+    dispose: jest.fn(),
+  };
+  const mountSkills = jest.fn((_id: string) => skills);
   const trial = {
     id: 'trial',
     kind: 'vrm',
@@ -71,6 +78,7 @@ function setupOverlay() {
   });
   const on = jest.fn();
   const bridge = {
+    hasSkills,
     rigs: { trial, puppet: { ...trial, id: 'puppet', kind: 'puppet' } },
     layoutVrmFrame,
     readVrm: jest.fn(async () => new Uint8Array([0])),
@@ -120,6 +128,7 @@ function setupOverlay() {
       gitchanMascot: bridge,
       GitChan3D: { mount },
       GitChanPuppet: { mount: mountPuppet },
+      GitChanSkills: { mount: mountSkills },
       addEventListener: window.addEventListener.bind(window),
     },
     document,
@@ -138,6 +147,8 @@ function setupOverlay() {
     scripts,
     mount,
     mountPuppet,
+    skills,
+    mountSkills,
     modelLoaded,
     pixi,
     context,
@@ -212,5 +223,40 @@ describe('mascot renderer switching', () => {
     await settle();
     expect(overlay.context.drawImage).toHaveBeenCalledTimes(1);
     expect(overlay.modelLoaded).toHaveBeenLastCalledWith('trial', true);
+  });
+
+  describe('with skills', () => {
+    beforeEach(() => {
+      overlay.cleanup();
+      overlay = setupOverlay(true);
+    });
+
+    it('adds the skill of a 3D mascot and removes it for a layered drawing', async () => {
+      overlay.init();
+      await settle();
+      expect(overlay.mountSkills.mock.calls[0][0]).toBe('trial');
+      expect(overlay.skills.setAvailable).toHaveBeenLastCalledWith(true);
+      overlay.select('puppet');
+      await settle();
+      expect(overlay.skills.dispose).toHaveBeenCalledTimes(1);
+      expect(overlay.mountSkills).toHaveBeenCalledTimes(1);
+    });
+
+    it('adds no skill in low power mode', async () => {
+      overlay.init(true);
+      await settle();
+      expect(overlay.scripts).toEqual([]);
+      expect(overlay.mountSkills).not.toHaveBeenCalled();
+    });
+
+    it('keeps the mascot when a skill cannot be drawn', async () => {
+      overlay.mountSkills.mockImplementationOnce(() => {
+        throw new Error('No shader');
+      });
+      overlay.init();
+      await settle();
+      expect(overlay.modelLoaded).toHaveBeenLastCalledWith('trial', true);
+      expect(overlay.avatar.dispose).not.toHaveBeenCalled();
+    });
   });
 });
