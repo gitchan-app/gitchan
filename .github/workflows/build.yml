@@ -27,7 +27,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       # CI builds only get an ad hoc signature. Only the release workflow signs.
+      # The builder skips signing on pull requests unless told otherwise. This
+      # job has no certificate or secret, so there is nothing to protect.
       - run: pnpm package:macos --publish=never
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
       - run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/GitChan.app
 
       - name: Clean up builds
