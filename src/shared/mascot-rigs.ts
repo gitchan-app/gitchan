@@ -59,7 +59,18 @@ export interface IRigManifest {
 }
 
 declare const __GITCHAN_EDITION__: MascotEdition;
-declare const __GITCHAN_RIGS__: Record<string, IRigManifest>;
+type MascotManifest =
+  | IRigManifest
+  | import('./mascot-vrm').IVrmManifest
+  | import('./mascot-puppet').IPuppetManifest;
+
+export function isVrmManifest(
+  manifest: MascotManifest,
+): manifest is import('./mascot-vrm').IVrmManifest {
+  return manifest && 'kind' in manifest && manifest.kind === 'vrm';
+}
+
+declare const __GITCHAN_RIGS__: Record<string, MascotManifest>;
 
 export const MASCOT_EDITION = __GITCHAN_EDITION__;
 export const MASCOT_RIGS = __GITCHAN_RIGS__;

@@ -1,0 +1,192 @@
+{
+  "id": "kopina",
+  "name": "Kopina",
+  "kind": "puppet",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [400, 900],
+  "parts": [],
+  "layers": {
+    "body": "layer-body.webp",
+    "bangs": "layer-bangs.webp",
+    "white": "layer-white.webp",
+    "iris": "layer-iris.webp",
+    "lash": "layer-lash.webp",
+    "lip": "layer-lip.webp",
+    "open": "layer-open.webp",
+    "oh": "layer-oh.webp",
+    "joy": "layer-joy.webp",
+    "spark": "layer-spark.webp"
+  },
+  "frames": {
+    "idle": "idle.webp",
+    "blink": "blink.webp",
+    "tap": "tap.webp",
+    "pullRequest": "pull-request.webp",
+    "review": "review.webp",
+    "mention": "mention.webp",
+    "notification": "notification.webp",
+    "random": "random.webp",
+    "startle": "startle.webp",
+    "rightClick": "right-click.webp"
+  },
+  "reactions": {
+    "idle": {
+      "expression": null,
+      "pose": "rest"
+    },
+    "blink": {
+      "expression": "blink",
+      "pose": "rest"
+    },
+    "tap": {
+      "expression": "happy",
+      "pose": "tinker",
+      "effect": "skill"
+    },
+    "pullRequest": {
+      "expression": "happy",
+      "pose": "tinker",
+      "effect": "skill"
+    },
+    "review": {
+      "expression": "relaxed",
+      "pose": "nod",
+      "effect": "spark"
+    },
+    "mention": {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    "notification": {
+      "expression": "aa",
+      "pose": "cheer",
+      "effect": "spark"
+    },
+    "random": {
+      "expression": "happy",
+      "pose": "cheer",
+      "effect": "spark"
+    },
+    "startle": {
+      "expression": "surprised",
+      "pose": "shake"
+    },
+    "rightClick": {
+      "expression": "relaxed",
+      "pose": "pop"
+    }
+  },
+  "camera": {
+    "padding": 0.1,
+    "bounds": {
+      "rest": [170, 0, 0, 827, 1509, 1],
+      "motion": [154, -2, 0, 843, 1533, 1]
+    }
+  },
+  "puppet": {
+    "size": [1024, 1536],
+    "feet": 1520,
+    "face": [478, 76, 594, 248],
+    "neck": {
+      "pivot": [545, 258],
+      "still": 288,
+      "free": 218
+    },
+    "head": {
+      "center": [535, 175],
+      "radius": [95, 115],
+      "left": [404, 476],
+      "right": [595, 667]
+    },
+    "fringe": {
+      "top": 90,
+      "bottom": 145,
+      "left": [490, 512],
+      "right": [568, 590]
+    },
+    "eyes": [
+      {
+        "center": 520,
+        "half": 13.5,
+        "low": 170.4,
+        "up": 151.5,
+        "lowBend": 7.1,
+        "lowTilt": 4.1,
+        "upBend": [5.1, 3.5],
+        "outer": -1
+      },
+      {
+        "center": 565.8,
+        "half": 5.2,
+        "low": 180.8,
+        "up": 161.8,
+        "lowBend": 11.2,
+        "lowTilt": -1.2,
+        "upBend": [8.4, 1.5],
+        "outer": 1
+      }
+    ],
+    "mouth": {
+      "open": [541, 202],
+      "oh": [541, 204],
+      "least": 0.05
+    },
+    "skirt": {
+      "top": 620,
+      "hem": 1250,
+      "still": 1340,
+      "sway": 3.2
+    },
+    "sways": [
+      {
+        "root": [400, 90],
+        "tip": [290, 330],
+        "radius": 80,
+        "amount": [7, 4]
+      },
+      {
+        "root": [575, 150],
+        "tip": [570, 250],
+        "radius": 22,
+        "amount": [3, 1]
+      },
+      {
+        "root": [370, 580],
+        "tip": [240, 900],
+        "radius": 60,
+        "amount": [5, 2]
+      },
+      {
+        "root": [640, 500],
+        "tip": [650, 600],
+        "radius": 35,
+        "amount": [2, 1]
+      }
+    ]
+  },
+  "skill": {
+    "name": "clockwork",
+    "source": [635, 478],
+    "colors": ["#d98b45", "#f5cf6b", "#58a884"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "tinker",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "cheer",
+      "effect": "spark"
+    }
+  ]
+}

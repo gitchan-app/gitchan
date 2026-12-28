@@ -64,10 +64,11 @@ const config = {
     category: 'public.app-category.developer-tools',
     icon: 'assets/images/app-icon.icns',
     // Signing and notarization follow the release plan. Without a certificate
-    // the identity stays null, so the build is unsigned as before. With one,
-    // a certificate that cannot be used fails the build instead of falling
-    // back to an ad hoc signature.
-    ...(macSigning.sign ? {} : { identity: null }),
+    // the build gets an ad hoc signature. It names no developer, but it seals
+    // the app, and macOS calls an app with a broken seal damaged. With one, a
+    // certificate that cannot be used fails the build instead of falling back
+    // to an ad hoc signature.
+    ...(macSigning.sign ? {} : { identity: '-' }),
     forceCodeSigning: macSigning.sign,
     type: 'distribution',
     notarize: macSigning.notarize,

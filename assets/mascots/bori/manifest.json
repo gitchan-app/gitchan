@@ -1,0 +1,84 @@
+{
+  "id": "bori",
+  "name": "Bori",
+  "kind": "vrm",
+  "license": "L3",
+  "credit": "GitChan original",
+  "builds": ["personal"],
+  "model": "bori.vrm",
+  "sha256": "c4a1027b942a07532156a18b2c64eab6e12287cf991603fca02f2bd22f37f204",
+  "preview": "preview.webp",
+  "size": [400, 900],
+  "parts": [],
+  "frames": {
+    "idle": "idle.webp",
+    "blink": "blink.webp",
+    "tap": "tap.webp",
+    "pullRequest": "pull-request.webp",
+    "review": "review.webp",
+    "mention": "mention.webp",
+    "notification": "notification.webp",
+    "random": "random.webp",
+    "startle": "startle.webp",
+    "rightClick": "right-click.webp"
+  },
+  "reactions": {
+    "idle": {
+      "expression": null,
+      "pose": "rest"
+    },
+    "blink": {
+      "expression": "blink",
+      "pose": "rest"
+    },
+    "tap": {
+      "expression": "happy",
+      "pose": "nod"
+    },
+    "pullRequest": {
+      "expression": "happy",
+      "pose": "wave"
+    },
+    "review": {
+      "expression": "happy",
+      "pose": "nod"
+    },
+    "mention": {
+      "expression": "surprised",
+      "pose": "lean"
+    },
+    "notification": {
+      "expression": "aa",
+      "pose": "raiseHand"
+    },
+    "random": {
+      "expression": "happy",
+      "pose": "lean"
+    },
+    "startle": {
+      "expression": "surprised",
+      "pose": "lean"
+    },
+    "rightClick": {
+      "expression": "sad",
+      "pose": "lean"
+    }
+  },
+  "camera": {
+    "padding": 0.12,
+    "bounds": {
+      "rest": [
+        -0.27408632352785645, 4.4703483970121027e-10, -0.20343589782714844,
+        0.27408632352785645, 1.2965644303297887, 0.1802249550819397
+      ],
+      "motion": [
+        -0.3633721001346232, 4.4703483970121027e-10, -0.20343589782714844,
+        0.2869398143820245, 1.3123311943600575, 0.2218791036612993
+      ]
+    }
+  },
+  "lighting": {
+    "ambient": 2,
+    "key": 2
+  }
+}

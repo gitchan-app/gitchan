@@ -235,7 +235,34 @@
 
       const speechBubble = document.getElementById('speechBubble');
       const badge = document.getElementById('badge');
-      const canvas = document.getElementById('canvas');
+      let canvas = document.getElementById('canvas');
+      let avatar = null;
+      let previousVrmFrame = null;
+      let flatFallback = null;
+
+      /** Light and particles of the selected mascot. */
+      let skills = null;
+      const renderers = new Map();
+      let lowPower = false;
+      let renderAllowed = false;
+      let failed3D = null;
+      let selectedMode = null;
+      let pendingReload = false;
+
+      function registerVrm(manifest, trial = false) {
+        MODELS[manifest.id] = {
+          manifest,
+          trial,
+          illustrated: true,
+          baseScale: 180 / Math.max(...manifest.size),
+          position: { x: 100, y: 225 },
+        };
+      }
+
+      /** 3D models and layered drawings draw themselves instead of using Pixi. */
+      function hasRenderer(config) {
+        return ['vrm', 'puppet'].includes(config?.manifest?.kind);
+      }
 
       let app = null;
       let model = null;
@@ -310,6 +337,8 @@
       let reducedMotion = reducedMotionQuery?.matches === true;
       reducedMotionQuery?.addEventListener?.('change', (event) => {
         reducedMotion = event.matches;
+        avatar?.setReduced(reducedMotion);
+        skills?.setReduced(reducedMotion);
       });
 
       /* --------------------------------------------------------------------
@@ -387,9 +416,16 @@
        */
       function measureImageArtwork(sprite) {
         const { texture } = sprite;
-        const source = texture?.baseTexture?.resource?.source;
-        const width = Math.round(texture?.width ?? 0);
-        const height = Math.round(texture?.height ?? 0);
+        return measureImageAlpha(
+          texture?.baseTexture?.resource?.source,
+          Math.round(texture?.width ?? 0),
+          Math.round(texture?.height ?? 0),
+          sprite.anchor,
+          ALPHA_HIT_THRESHOLD,
+        );
+      }
+
+      function measureImageAlpha(source, width, height, anchor, threshold) {
 
         if (!source || !width || !height) {
           return null;
@@ -409,7 +445,7 @@
 
           for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
-              if (data[(y * width + x) * 4 + 3] > ALPHA_HIT_THRESHOLD) {
+              if (data[(y * width + x) * 4 + 3] > threshold) {
                 left = Math.min(left, x);
                 right = Math.max(right, x);
                 top = Math.min(top, y);
@@ -423,10 +459,10 @@
           }
 
           return {
-            left: left - width * sprite.anchor.x,
-            top: top - height * sprite.anchor.y,
-            right: right + 1 - width * sprite.anchor.x,
-            bottom: bottom + 1 - height * sprite.anchor.y,
+            left: left - width * anchor.x,
+            top: top - height * anchor.y,
+            right: right + 1 - width * anchor.x,
+            bottom: bottom + 1 - height * anchor.y,
           };
         } catch (_error) {
           return null;
@@ -495,6 +531,8 @@
         }
 
         applyModelTransform();
+        avatar?.resize(width, height, scalePercent);
+        flatFallback?.resize();
         applyOverlayLayout();
       }
 
@@ -560,6 +598,8 @@
       function setScale(value) {
         scalePercent = Math.max(50, Math.min(150, Number(value) || 100));
         applyModelTransform();
+        avatar?.resize(windowWidth, windowHeight, scalePercent);
+        flatFallback?.resize();
       }
 
       /* --------------------------------------------------------------------
@@ -755,7 +795,7 @@
         ]);
         const textures = new Map();
         const loaded = await Promise.allSettled([...images].map(async (image) => {
-          textures.set(image, await PIXI.Texture.fromURL(`${directory}/${image}`));
+          textures.set(image, await PIXI.Texture.fromURL(MODELS[manifest.id].trial ? image : `${directory}/${image}`));
         }));
         if (loaded.some((result) => result.status === 'rejected')) {
           for (const texture of textures.values()) {
@@ -811,6 +851,17 @@
        * Returns the plan that was played, which makes the page easy to probe.
        */
       function playMotion(kind, data) {
+        if (!MOTION_KINDS.includes(kind)) { return null; }
+        const cue = skills?.react(
+          kind,
+          bridge.rigExpression.reaction(kind, data?.type, data?.subject),
+        );
+        if (avatar || flatFallback) {
+          const event = kind === 'rightClick' ? kind : bridge.rigExpression.reaction(kind, data?.type, data?.subject);
+          (avatar ?? flatFallback).react(event);
+          if (cue) { moveAvatar(cue); }
+          return null;
+        }
         if (!model || !motionApi || !MOTION_KINDS.includes(kind)) {
           return null;
         }
@@ -830,7 +881,7 @@
           reaction = {
             expression: bridge.rigExpression.reaction(kind, data?.type, data?.subject),
             startedMs: idleClockMs,
-            untilMs: idleClockMs + (reducedMotion ? 500 : 900),
+            untilMs: idleClockMs + (cue ? holdMs(cue) : reducedMotion ? 500 : 900),
           };
           updateParts();
           const authoredEffect = MODELS[currentModelId].manifest.motions?.[reaction.expression];
@@ -839,13 +890,289 @@
           }
         }
 
-        startEffect(effect, plan.amplitude);
+        if (cue) {
+          startEffect(cue.move, isIllustrated() ? 1 : LIVE2D_MOVE_AMPLITUDE);
+        } else {
+          startEffect(effect, plan.amplitude);
+        }
         return plan;
+      }
+
+      /** Live2D models pivot near the window edge, so they move less. */
+      const LIVE2D_MOVE_AMPLITUDE = 0.6;
+
+      /** How long the face of a reaction stays. */
+      function holdMs(cue) {
+        return cue.isSkill ? cue.durationMs - 300 : 1200;
+      }
+
+      /** Move a mascot that draws itself by moving its canvas. */
+      let avatarMove = null;
+
+      function stopAvatarMove() {
+        if (avatarMove) { cancelAnimationFrame(avatarMove.request); }
+        avatarMove = null;
+        canvas.style.transform = '';
+      }
+
+      function moveAvatar(cue) {
+        stopAvatarMove();
+        if (!motionApi) { return; }
+        const move = { startedMs: performance.now(), request: 0, poses: 1 };
+        avatarMove = move;
+        const step = (now) => {
+          const elapsed = Math.max(now - move.startedMs, 0);
+          const { pose, done } = motionApi.sampleEffect(cue.move, elapsed, 1);
+          if (done) {
+            stopAvatarMove();
+            return;
+          }
+          // A skill outlasts one pose of the model, so it strikes a few
+          if (cue.isSkill && elapsed > move.poses * 950 && move.poses < 3) {
+            avatar?.react(['pullRequest', 'tap'][move.poses % 2]);
+            move.poses++;
+          }
+          const unit = scalePercent / 100;
+          canvas.style.transformOrigin = `50% ${figureFrame()?.bottom ?? windowHeight}px`;
+          canvas.style.transform = `translate(${pose.x * unit}px, ${pose.y * unit}px) rotate(${pose.rotation}rad) scale(${pose.scaleX}, ${pose.scaleY})`;
+          move.request = requestAnimationFrame(step);
+        };
+        move.request = requestAnimationFrame(step);
+      }
+
+      /** Figure at rest in window pixels, which the light is placed by. */
+      function figureFrame() {
+        const size = { width: windowWidth, height: windowHeight };
+        if (avatar) {
+          const frame = bridge.layoutVrmFrame(
+            windowWidth, windowHeight, scalePercent, MODELS[currentModelId].manifest.camera,
+          );
+          if (!frame) { return null; }
+          const bottom = frame.y + frame.height * 0.93;
+          return {
+            ...size,
+            left: frame.x + frame.width * 0.28,
+            right: frame.x + frame.width * 0.72,
+            top: bottom - frame.height * 0.53,
+            bottom,
+          };
+        }
+        if (!model) { return null; }
+        const x = rigBase.x + turnCenter.x;
+        const y = rigBase.y + turnCenter.y;
+        return {
+          ...size,
+          left: x - turnHalf.width,
+          right: x + turnHalf.width,
+          top: y - turnHalf.height,
+          bottom: y + turnHalf.height,
+        };
+      }
+
+      function releaseSkills() {
+        skills?.dispose();
+        skills = null;
+        stopAvatarMove();
+      }
+
+      /** Skills are an extra, so a mascot without them still works. */
+      async function mountSkills(modelId) {
+        const drawsItsOwn = MODELS[modelId].manifest?.kind === 'puppet';
+        if (!bridge.hasSkills || lowPower || flatFallback || drawsItsOwn) { return; }
+        try {
+          const module = await loadRenderer('./mascot-skill-renderer.js', 'GitChanSkills');
+          if (skills || currentModelId !== modelId) { return; }
+          skills = module.mount(modelId, {
+            canvas: () => canvas,
+            frame: figureFrame,
+            perform: performCue,
+          });
+          skills?.setReduced(reducedMotion);
+          syncVisibility();
+        } catch (_error) {
+          releaseSkills();
+        }
+      }
+
+      /** A move the mascot makes without being asked. */
+      function performCue(cue) {
+        if (avatar) {
+          avatar.react(cue.isSkill ? 'pullRequest' : 'random');
+          moveAvatar(cue);
+          return;
+        }
+        if (!model) { return; }
+        if (partRig) {
+          reaction = {
+            expression: cue.isSkill ? 'tap' : 'random',
+            startedMs: idleClockMs,
+            untilMs: idleClockMs + holdMs(cue),
+          };
+          updateParts();
+        }
+        startEffect(cue.move, isIllustrated() ? 1 : LIVE2D_MOVE_AMPLITUDE);
       }
 
       /* --------------------------------------------------------------------
        * Model loading (only the most recently requested model is shown)
        * ------------------------------------------------------------------ */
+
+      function destroy2DModel(releaseTextures = false) {
+        if (!model) { return; }
+        rig.removeChild(model);
+        model.destroy({ children: true, texture: releaseTextures && !partRig, baseTexture: releaseTextures && !partRig });
+        model = null;
+        if (partRig) {
+          for (const texture of partRig.textures.values()) {
+            texture.destroy(true);
+          }
+          partRig = null;
+        }
+      }
+
+      function replaceCanvas() {
+        const next = canvas.cloneNode(false);
+        canvas.replaceWith(next);
+        canvas = next;
+      }
+
+      function releaseRenderer() {
+        releaseSkills();
+        if (avatar) {
+          avatar.dispose();
+          avatar = null;
+        }
+        if (app) {
+          const gl = app.renderer.gl;
+          destroy2DModel(true);
+          app.destroy(false);
+          gl?.getExtension('WEBGL_lose_context')?.loseContext();
+          app = null;
+          rig = null;
+        }
+        flatFallback?.dispose();
+        flatFallback = null;
+        replaceCanvas();
+      }
+
+      function clearPreviousVrmFrame() {
+        previousVrmFrame?.remove();
+        previousVrmFrame = null;
+      }
+
+      function holdPixiFrame() {
+        app.render();
+        const snapshot = document.createElement('canvas');
+        snapshot.width = canvas.width;
+        snapshot.height = canvas.height;
+        snapshot.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+        snapshot.getContext('2d').drawImage(canvas, 0, 0);
+        canvas.after(snapshot);
+        previousVrmFrame = snapshot;
+      }
+
+      function syncVisibility() {
+        const visible = renderAllowed && document.visibilityState !== 'hidden';
+        avatar?.setAvailable(visible);
+        skills?.setAvailable(visible);
+      }
+
+      function loadRenderer(file, name) {
+        if (!renderers.has(file)) {
+          renderers.set(file, new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = file;
+            script.onload = () => resolve(window[name]);
+            script.onerror = () => {
+              renderers.delete(file);
+              script.remove();
+              reject(new Error('Mascot renderer unavailable'));
+            };
+            document.head.append(script);
+          }));
+        }
+        return renderers.get(file);
+      }
+
+      async function mountAvatar(config) {
+        const { manifest } = config;
+        const puppet = manifest.kind === 'puppet';
+        const [file, name] = puppet
+          ? ['./mascot-puppet-renderer.js', 'GitChanPuppet']
+          : ['./mascot-3d-renderer.js', 'GitChan3D'];
+        const [module, source] = await Promise.all([
+          loadRenderer(file, name),
+          puppet ? (image) => `../assets/mascots/${manifest.id}/${image}` : bridge.readVrm(manifest.id),
+        ]);
+        if (!source) { throw new Error('VRM unavailable'); }
+        avatar = await module.mount(canvas, manifest, source, () => {
+          failed3D = manifest.id;
+          if (!pendingModelId || pendingModelId === manifest.id) {
+            requestModel(manifest.id, true);
+          }
+        }, clearPreviousVrmFrame);
+        avatar.resize(windowWidth, windowHeight, scalePercent);
+        avatar.setReduced(reducedMotion);
+        syncVisibility();
+      }
+
+      async function mountFlatFallback(config) {
+        const { manifest, trial } = config;
+        const frames = new Map();
+        await Promise.all([...new Set(Object.values(manifest.frames))].map(async (file) => {
+          const image = new Image();
+          image.src = trial ? file : `../assets/mascots/${manifest.id}/${file}`;
+          await image.decode();
+          frames.set(file, image);
+        }));
+        const [width, height] = manifest.size;
+        if (!manifest.camera?.bounds || [...frames.values()].some(
+          (image) => image.naturalWidth !== width || image.naturalHeight !== height,
+        )) {
+          throw new Error('VRM fallback requires registered frames');
+        }
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        let expression = 'idle';
+        let timer;
+        function resize() {
+          const ratio = Math.min(devicePixelRatio || 1, 2);
+          canvas.width = Math.round(windowWidth * ratio);
+          canvas.height = Math.round(windowHeight * ratio);
+          const event = expression === 'rightClick' && !manifest.frames.rightClick ? 'startle' : expression;
+          const image = frames.get(manifest.frames[event] ?? manifest.frames.idle);
+          const layout = bridge.layoutVrmFrame(windowWidth, windowHeight, scalePercent, manifest.camera);
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
+          context.drawImage(
+            image,
+            layout.x,
+            layout.y,
+            layout.width,
+            layout.height,
+          );
+        }
+        flatFallback = {
+          resize,
+          react(event) {
+            clearTimeout(timer);
+            expression = event;
+            resize();
+            timer = setTimeout(() => {
+              expression = 'idle';
+              resize();
+            }, reducedMotion ? 450 : 900);
+          },
+          hit(x, y) {
+            if (x < 0 || y < 0 || x >= windowWidth || y >= windowHeight) { return false; }
+            return context.getImageData(
+              Math.floor(x * canvas.width / windowWidth),
+              Math.floor(y * canvas.height / windowHeight), 1, 1,
+            ).data[3] > ALPHA_HIT_THRESHOLD;
+          },
+          dispose() { clearTimeout(timer); },
+        };
+        resize();
+        clearPreviousVrmFrame();
+      }
 
       async function loadModel(modelId) {
         const config = MODELS[modelId];
@@ -854,22 +1181,48 @@
           return false;
         }
 
+        const isVrm = hasRenderer(config);
+        releaseSkills();
+        clearPreviousVrmFrame();
+        if (isVrm && app && model && renderAllowed && document.visibilityState !== 'hidden') {
+          holdPixiFrame();
+        }
+        if (avatar || flatFallback || (isVrm && app)) {
+          releaseRenderer();
+        }
+        if (isVrm) {
+          if (!lowPower && failed3D !== modelId) {
+            try {
+              await mountAvatar(config);
+              currentModelId = modelId;
+              applyOverlayLayout();
+              return true;
+            } catch (_error) {
+              failed3D = modelId;
+              releaseRenderer();
+            }
+          }
+          try {
+            await mountFlatFallback(config);
+            currentModelId = modelId;
+            applyOverlayLayout();
+            return true;
+          } catch (_error) {
+            clearPreviousVrmFrame();
+            return false;
+          }
+        }
+
         try {
+          if (!app) {
+            mountPixi();
+          }
           const nextRig = config.manifest ? await loadPartRig(config.manifest) : null;
           const nextModel = nextRig?.container ?? (config.illustrated
             ? new PIXI.Sprite(await PIXI.Texture.fromURL(config.path))
             : await Live2DModel.from(config.path));
 
-          if (model) {
-            rig.removeChild(model);
-            model.destroy({ children: true });
-            model = null;
-          }
-          if (partRig) {
-            for (const texture of partRig.textures.values()) {
-              texture.destroy(true);
-            }
-          }
+          destroy2DModel();
 
           activeEffect = null;
           currentModelId = modelId;
@@ -903,7 +1256,7 @@
         }
       }
 
-      async function requestModel(modelId) {
+      async function requestModel(modelId, reload = false) {
         if (!MODELS[modelId]) {
           return;
         }
@@ -911,13 +1264,15 @@
         if (isLoading) {
           // Remember only the latest request; it wins once the load settles.
           pendingModelId = modelId;
+          pendingReload = reload;
           return;
         }
 
         // A model whose last load failed must be retryable, so the early
         // return only applies to a model that is actually on screen.
         if (
-          model &&
+          !reload &&
+          (model || avatar || flatFallback) &&
           currentModelId === modelId &&
           lastLoadFailedModelId !== modelId
         ) {
@@ -926,7 +1281,9 @@
 
         lastRequestedModelId = modelId;
         isLoading = true;
+        selectedMode = lowPower;
         const ok = await loadModel(modelId);
+        if (ok) { await mountSkills(modelId); }
         isLoading = false;
         lastLoadFailedModelId = ok ? null : modelId;
 
@@ -948,9 +1305,11 @@
 
         const next = pendingModelId;
         pendingModelId = null;
+        const forceNext = pendingReload;
+        pendingReload = false;
 
-        if (next && next !== modelId) {
-          requestModel(next);
+        if (next && (next !== modelId || forceNext)) {
+          requestModel(next, forceNext);
         }
       }
 
@@ -1040,6 +1399,8 @@
           }
         }
 
+        if (avatar) { return avatar.hit(clientX, clientY, ALPHA_HIT_THRESHOLD); }
+        if (flatFallback) { return flatFallback.hit(clientX, clientY); }
         if (!model) {
           return false;
         }
@@ -1079,6 +1440,13 @@
       }
 
       function updateEyeTracking(event) {
+        if (avatar?.look) {
+          avatar.look(
+            (event.clientX / windowWidth) * 2 - 1,
+            (event.clientY / windowHeight) * 3 - 1.4,
+          );
+          return;
+        }
         if (typeof model?.focus !== 'function' || !app) {
           return;
         }
@@ -1122,6 +1490,12 @@
 
       window.addEventListener('mousedown', (event) => {
         if (event.button !== 0) {
+          return;
+        }
+
+        if (hasRenderer(MODELS[currentModelId]) &&
+          !isOverMascot(event.clientX, event.clientY)) {
+          requestIgnoreMouse(true);
           return;
         }
 
@@ -1181,6 +1555,7 @@
       });
 
       document.addEventListener('visibilitychange', () => {
+        syncVisibility();
         if (
           document.visibilityState === 'hidden' &&
           isPointerDown &&
@@ -1214,7 +1589,15 @@
        * Main process wiring
        * ------------------------------------------------------------------ */
 
+      for (const manifest of Object.values(bridge.rigs ?? {})) {
+        if (manifest.kind === 'vrm' && bridge.readVrm) { registerVrm(manifest); }
+      }
+
       if (window.gitchanMascot) {
+        bridge.onRenderAllowed?.((allowed) => {
+          renderAllowed = allowed;
+          syncVisibility();
+        });
         window.gitchanMascot.onInit((init) => {
           document.documentElement.lang = String(init.locale || 'en').slice(
             0,
@@ -1227,6 +1610,17 @@
 
           // Cheap state is always re-applied; it is just an assignment.
           updateBadge(init.badgeCount);
+          if (init.trial && bridge.readVrm) { registerVrm(init.trial, true); }
+          renderAllowed = init.renderAllowed ?? true;
+          syncVisibility();
+          lowPower = init.lowPower === true;
+          const powerChanged = selectedMode !== null && lowPower !== selectedMode;
+          if (powerChanged && !lowPower) { failed3D = null; }
+          if (powerChanged && !isLoading && !hasRenderer(MODELS[currentModelId]) && MODELS[currentModelId]) {
+            selectedMode = lowPower;
+            releaseSkills();
+            mountSkills(currentModelId);
+          }
 
           // Init arrives twice on purpose (did-finish-load *and* the ready
           // handshake). The second one must not restart the model load or
@@ -1235,7 +1629,7 @@
             init.model === lastRequestedModelId &&
             lastLoadFailedModelId !== init.model;
 
-          if (hasInitialised && modelUnchanged) {
+          if (hasInitialised && modelUnchanged && !powerChanged) {
             return;
           }
 
@@ -1249,7 +1643,7 @@
           );
 
           resizeCanvas(init.width || BASE_WIDTH, init.height || BASE_HEIGHT);
-          requestModel(init.model);
+          requestModel(init.model, powerChanged && hasRenderer(MODELS[init.model]));
         });
 
         window.gitchanMascot.onNotify((data) => {
@@ -1283,7 +1677,7 @@
         });
       }
 
-      function init() {
+      function mountPixi() {
         app = new PIXI.Application({
           view: canvas,
           width: windowWidth,
@@ -1300,7 +1694,9 @@
         rig = new PIXI.Container();
         app.stage.addChild(rig);
         app.ticker.add(animateRig);
+      }
 
+      function init() {
         applyOverlayLayout();
 
         // Announce readiness last, so the main process sends the full state

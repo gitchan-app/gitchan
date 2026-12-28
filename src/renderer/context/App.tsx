@@ -1,3 +1,5 @@
+declare const __GITCHAN_EDITION__: 'personal' | 'company';
+
 import {
   createContext,
   type ReactNode,
@@ -360,6 +362,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
+  const mascotLowPower =
+    __GITCHAN_EDITION__ === 'personal' && settings.mascotLowPower === true;
+
   /**
    * Push the mascot settings to the main process.
    *
@@ -373,6 +378,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       badgeY: settings.mascotBadgeY,
       windowScale: settings.mascotWindowScale,
       visible: settings.mascotVisible,
+      ...(mascotLowPower && { lowPower: true }),
     });
   }, [
     settings.mascotModel,
@@ -380,6 +386,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     settings.mascotBadgeY,
     settings.mascotWindowScale,
     settings.mascotVisible,
+    mascotLowPower,
   ]);
 
   const clearFilters = useCallback(() => {

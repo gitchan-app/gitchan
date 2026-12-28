@@ -10,6 +10,8 @@ import {
 } from '../shared/constants';
 import { logWarn } from '../shared/logger';
 
+declare const __GITCHAN_EDITION__: 'personal' | 'company';
+
 export const MASCOT_STATE_FILE_NAME = 'mascot-state.json';
 
 /** Allowed ranges for every numeric mascot setting. */
@@ -31,6 +33,7 @@ export interface IMascotState {
   badgeY: number;
   windowScale: number;
   visible: boolean;
+  lowPower?: boolean;
   /** `null` means "place at the bottom-right of the primary display work area". */
   position: IMascotPosition | null;
 }
@@ -129,6 +132,8 @@ export function sanitizeMascotState(raw: unknown): IMascotState {
         ? candidate.visible
         : defaults.visible,
     position: sanitizePosition(candidate.position),
+    ...(__GITCHAN_EDITION__ === 'personal' &&
+      candidate.lowPower === true && { lowPower: true }),
   };
 }
 

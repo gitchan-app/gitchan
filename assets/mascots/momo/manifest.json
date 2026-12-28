@@ -1,0 +1,84 @@
+{
+  "id": "momo",
+  "name": "Momo",
+  "kind": "vrm",
+  "license": "L3",
+  "credit": "GitChan original",
+  "builds": ["personal"],
+  "model": "momo.vrm",
+  "sha256": "5636282494e29a169b377f717ea0374274e73fd922af1d93ddb233af6a9f5405",
+  "preview": "preview.webp",
+  "size": [400, 900],
+  "parts": [],
+  "frames": {
+    "idle": "idle.webp",
+    "blink": "blink.webp",
+    "tap": "tap.webp",
+    "pullRequest": "pull-request.webp",
+    "review": "review.webp",
+    "mention": "mention.webp",
+    "notification": "notification.webp",
+    "random": "random.webp",
+    "startle": "startle.webp",
+    "rightClick": "right-click.webp"
+  },
+  "reactions": {
+    "idle": {
+      "expression": null,
+      "pose": "rest"
+    },
+    "blink": {
+      "expression": "blink",
+      "pose": "rest"
+    },
+    "tap": {
+      "expression": "happy",
+      "pose": "nod"
+    },
+    "pullRequest": {
+      "expression": "happy",
+      "pose": "wave"
+    },
+    "review": {
+      "expression": "relaxed",
+      "pose": "nod"
+    },
+    "mention": {
+      "expression": "surprised",
+      "pose": "lean"
+    },
+    "notification": {
+      "expression": "aa",
+      "pose": "raiseHand"
+    },
+    "random": {
+      "expression": "happy",
+      "pose": "lean"
+    },
+    "startle": {
+      "expression": "surprised",
+      "pose": "raiseHand"
+    },
+    "rightClick": {
+      "expression": "angry",
+      "pose": "lean"
+    }
+  },
+  "camera": {
+    "padding": 0.12,
+    "bounds": {
+      "rest": [
+        -0.22719294135570525, 4.4703483970121027e-10, -0.23293132379055023,
+        0.27850302914867425, 1.3047479534149171, 0.18536099791526794
+      ],
+      "motion": [
+        -0.3633721001346232, 4.4703483970121027e-10, -0.2611654882236947,
+        0.27850302914867425, 1.316587634400306, 0.22597701476433743
+      ]
+    }
+  },
+  "lighting": {
+    "ambient": 2,
+    "key": 2
+  }
+}

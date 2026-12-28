@@ -1,0 +1,84 @@
+{
+  "id": "ryu",
+  "name": "Ryu",
+  "kind": "vrm",
+  "license": "L3",
+  "credit": "GitChan original",
+  "builds": ["personal"],
+  "model": "ryu.vrm",
+  "sha256": "939bbc3d60e06b4de35e3b084c1d984269f8270f1d23ce5fe079b5c33e2f4bf3",
+  "preview": "preview.webp",
+  "size": [400, 900],
+  "parts": [],
+  "frames": {
+    "idle": "idle.webp",
+    "blink": "blink.webp",
+    "tap": "tap.webp",
+    "pullRequest": "pull-request.webp",
+    "review": "review.webp",
+    "mention": "mention.webp",
+    "notification": "notification.webp",
+    "random": "random.webp",
+    "startle": "startle.webp",
+    "rightClick": "right-click.webp"
+  },
+  "reactions": {
+    "idle": {
+      "expression": null,
+      "pose": "rest"
+    },
+    "blink": {
+      "expression": "blink",
+      "pose": "rest"
+    },
+    "tap": {
+      "expression": "happy",
+      "pose": "lean"
+    },
+    "pullRequest": {
+      "expression": "happy",
+      "pose": "wave"
+    },
+    "review": {
+      "expression": "relaxed",
+      "pose": "nod"
+    },
+    "mention": {
+      "expression": "surprised",
+      "pose": "lean"
+    },
+    "notification": {
+      "expression": "aa",
+      "pose": "raiseHand"
+    },
+    "random": {
+      "expression": "happy",
+      "pose": "wave"
+    },
+    "startle": {
+      "expression": "angry",
+      "pose": "raiseHand"
+    },
+    "rightClick": {
+      "expression": "angry",
+      "pose": "lean"
+    }
+  },
+  "camera": {
+    "padding": 0.12,
+    "bounds": {
+      "rest": [
+        -0.334138045776704, 4.4703483970121027e-10, -0.2252469071477525,
+        0.2173229306936264, 1.3307773017883302, 0.1961190402507782
+      ],
+      "motion": [
+        -0.3633721001346232, 4.4703483970121027e-10, -0.2252469071477525,
+        0.22574802253327741, 1.3447592552160677, 0.2398985776897187
+      ]
+    }
+  },
+  "lighting": {
+    "ambient": 2,
+    "key": 2
+  }
+}

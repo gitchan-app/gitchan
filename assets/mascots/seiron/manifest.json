@@ -1,0 +1,192 @@
+{
+  "id": "seiron",
+  "name": "Seiron",
+  "kind": "puppet",
+  "license": "L2-draft",
+  "builds": ["personal"],
+  "preview": "preview.webp",
+  "size": [400, 900],
+  "parts": [],
+  "layers": {
+    "body": "layer-body.webp",
+    "bangs": "layer-bangs.webp",
+    "white": "layer-white.webp",
+    "iris": "layer-iris.webp",
+    "lash": "layer-lash.webp",
+    "lip": "layer-lip.webp",
+    "open": "layer-open.webp",
+    "oh": "layer-oh.webp",
+    "joy": "layer-joy.webp",
+    "spark": "layer-spark.webp"
+  },
+  "frames": {
+    "idle": "idle.webp",
+    "blink": "blink.webp",
+    "tap": "tap.webp",
+    "pullRequest": "pull-request.webp",
+    "review": "review.webp",
+    "mention": "mention.webp",
+    "notification": "notification.webp",
+    "random": "random.webp",
+    "startle": "startle.webp",
+    "rightClick": "right-click.webp"
+  },
+  "reactions": {
+    "idle": {
+      "expression": null,
+      "pose": "rest"
+    },
+    "blink": {
+      "expression": "blink",
+      "pose": "rest"
+    },
+    "tap": {
+      "expression": "happy",
+      "pose": "serve",
+      "effect": "skill"
+    },
+    "pullRequest": {
+      "expression": "happy",
+      "pose": "serve",
+      "effect": "skill"
+    },
+    "review": {
+      "expression": "relaxed",
+      "pose": "nod",
+      "effect": "spark"
+    },
+    "mention": {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    "notification": {
+      "expression": "aa",
+      "pose": "cheer",
+      "effect": "spark"
+    },
+    "random": {
+      "expression": "happy",
+      "pose": "spin",
+      "effect": "spark"
+    },
+    "startle": {
+      "expression": "surprised",
+      "pose": "shake"
+    },
+    "rightClick": {
+      "expression": "relaxed",
+      "pose": "pop"
+    }
+  },
+  "camera": {
+    "padding": 0.1,
+    "bounds": {
+      "rest": [90, 0, 0, 699, 1498, 1],
+      "motion": [74, -2, 0, 715, 1522, 1]
+    }
+  },
+  "puppet": {
+    "size": [766, 1536],
+    "feet": 1514,
+    "face": [330, 76, 462, 210],
+    "neck": {
+      "pivot": [411, 220],
+      "still": 250,
+      "free": 180
+    },
+    "head": {
+      "center": [401, 149],
+      "radius": [95, 115],
+      "left": [265, 337],
+      "right": [466, 538]
+    },
+    "fringe": {
+      "top": 90,
+      "bottom": 114,
+      "left": [351, 373],
+      "right": [439, 461]
+    },
+    "eyes": [
+      {
+        "center": 367.8,
+        "half": 12.2,
+        "low": 144.8,
+        "up": 133.9,
+        "lowBend": 3.7,
+        "lowTilt": -2.5,
+        "upBend": [6.6, 4],
+        "outer": -1
+      },
+      {
+        "center": 422.5,
+        "half": 12.5,
+        "low": 128.7,
+        "up": 120.3,
+        "lowBend": 3.9,
+        "lowTilt": -2.6,
+        "upBend": [7.7, -1.5],
+        "outer": 1
+      }
+    ],
+    "mouth": {
+      "open": [404, 166],
+      "oh": [405, 167],
+      "least": 0.6
+    },
+    "skirt": {
+      "top": 620,
+      "hem": 900,
+      "still": 1060,
+      "sway": 0
+    },
+    "sways": [
+      {
+        "root": [370, 180],
+        "tip": [345, 310],
+        "radius": 25,
+        "amount": [4, 1]
+      },
+      {
+        "root": [300, 650],
+        "tip": [240, 1050],
+        "radius": 50,
+        "amount": [6, 2]
+      },
+      {
+        "root": [480, 650],
+        "tip": [500, 1050],
+        "radius": 50,
+        "amount": [6, 2]
+      },
+      {
+        "root": [460, 150],
+        "tip": [460, 200],
+        "radius": 10,
+        "amount": [1, 1]
+      }
+    ]
+  },
+  "skill": {
+    "name": "banquet",
+    "source": [172, 215],
+    "colors": ["#e5476d", "#fbe3a6", "#b8f0d6"]
+  },
+  "taps": [
+    {
+      "expression": "happy",
+      "pose": "serve",
+      "effect": "skill"
+    },
+    {
+      "expression": "happy",
+      "pose": "bow",
+      "effect": "spark"
+    },
+    {
+      "expression": "happy",
+      "pose": "spin",
+      "effect": "spark"
+    }
+  ]
+}
