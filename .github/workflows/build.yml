@@ -26,8 +26,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      # CI builds are never signed. Only the release workflow signs.
-      - run: pnpm package:macos --publish=never -c.mac.identity=null
+      # CI builds only get an ad hoc signature. Only the release workflow signs.
+      - run: pnpm package:macos --publish=never
+      - run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/GitChan.app
 
       - name: Clean up builds
         run: rm -rfv dist/mac-universal

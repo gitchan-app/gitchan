@@ -64,8 +64,8 @@ Or visit the [Releases](https://github.com/gitchan-app/gitchan/releases) page fo
   - Mark - Humorous male character
   - Rice - Cool wizard
   - Wanko - Loyal puppy
-- **Illustrated Mascots**: Fifteen illustrated characters, including Hoot the owl, Maple the red panda, and Bramble the hedgehog. **Settings → Mascot** shows all 21 characters, Live2D and illustrated, in one preview gallery
-- **Animated Mascots**: Every character idles continuously and reacts to clicks, new notifications, right clicks, and **Play reaction**. Illustrated characters breathe, bounce, jump, and sway, and the idle motion is toned down when the system asks for reduced motion
+- **Illustrated and 3D Mascots**: 45 illustrated characters, including Hoot the owl, Lumi the singer and Prismlin the magical girl, and four 3D characters. **Settings → Mascot** shows all 55 characters in one preview gallery
+- **Animated Mascots**: Every character idles continuously and reacts to clicks, new notifications, right clicks, and **Play reaction**. Each one has its own skill with light and particles: click to cycle through the skill and two moves. The skills stay off when the system asks for reduced motion or the low power setting is on
 - **Draggable & Persistent Position**: Drag the mascot anywhere on screen; its position is remembered across restarts
 - **Click-through Transparency**: Transparent areas around the mascot never block clicks on the windows behind it
 - **Interactive Mascot**: Click for a reaction, double-click to open GitChan, right-click for a reaction and a menu (open GitChan, switch character, reset position, hide, quit)

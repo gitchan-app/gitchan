@@ -73,6 +73,11 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
+      # Without a certificate the seal of the ad hoc signature still has to hold,
+      # or macOS reports the downloaded app as damaged.
+      - name: Verify macOS seal
+        run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/GitChan.app
+
       - name: Verify macOS signature
         if: steps.signing.outputs.sign == 'true'
         env:

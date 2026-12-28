@@ -93,8 +93,10 @@ Output files in `dist/`:
 - `mac/GitChan.app` - Application bundle
 
 > Signing follows `scripts/release-plan.js`. Without a certificate,
-> `mac.identity` stays `null`, so local builds are unsigned and the build log
-> says `macOS signing: off.` CI builds on pull requests are never signed. To
+> `mac.identity` is `-`, so local builds get an ad hoc signature and the build
+> log says `macOS signing: off.` An ad hoc signature names no developer. It only
+> seals the app, so macOS does not report it as damaged. CI builds on pull
+> requests are never signed with a certificate. To
 > sign locally, set `CSC_NAME` to a keychain identity, or `CSC_LINK` and
 > `CSC_KEY_PASSWORD` for a `.p12` certificate. A certificate that cannot be
 > used fails the build instead of falling back to an ad hoc signature.
@@ -279,7 +281,8 @@ pnpm rebuild
 
 #### macOS: "App is damaged" warning
 
-This occurs when the app is not signed. Either:
+This occurs when the signature of the app is missing or broken, as in releases
+up to 0.0.4. Check it with `codesign --verify --deep --strict`. Either:
 1. Sign the app with a valid certificate
 2. Run: `xattr -cr /path/to/GitChan.app`
 
