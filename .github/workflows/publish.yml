@@ -212,13 +212,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # The runner has no graphics card, so WebGL has to be drawn in software
       - name: Install and start the app
+        env:
+          SOFTWARE_GL: --use-angle=swiftshader --enable-unsafe-swiftshader
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb ./dist/gitchan_*_amd64.deb
-          xvfb-run --auto-servernum node scripts/smoke-package.cjs /opt/GitChan/gitchan
+          xvfb-run --auto-servernum node scripts/smoke-package.cjs /opt/GitChan/gitchan $SOFTWARE_GL
           chmod +x dist/GitChan-*.AppImage
-          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run --auto-servernum node scripts/smoke-package.cjs "$(ls "$PWD"/dist/GitChan-*.AppImage)" --no-sandbox
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run --auto-servernum node scripts/smoke-package.cjs "$(ls "$PWD"/dist/GitChan-*.AppImage)" --no-sandbox $SOFTWARE_GL
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
