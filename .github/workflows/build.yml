@@ -34,6 +34,9 @@ jobs:
           CSC_FOR_PULL_REQUEST: 'true'
       - run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/GitChan.app
 
+      - name: Start the packaged app
+        run: node scripts/smoke-package.cjs dist/mac-universal/GitChan.app/Contents/MacOS/GitChan
+
       - name: Clean up builds
         run: rm -rfv dist/mac-universal
 
@@ -65,6 +68,17 @@ jobs:
       - run: pnpm build
       - run: pnpm package:win --publish=never
 
+      - name: Install and start the app
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter 'GitChan*Setup*.exe' | Select-Object -First 1
+          $installer = Start-Process $setup.FullName -ArgumentList '/S', '/currentuser' -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "The installer failed with $($installer.ExitCode)." }
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter GitChan.exe | Select-Object -First 1
+          if (-not $app) { throw 'The installer did not install GitChan.exe.' }
+          node scripts/smoke-package.cjs $app.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Clean up builds
         run: Remove-Item dist/win-unpacked -Recurse
 
@@ -95,6 +109,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm package:linux --publish=never
+
+      - name: Install and start the app
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ./dist/gitchan_*_amd64.deb
+          xvfb-run --auto-servernum node scripts/smoke-package.cjs /opt/GitChan/gitchan
+          chmod +x dist/GitChan-*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run --auto-servernum node scripts/smoke-package.cjs "$(ls "$PWD"/dist/GitChan-*.AppImage)" --no-sandbox
 
       - name: Clean up builds
         run: rm -rfv dist/linux-unpacked

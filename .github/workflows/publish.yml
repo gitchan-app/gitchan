@@ -92,6 +92,9 @@ jobs:
               || echo "::warning title=Gatekeeper check::spctl did not accept the app on this runner. Check it again on a clean Mac."
           fi
 
+      - name: Start the packaged app
+        run: node scripts/smoke-package.cjs dist/mac-universal/GitChan.app/Contents/MacOS/GitChan
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -165,6 +168,17 @@ jobs:
             if ($signature.Status -ne 'Valid') { throw "Signature is not valid: $($file.Name)" }
           }
 
+      - name: Install and start the app
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter 'GitChan*Setup*.exe' | Select-Object -First 1
+          $installer = Start-Process $setup.FullName -ArgumentList '/S', '/currentuser' -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "The installer failed with $($installer.ExitCode)." }
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter GitChan.exe | Select-Object -First 1
+          if (-not $app) { throw 'The installer did not install GitChan.exe.' }
+          node scripts/smoke-package.cjs $app.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -197,6 +211,14 @@ jobs:
       - run: pnpm package:linux --publish onTagOrDraft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install and start the app
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ./dist/gitchan_*_amd64.deb
+          xvfb-run --auto-servernum node scripts/smoke-package.cjs /opt/GitChan/gitchan
+          chmod +x dist/GitChan-*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run --auto-servernum node scripts/smoke-package.cjs "$(ls "$PWD"/dist/GitChan-*.AppImage)" --no-sandbox
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
